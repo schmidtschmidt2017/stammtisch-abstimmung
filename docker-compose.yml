@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    env_file:
+      - .env.local
+    command: npm run dev
+
+# Fuer die lokale Datenbank wird die Supabase CLI genutzt (verwaltet ihren
+# eigenen Docker-Stack): `npx supabase start` / `npx supabase db reset`.
+# Siehe specs/001-tricider-kern-flow/quickstart.md.

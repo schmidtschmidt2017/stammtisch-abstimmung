@@ -1,0 +1,81 @@
+"use client";
+
+import { useActionState, useState } from "react";
+
+import { createPoll, type CreatePollState } from "@/app/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+const ERROR_MESSAGES: Record<
+  NonNullable<CreatePollState["error"]>,
+  string
+> = {
+  TITLE_REQUIRED: "Bitte gib einen Titel mit 3–120 Zeichen ein.",
+  OPTIONS_REQUIRED: "Bitte gib mindestens 2 Optionen ein.",
+  UNKNOWN: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+};
+
+const initialState: CreatePollState = {};
+
+export function PollForm() {
+  const [state, formAction, isPending] = useActionState(
+    createPoll,
+    initialState,
+  );
+  const [optionCount, setOptionCount] = useState(2);
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="title">Titel der Abstimmung</Label>
+        <Input
+          id="title"
+          name="title"
+          placeholder="Wohin geht der nächste Ausflug?"
+          minLength={3}
+          maxLength={120}
+          required
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="displayName">Dein Name (als Organisator)</Label>
+        <Input
+          id="displayName"
+          name="displayName"
+          placeholder="Dein Name"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Startoptionen</Label>
+        {Array.from({ length: optionCount }).map((_, index) => (
+          <Input
+            key={index}
+            name="options"
+            placeholder={`Option ${index + 1}`}
+            className="mt-1.5"
+          />
+        ))}
+        <button
+          type="button"
+          onClick={() => setOptionCount((count) => count + 1)}
+          className="mt-1 text-sm font-medium text-accent hover:text-accent-strong"
+        >
+          + weitere Option
+        </button>
+      </div>
+
+      {state.error && (
+        <p role="alert" className="text-sm font-medium text-red-600">
+          {ERROR_MESSAGES[state.error]}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={isPending}>
+        {isPending ? "Wird erstellt…" : "Erstellen"}
+      </Button>
+    </form>
+  );
+}
