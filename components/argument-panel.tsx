@@ -1,0 +1,445 @@
+"use client";
+
+import { useId, useRef, useState, type FormEvent } from "react";
+
+import {
+  addArgumentAction,
+  deleteArgumentAction,
+  setAgreementAction,
+} from "@/app/poll/[token]/argument-actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  appendToBlock,
+  applyOwnChanges,
+  ARGUMENT_ERROR_MESSAGES,
+  argumentLength,
+  MAX_ARGUMENT_LENGTH,
+  mergeArguments,
+  summarizeArguments,
+  validateArgument,
+  type ArgumentSide,
+  type ArgumentView,
+  type OwnChanges,
+} from "@/lib/arguments";
+import { cn } from "@/lib/utils";
+
+const MESSAGES = {
+  NAME_REQUIRED: "Bitte gib zuerst deinen Namen ein.",
+  UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+  GONE: "Dieses Argument wurde inzwischen gelöscht.",
+  OPTION_GONE: "Diese Option gibt es nicht mehr. Bitte lade die Seite neu.",
+} as const;
+
+const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
+const SIDE_MARK: Record<ArgumentSide, string> = { pro: "+", contra: "−" };
+
+interface Notice {
+  text: string;
+  tone: "error" | "info";
+}
+
+/**
+ * 002: Aufklappbarer Bereich mit Pro-/Contra-Argumenten unter einer Option.
+ *
+ * Haelt eine eigene, lokale Liste: eigene Aktionen aendern Zaehler und
+ * Markierung sofort (optimistisch), ohne die Liste umzusortieren (FR-023).
+ * Neue Server-Daten (z.B. nach "Stimmen speichern") werden per
+ * mergeArguments uebernommen, ohne Positionen, Aufklapp-Zustand oder
+ * Entwurf zu verlieren (FR-002).
+ */
+export function ArgumentPanel({
+  pollToken,
+  optionId,
+  arguments: serverArguments,
+}: {
+  pollToken: string;
+  optionId: string;
+  arguments: ArgumentView[];
+}) {
+  const panelId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [items, setItems] = useState(serverArguments);
+  const [lastServerArguments, setLastServerArguments] = useState(serverArguments);
+  const [side, setSide] = useState<ArgumentSide | null>(null);
+  const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const [notice, setNotice] = useState<Notice | null>(null);
+  // Bestaetigte eigene Aenderungen, bis ein Server-Stand sie zeigt - siehe
+  // applyOwnChanges.
+  const [ownChanges, setOwnChanges] = useState<OwnChanges>(() => new Map());
+  // Synchrone Sperre gegen Doppelklicks, bevor der State neu gerendert ist
+  // (FR-024).
+  const pendingRef = useRef(new Set<string>());
+  const addingRef = useRef(false);
+
+  // Neue Server-Daten mit der lokalen Liste zusammenfuehren ("Informationen
+  // aus vorherigen Renders speichern" statt useEffect).
+  if (serverArguments !== lastServerArguments) {
+    const { snapshot, remaining } = applyOwnChanges(serverArguments, ownChanges);
+    setLastServerArguments(serverArguments);
+    setOwnChanges(remaining);
+    setItems((previous) => mergeArguments(previous, snapshot));
+  }
+
+  function rememberOwnChange(id: string, value: ArgumentView | null) {
+    setOwnChanges((map) => new Map(map).set(id, value));
+  }
+
+  const summary = summarizeArguments(items);
+  const proItems = items.filter((item) => item.side === "pro");
+  const contraItems = items.filter((item) => item.side === "contra");
+  const length = argumentLength(text);
+
+  function lock(id: string): boolean {
+    if (pendingRef.current.has(id)) {
+      return false;
+    }
+    pendingRef.current.add(id);
+    setPendingIds(new Set(pendingRef.current));
+    return true;
+  }
+
+  function unlock(id: string) {
+    pendingRef.current.delete(id);
+    setPendingIds(new Set(pendingRef.current));
+  }
+
+  function removeItem(id: string) {
+    setItems((list) => list.filter((item) => item.id !== id));
+  }
+
+  async function toggleAgreement(argument: ArgumentView) {
+    if (!lock(argument.id)) {
+      return;
+    }
+    const agree = !argument.agreedByMe;
+    setNotice(null);
+
+    // Optimistisch: Zaehler und Markierung sofort umstellen (SC-002).
+    setItems((list) =>
+      list.map((item) =>
+        item.id === argument.id
+          ? {
+              ...item,
+              agreedByMe: agree,
+              agreementCount: Math.max(0, item.agreementCount + (agree ? 1 : -1)),
+            }
+          : item,
+      ),
+    );
+
+    try {
+      const result = await setAgreementAction(pollToken, {
+        argumentId: argument.id,
+        agree,
+      });
+
+      if ("error" in result) {
+        if (result.error === "NOT_FOUND") {
+          removeItem(argument.id);
+          rememberOwnChange(argument.id, null);
+          setNotice({ text: MESSAGES.GONE, tone: "info" });
+        } else {
+          restore(argument);
+          setNotice({ text: MESSAGES[result.error], tone: "error" });
+        }
+        return;
+      }
+
+      rememberOwnChange(argument.id, {
+        ...argument,
+        agreedByMe: result.agreed,
+        agreementCount: result.agreementCount,
+      });
+      setItems((list) =>
+        list.map((item) =>
+          item.id === argument.id
+            ? { ...item, agreedByMe: result.agreed, agreementCount: result.agreementCount }
+            : item,
+        ),
+      );
+    } catch {
+      restore(argument);
+      setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
+    } finally {
+      unlock(argument.id);
+    }
+  }
+
+  /** FR-024: bei Fehlern den gespeicherten Stand wiederherstellen. */
+  function restore(argument: ArgumentView) {
+    setItems((list) =>
+      list.map((item) =>
+        item.id === argument.id
+          ? {
+              ...item,
+              agreedByMe: argument.agreedByMe,
+              agreementCount: argument.agreementCount,
+            }
+          : item,
+      ),
+    );
+  }
+
+  async function deleteArgument(argument: ArgumentView) {
+    if (
+      !window.confirm(
+        "Dieses Argument wirklich löschen? Zustimmungen gehen dabei verloren.",
+      )
+    ) {
+      return;
+    }
+    if (!lock(argument.id)) {
+      return;
+    }
+    setNotice(null);
+
+    try {
+      const result = await deleteArgumentAction(pollToken, {
+        argumentId: argument.id,
+      });
+      if ("error" in result) {
+        if (result.error === "NOT_FOUND") {
+          removeItem(argument.id);
+          rememberOwnChange(argument.id, null);
+          setNotice({ text: MESSAGES.GONE, tone: "info" });
+        } else {
+          setNotice({ text: MESSAGES[result.error], tone: "error" });
+        }
+        return;
+      }
+      removeItem(argument.id);
+      rememberOwnChange(argument.id, null);
+    } catch {
+      setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
+    } finally {
+      unlock(argument.id);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (addingRef.current) {
+      return;
+    }
+
+    const validationError = validateArgument({ side, text });
+    if (validationError) {
+      setNotice({ text: ARGUMENT_ERROR_MESSAGES[validationError], tone: "error" });
+      return;
+    }
+
+    addingRef.current = true;
+    setAdding(true);
+    setNotice(null);
+
+    try {
+      const result = await addArgumentAction(pollToken, { optionId, side, text });
+      if ("error" in result) {
+        const { error } = result;
+        const message =
+          error === "NOT_FOUND"
+            ? MESSAGES.OPTION_GONE
+            : error === "NAME_REQUIRED" || error === "UNKNOWN"
+              ? MESSAGES[error]
+              : ARGUMENT_ERROR_MESSAGES[error];
+        // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).
+        setNotice({ text: message, tone: "error" });
+        return;
+      }
+
+      setItems((list) => appendToBlock(list, result.argument));
+      rememberOwnChange(result.argument.id, result.argument);
+      setText("");
+      setSide(null);
+    } catch {
+      setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
+    } finally {
+      addingRef.current = false;
+      setAdding(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 border-t border-rule pt-2">
+      <button
+        type="button"
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        className="flex w-full items-center justify-between gap-2 rounded py-2 text-left text-xs font-medium text-inkmute hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+      >
+        <span>
+          Argumente: {summary.pro} Pro · {summary.contra} Contra
+        </span>
+        <span aria-hidden>{expanded ? "▾" : "▸"}</span>
+      </button>
+
+      {expanded && (
+        <div id={panelId} className="mt-2 space-y-3">
+          {items.length === 0 && (
+            <p className="text-xs text-inkmute">Noch keine Argumente</p>
+          )}
+
+          {(["pro", "contra"] as const).map((blockSide) => {
+            const blockItems = blockSide === "pro" ? proItems : contraItems;
+            if (blockItems.length === 0) {
+              return null;
+            }
+            return (
+              <section key={blockSide} aria-label={`${SIDE_LABEL[blockSide]}-Argumente`}>
+                <h3
+                  className={cn(
+                    "mb-1 text-xs font-bold uppercase tracking-wide",
+                    blockSide === "pro" ? "text-accent-strong" : "text-red-700",
+                  )}
+                >
+                  {SIDE_MARK[blockSide]} {SIDE_LABEL[blockSide]}
+                </h3>
+                <ul className="space-y-2">
+                  {blockItems.map((argument) => (
+                    <ArgumentItem
+                      key={argument.id}
+                      argument={argument}
+                      pending={pendingIds.has(argument.id)}
+                      onToggleAgreement={() => void toggleAgreement(argument)}
+                      onDelete={() => void deleteArgument(argument)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <div role="group" aria-label="Pro oder Contra wählen" className="flex gap-2">
+              {(["pro", "contra"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={side === option}
+                  onClick={() => setSide(option)}
+                  disabled={adding}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
+                    side === option
+                      ? option === "pro"
+                        ? "bg-accent text-on-accent ring-accent"
+                        : "bg-red-700 text-white ring-red-700"
+                      : "bg-paper text-ink ring-rule hover:bg-soft",
+                  )}
+                >
+                  {SIDE_MARK[option]} {SIDE_LABEL[option]}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                // Waehrend des Speicherns gesperrt, sonst ginge ein neu
+                // begonnener Entwurf beim Leeren verloren. readOnly statt
+                // disabled, damit das Feld nach Enter den Fokus behaelt.
+                readOnly={adding}
+                placeholder="Dein Argument"
+                aria-label="Argument"
+                aria-describedby={`${panelId}-count`}
+                className="min-w-0"
+              />
+              <Button type="submit" disabled={adding} className="shrink-0">
+                {adding ? "…" : "Hinzufügen"}
+              </Button>
+            </div>
+            <p
+              id={`${panelId}-count`}
+              className={cn(
+                "text-right text-xs",
+                length > MAX_ARGUMENT_LENGTH ? "font-bold text-red-600" : "text-inkmute",
+              )}
+            >
+              {length}/{MAX_ARGUMENT_LENGTH}
+            </p>
+          </form>
+
+          {notice && (
+            <p
+              role={notice.tone === "error" ? "alert" : "status"}
+              className={cn(
+                "text-sm font-medium",
+                notice.tone === "error" ? "text-red-600" : "text-inkmute",
+              )}
+            >
+              {notice.text}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ArgumentItem({
+  argument,
+  pending,
+  onToggleAgreement,
+  onDelete,
+}: {
+  argument: ArgumentView;
+  pending: boolean;
+  onToggleAgreement: () => void;
+  onDelete: () => void;
+}) {
+  const agreed = argument.agreedByMe;
+  return (
+    <li className="rounded bg-paper p-2 ring-1 ring-rule">
+      <p className="break-words text-sm text-ink">
+        <span
+          aria-hidden
+          className={cn(
+            "mr-1 font-bold",
+            argument.side === "pro" ? "text-accent-strong" : "text-red-700",
+          )}
+        >
+          {SIDE_MARK[argument.side]}
+        </span>
+        <span className="sr-only">{SIDE_LABEL[argument.side]}: </span>
+        {argument.text}
+      </p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="min-w-0 break-words text-xs text-inkmute">
+          von {argument.createdByName}
+          {argument.isMine && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={onDelete}
+                disabled={pending}
+                className="-my-1 px-1 py-1 font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
+              >
+                Löschen
+              </button>
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          onClick={onToggleAgreement}
+          disabled={pending}
+          aria-pressed={agreed}
+          className={cn(
+            "shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
+            agreed
+              ? "bg-accent text-on-accent ring-accent"
+              : "bg-paper text-ink ring-rule hover:bg-soft",
+          )}
+        >
+          <span aria-hidden>👍</span> {argument.agreementCount}{" "}
+          {agreed ? "Zugestimmt ✓" : "Zustimmen"}
+        </button>
+      </div>
+    </li>
+  );
+}

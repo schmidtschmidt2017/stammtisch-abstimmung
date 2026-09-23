@@ -4,3 +4,5 @@ dist/
 build/
 supabase/.branches/
 supabase/.temp/
+coverage/
+package-lock.json

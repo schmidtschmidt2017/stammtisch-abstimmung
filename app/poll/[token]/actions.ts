@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
+import { sortArguments, type ArgumentView } from "@/lib/arguments";
 import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
 import { sendJoinNotification } from "@/lib/notify";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
@@ -16,6 +17,8 @@ export interface PollOption {
   createdByName: string;
   voteCount: number;
   votedByMe: boolean;
+  /** 002: Pro-/Contra-Argumente, sortiert nach FR-004. */
+  arguments: ArgumentView[];
 }
 
 export interface PollData {
@@ -60,6 +63,35 @@ export async function getPoll(
     .select("option_id, client_id")
     .in("option_id", optionIds.length ? optionIds : [EMPTY_UUID]);
 
+  // 002: Argumente samt Zustimmungen in einer Abfrage. Die Client-ID des
+  // Verfassers verlaesst den Server nie - nur das abgeleitete isMine.
+  const { data: argumentRows } = await supabase
+    .from("arguments")
+    .select(
+      "id, option_id, side, text, created_by_name, created_by_client_id, created_at, argument_agreements(client_id)",
+    )
+    .in("option_id", optionIds.length ? optionIds : [EMPTY_UUID]);
+
+  const argumentsByOption = new Map<string, ArgumentView[]>();
+  for (const row of argumentRows ?? []) {
+    const agreements = row.argument_agreements ?? [];
+    const view: ArgumentView = {
+      id: row.id,
+      side: row.side === "contra" ? "contra" : "pro",
+      text: row.text,
+      createdByName: row.created_by_name,
+      createdAt: row.created_at,
+      agreementCount: agreements.length,
+      agreedByMe: clientId
+        ? agreements.some((agreement) => agreement.client_id === clientId)
+        : false,
+      isMine: clientId ? row.created_by_client_id === clientId : false,
+    };
+    const list = argumentsByOption.get(row.option_id) ?? [];
+    list.push(view);
+    argumentsByOption.set(row.option_id, list);
+  }
+
   const enriched: PollOption[] = (options ?? []).map((option) => {
     const optionVotes = (votes ?? []).filter((v) => v.option_id === option.id);
     return {
@@ -70,6 +102,7 @@ export async function getPoll(
       votedByMe: clientId
         ? optionVotes.some((v) => v.client_id === clientId)
         : false,
+      arguments: sortArguments(argumentsByOption.get(option.id) ?? []),
     };
   });
 
