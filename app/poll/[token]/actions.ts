@@ -99,7 +99,7 @@ export async function setDisplayNameAction(
 }
 
 export interface AddOptionState {
-  error?: "TEXT_REQUIRED" | "NAME_REQUIRED";
+  error?: "TEXT_REQUIRED" | "NAME_REQUIRED" | "UNKNOWN";
 }
 
 /**
@@ -132,18 +132,22 @@ export async function addOptionAction(
     return { error: "TEXT_REQUIRED" };
   }
 
-  await supabase.from("options").insert({
+  const { error } = await supabase.from("options").insert({
     poll_id: poll.id,
     text,
     created_by_name: identity.displayName,
   });
+
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
 
   revalidatePath(`/poll/${pollToken}`);
   return {};
 }
 
 export interface SaveVotesState {
-  error?: "NAME_REQUIRED";
+  error?: "NAME_REQUIRED" | "UNKNOWN";
 }
 
 /**
@@ -197,21 +201,27 @@ export async function saveVotesAction(
   const toDelete = [...existingIds].filter((id) => !checkedIds.has(id));
 
   if (toInsert.length > 0) {
-    await supabase.from("votes").insert(
+    const { error } = await supabase.from("votes").insert(
       toInsert.map((optionId) => ({
         option_id: optionId,
         client_id: clientId,
         display_name: displayName,
       })),
     );
+    if (error) {
+      return { error: "UNKNOWN" };
+    }
   }
 
   if (toDelete.length > 0) {
-    await supabase
+    const { error } = await supabase
       .from("votes")
       .delete()
       .eq("client_id", clientId)
       .in("option_id", toDelete);
+    if (error) {
+      return { error: "UNKNOWN" };
+    }
   }
 
   revalidatePath(`/poll/${pollToken}`);

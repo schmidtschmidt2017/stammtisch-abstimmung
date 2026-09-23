@@ -55,6 +55,9 @@ export function PollForm() {
             key={index}
             name="options"
             placeholder={`Option ${index + 1}`}
+            // Browser prueft die 2 Pflicht-Optionen vor dem Absenden - ein
+            // Server-Fehler wuerde das Formular sonst komplett leeren.
+            required={index < 2}
             className="mt-1.5"
           />
         ))}

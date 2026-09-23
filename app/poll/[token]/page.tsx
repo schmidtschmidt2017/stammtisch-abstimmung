@@ -34,7 +34,7 @@ export default async function PollPage({
       <p className="text-xs font-bold uppercase tracking-wide text-accent">
         Abstimmung
       </p>
-      <h1 className="mt-1 text-2xl font-bold text-ink">{poll.title}</h1>
+      <h1 className="mt-1 break-words text-2xl font-bold text-ink">{poll.title}</h1>
 
       <CopyLinkButton pollToken={token} />
 

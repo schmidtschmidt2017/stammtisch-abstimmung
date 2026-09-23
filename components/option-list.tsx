@@ -29,8 +29,14 @@ export function OptionList({
   // Checkbox nutzt defaultChecked (unkontrolliert) und wuerde bei einem
   // Server-Re-Render mit geaenderten votedByMe-Werten sonst nicht neu
   // initialisiert. Der Key erzwingt einen Remount genau dann, wenn sich
-  // die eigenen Stimmen tatsaechlich geaendert haben.
-  const votesKey = options.map((option) => `${option.id}:${option.votedByMe}`).join("|");
+  // die eigenen Stimmen tatsaechlich geaendert haben. Nur die eigenen
+  // Stimmen gehen in den Key ein - kommt eine neue Option dazu, bleiben
+  // noch nicht gespeicherte Haekchen erhalten.
+  const votesKey = options
+    .filter((option) => option.votedByMe)
+    .map((option) => option.id)
+    .sort()
+    .join("|");
 
   return (
     <form key={votesKey} action={formAction} className="mt-4 space-y-3">
@@ -39,10 +45,12 @@ export function OptionList({
         return (
           <label
             key={option.id}
-            className="block rounded-md bg-soft p-3 ring-1 ring-rule transition hover:ring-accent/60"
+            className="block rounded-md bg-soft p-3 ring-1 ring-rule transition hover:ring-accent"
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
+              {/* min-w-0 + break-words: lange Links/Woerter umbrechen statt
+                  Checkbox und Seite seitlich aus dem Bild zu schieben */}
+              <div className="min-w-0 break-words">
                 <span className="text-sm font-medium text-ink">
                   {option.text}
                 </span>
@@ -83,6 +91,11 @@ export function OptionList({
       {state.error === "NAME_REQUIRED" && (
         <p role="alert" className="text-sm font-medium text-red-600">
           Bitte setze zuerst deinen Namen.
+        </p>
+      )}
+      {state.error === "UNKNOWN" && (
+        <p role="alert" className="text-sm font-medium text-red-600">
+          Speichern fehlgeschlagen. Bitte versuche es erneut.
         </p>
       )}
     </form>

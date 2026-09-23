@@ -11,6 +11,7 @@ const initialState: AddOptionState = {};
 const ERROR_MESSAGES: Record<NonNullable<AddOptionState["error"]>, string> = {
   TEXT_REQUIRED: "Bitte gib einen Vorschlag ein.",
   NAME_REQUIRED: "Bitte setze zuerst deinen Namen.",
+  UNKNOWN: "Vorschlag konnte nicht gespeichert werden. Bitte versuche es erneut.",
 };
 
 /**

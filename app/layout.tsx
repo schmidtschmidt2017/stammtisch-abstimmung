@@ -15,18 +15,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de">
-      <body className="relative min-h-screen w-full overflow-hidden bg-frost font-sans text-ink antialiased">
-        <Image
-          src="/images/hintergrund.jpg"
-          alt=""
-          fill
-          priority
-          className="fixed inset-0 size-full object-cover"
-        />
-        <div className="fixed inset-0 bg-ink/10" />
+      <body className="relative min-h-screen w-full bg-frost font-sans text-ink antialiased">
+        {/* Hintergrund in einem fixierten Container: next/image mit `fill`
+            setzt selbst position:absolute, darum bleibt das Bild nur ueber
+            den Wrapper beim Scrollen stehen. Kein overflow-hidden am body,
+            sonst laesst sich die Seite nicht mehr scrollen. */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+          <Image
+            src="/images/hintergrund.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-black/10" />
+        </div>
 
         <header className="relative z-10 bg-accent py-4 shadow-md">
           <div className="mx-auto flex max-w-2xl flex-row items-center gap-3 px-4 text-on-accent">
+            <span className="text-lg font-bold">Stammtisch-Abstimmung</span>
             <Image
               src="/images/logo.jpg"
               alt="Veganer Stammtisch Augsburg"
@@ -34,7 +42,6 @@ export default function RootLayout({
               height={64}
               className="size-16 rounded-md object-cover"
             />
-            <span className="text-lg font-bold">Stammtisch-Abstimmung</span>
           </div>
         </header>
 
