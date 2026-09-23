@@ -6,6 +6,7 @@ import { setDisplayNameAction, type SetDisplayNameState } from "@/app/poll/[toke
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 
 const initialState: SetDisplayNameState = {};
 
@@ -29,6 +30,7 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
           id="displayName"
           name="displayName"
           placeholder="Dein Name"
+          maxLength={MAX_DISPLAY_NAME_LENGTH}
           required
         />
         <Button type="submit" disabled={isPending} className="shrink-0">

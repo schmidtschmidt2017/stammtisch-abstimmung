@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
-import { isValidOptionText } from "@/lib/validation";
+import { sendJoinNotification } from "@/lib/notify";
+import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 
 export interface PollOption {
@@ -80,20 +83,72 @@ export interface SetDisplayNameState {
 }
 
 /**
- * US-B2: Setzt den Anzeigenamen (+ Client-ID) fuer diese Abstimmung.
+ * Link zur Abstimmung fuer die Benachrichtigung. SITE_URL hat Vorrang, damit
+ * ein manipulierter Host-Header keinen fremden Link in die Mail bringt.
+ */
+async function buildPollUrl(pollToken: string): Promise<string> {
+  const path = `/poll/${pollToken}`;
+  const siteUrl = process.env.SITE_URL?.replace(/\/+$/, "");
+  if (siteUrl) {
+    return `${siteUrl}${path}`;
+  }
+
+  const headerStore = await headers();
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+  const proto = headerStore.get("x-forwarded-proto") ?? "https";
+  return host ? `${proto}://${host}${path}` : path;
+}
+
+/**
+ * US-B2: Setzt den Anzeigenamen (+ Client-ID) fuer diese Abstimmung und
+ * benachrichtigt den Organisator per E-Mail.
  */
 export async function setDisplayNameAction(
   pollToken: string,
   _prevState: SetDisplayNameState,
   formData: FormData,
 ): Promise<SetDisplayNameState> {
-  const displayName = String(formData.get("displayName") ?? "").trim();
+  // Begrenzt, damit das Namens-Cookie unter der 4-KB-Grenze bleibt.
+  const displayName = String(formData.get("displayName") ?? "")
+    .trim()
+    .slice(0, MAX_DISPLAY_NAME_LENGTH);
 
   if (!displayName) {
     return { error: "NAME_REQUIRED" };
   }
 
   await persistDisplayName(pollToken, displayName);
+
+  // Versand erst nach der Antwort: ein langsamer oder fehlgeschlagener
+  // Mail-Versand darf das Eintragen nicht verzoegern oder verhindern.
+  const joinedAt = new Date();
+  const pollUrl = await buildPollUrl(pollToken);
+  after(async () => {
+    const supabase = await createClient();
+    const { data: poll, error } = await supabase
+      .from("polls")
+      .select("title")
+      .eq("token", pollToken)
+      .maybeSingle();
+
+    // Ungueltiger Token: niemand hat sich wirklich eingetragen.
+    if (!error && !poll) {
+      return;
+    }
+    // Titel ist nur eine Zugabe - an einem DB-Fehler soll die Mail nicht
+    // scheitern.
+    if (error) {
+      console.error("Benachrichtigung: Titel nicht lesbar", error);
+    }
+
+    await sendJoinNotification({
+      displayName,
+      pollTitle: poll?.title ?? "(Titel nicht verfügbar)",
+      pollUrl,
+      joinedAt,
+    });
+  });
+
   revalidatePath(`/poll/${pollToken}`);
   return {};
 }

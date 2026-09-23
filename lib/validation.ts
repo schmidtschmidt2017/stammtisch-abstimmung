@@ -12,3 +12,9 @@ export function isValidTitle(title: string): boolean {
 export function isValidOptionText(text: string): boolean {
   return text.trim().length > 0;
 }
+
+/**
+ * Obergrenze fuer Anzeigenamen - haelt das Namens-Cookie klein (4-KB-Grenze)
+ * und die Benachrichtigungs-Mail lesbar.
+ */
+export const MAX_DISPLAY_NAME_LENGTH = 60;
