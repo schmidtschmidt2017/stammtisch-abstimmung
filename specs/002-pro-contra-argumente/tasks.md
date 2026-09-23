@@ -1,4 +1,4 @@
-﻿---
+---
 
 description: "Task list for feature 002 – Pro- und Contra-Argumente"
 ---
@@ -101,7 +101,7 @@ description: "Task list for feature 002 – Pro- und Contra-Argumente"
 - [X] T017 `npm test`, `npx tsc --noEmit`, `npx eslint app components lib tests` und `npx next build` ausführen; alle Fehler beheben
 - [X] T018 Browser-Validierung nach `specs/002-pro-contra-argumente/quickstart.md` (Szenarien 1–4 + Edge Cases) gegen lokalen Production-Build mit einer temporären Test-Abstimmung (headless Edge, 360px und Desktop): insbesondere FR-020 (Häkchen bleiben, Enter löst kein „Stimmen speichern“ aus), US2/AC3 (Doppelklick), US2/AC8 (keine Umsortierung), US1/AC8 (Entwurf überlebt „Stimmen speichern“), kein seitliches Scrollen bei 360px; Test-Abstimmung danach löschen
 - [X] T019 Unabhängiges Code-Review der Änderungen (Korrektheit, FR-Abdeckung, Sicherheit der Server Actions); bestätigte Befunde beheben
-- [ ] T020 Commit, Push auf `main` (Vercel-Deployment), Live-Check auf https://vegans.vercel.app, Tag `v1.3` mit GitHub-Release, Info-Mail an schmidt@schmidtschmidt.de
+- [X] T020 Commit, Push auf `main` (Vercel-Deployment), Live-Check auf https://vegans.vercel.app, Tag `v1.3` mit GitHub-Release, Info-Mail an schmidt@schmidtschmidt.de
 
 ---
 
