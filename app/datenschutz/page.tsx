@@ -1,0 +1,271 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Card } from "@/components/ui/card";
+import {
+  COOKIE_MAX_AGE_LABEL,
+  LEGAL_STAND,
+  OPERATOR,
+  RETENTION_MONTHS,
+  SUPERVISORY_AUTHORITY,
+} from "@/lib/legal";
+
+export const metadata: Metadata = {
+  title: "Datenschutz – Stammtisch-Abstimmung",
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-base font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+const linkClass = "font-medium text-accent-strong underline";
+
+/**
+ * 003/FR-005 bis FR-013: Datenschutzerklaerung nach Art. 13 DSGVO,
+ * passend zur tatsaechlichen Verarbeitung der App
+ * (specs/003-rechtliches/research.md Punkt 1).
+ */
+export default function DatenschutzPage() {
+  return (
+    <Card className="space-y-5 break-words text-sm leading-relaxed text-ink">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wide text-accent">
+          Rechtliches
+        </p>
+        <h1 className="mt-1 text-2xl font-bold">Datenschutzerklärung</h1>
+      </div>
+
+      <Section title="1. Verantwortlicher">
+        <address className="not-italic">
+          {OPERATOR.name}
+          <br />
+          {OPERATOR.street}
+          <br />
+          {OPERATOR.postalCodeCity}
+          <br />
+          E-Mail:{" "}
+          <a href={`mailto:${OPERATOR.email}`} className={`break-all ${linkClass}`}>
+            {OPERATOR.email}
+          </a>
+        </address>
+      </Section>
+
+      <Section title="2. Überblick">
+        <p>
+          Mit der Stammtisch-Abstimmung kann man Abstimmungen erstellen, über
+          einen Link teilen und ohne Benutzerkonto teilnehmen. Es gibt keine
+          Registrierung, kein Tracking, keine Analyse- oder Werbedienste und
+          keine von fremden Servern geladenen Schriften oder Inhalte.
+        </p>
+      </Section>
+
+      <Section title="3. Aufruf der Website">
+        <p>
+          Beim Aufruf der Seiten verarbeitet unser Hosting-Anbieter technisch
+          notwendige Zugriffsdaten: IP-Adresse, Zeitpunkt, aufgerufene Adresse,
+          Browser- und Gerätetyp. Das ist erforderlich, um die Seiten
+          auszuliefern und den Betrieb abzusichern. Rechtsgrundlage ist Art. 6
+          Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren,
+          funktionsfähigen Angebot). Die Zugriffsdaten werden vom
+          Hosting-Anbieter nur kurzzeitig gespeichert und nicht mit anderen
+          Daten zusammengeführt.
+        </p>
+      </Section>
+
+      <Section title="4. Cookies">
+        <p>
+          Wenn du dich in eine Abstimmung einträgst, speichern wir zwei
+          Cookies in deinem Browser. Sie sind technisch notwendig, damit du
+          wiedererkannt wirst und deine Stimmen und Argumente dir zugeordnet
+          bleiben. Eine Einwilligung ist dafür nicht erforderlich (§ 25 Abs. 2
+          Nr. 2 TDDDG).
+        </p>
+        <dl className="space-y-2 rounded-md bg-soft p-3 ring-1 ring-rule">
+          <div>
+            <dt className="font-mono text-xs font-bold">
+              display_name_&lt;Abstimmung&gt;
+            </dt>
+            <dd>
+              Dein Anzeigename für diese Abstimmung. Laufzeit:{" "}
+              {COOKIE_MAX_AGE_LABEL}.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-mono text-xs font-bold">
+              client_id_&lt;Abstimmung&gt;
+            </dt>
+            <dd>
+              Eine zufällige Kennung, die deine Stimmen, Zustimmungen und
+              Argumente dir zuordnet. Laufzeit: {COOKIE_MAX_AGE_LABEL}.
+            </dd>
+          </div>
+        </dl>
+        <p>
+          Du kannst die Cookies jederzeit in deinem Browser löschen. Danach
+          wirst du bei der Abstimmung wie eine neue Person behandelt. Auf den
+          Seiten Impressum und Datenschutz werden keine Cookies gesetzt.
+        </p>
+      </Section>
+
+      <Section title="5. Teilnahme an Abstimmungen">
+        <p>Wir verarbeiten die Daten, die du bei der Nutzung selbst eingibst:</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            beim Erstellen einer Abstimmung: Titel, Optionen und deinen Namen
+            als Organisator;
+          </li>
+          <li>
+            beim Eintragen: deinen Anzeigenamen und die zufällige Kennung;
+          </li>
+          <li>
+            beim Mitmachen: von dir ergänzte Optionen und Pro-/Contra-Argumente
+            (jeweils mit deinem Anzeigenamen), deine Stimmen (mit Kennung und
+            Anzeigenamen) und deine Zustimmungen zu Argumenten (mit Kennung).
+          </li>
+        </ul>
+        <p>
+          <strong>Wer sieht was:</strong> Alle, die den Link der Abstimmung
+          haben, sehen Titel, Optionen und Argumente mit dem Anzeigenamen der
+          Person, die sie geschrieben hat. Bei Stimmen und Zustimmungen wird
+          nur die Anzahl angezeigt, nicht wer abgestimmt oder zugestimmt hat.
+        </p>
+        <p>
+          Zweck ist die Durchführung der Abstimmung. Rechtsgrundlage ist Art. 6
+          Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer einfachen
+          Abstimmung ohne Benutzerkonto). Du musst nicht deinen echten Namen
+          verwenden – ein Spitzname ist möglich.
+        </p>
+      </Section>
+
+      <Section title="6. E-Mail-Benachrichtigung an den Betreiber">
+        <p>
+          Wenn sich jemand mit einem Namen in eine Abstimmung einträgt, erhält
+          der Betreiber eine E-Mail mit dem Namen, der Uhrzeit, dem Titel der
+          Abstimmung und dem Link dazu. So behält er den Überblick, wer an
+          einer Abstimmung teilnimmt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
+          DSGVO. Für den Versand nutzen wir einen E-Mail-Dienst (siehe
+          Abschnitt 7).
+        </p>
+      </Section>
+
+      <Section title="7. Empfänger und Übermittlung in Drittländer">
+        <p>
+          Wir setzen folgende Dienstleister als Auftragsverarbeiter ein
+          (Art. 28 DSGVO):
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Vercel Inc.</strong> (USA) – Hosting. Die
+            serverseitige Verarbeitung findet in Frankfurt am Main statt.
+          </li>
+          <li>
+            <strong>Supabase Inc.</strong> (USA) – Datenbank. Die Daten der
+            Abstimmungen werden in London (Vereinigtes Königreich) gespeichert.
+            Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss
+            der EU-Kommission.
+          </li>
+          <li>
+            <strong>Resend</strong> (USA) – Versand der
+            Benachrichtigungs-E-Mails an den Betreiber.
+          </li>
+        </ul>
+        <p>
+          Soweit dabei Daten in die USA übermittelt oder von dort aus
+          zugegriffen werden, erfolgt dies auf Grundlage des EU-U.S. Data
+          Privacy Framework, soweit der Anbieter danach zertifiziert ist, und
+          im Übrigen auf Grundlage der EU-Standardvertragsklauseln (Art. 46
+          DSGVO). Eine Weitergabe an sonstige Dritte findet nicht statt.
+        </p>
+      </Section>
+
+      <Section title="8. Speicherdauer">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            Abstimmungen werden {RETENTION_MONTHS} Monate nach ihrer
+            Erstellung automatisch gelöscht – mit allen Optionen, Stimmen,
+            Argumenten und Zustimmungen.
+          </li>
+          <li>
+            Die Cookies laufen nach {COOKIE_MAX_AGE_LABEL} ab, sofern du sie
+            nicht vorher löschst.
+          </li>
+          <li>
+            Benachrichtigungs-E-Mails löscht der Betreiber spätestens nach{" "}
+            {RETENTION_MONTHS} Monaten.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="9. Pflicht zur Bereitstellung, automatisierte Entscheidungen">
+        <p>
+          Du bist nicht verpflichtet, Daten anzugeben. Ohne Anzeigenamen
+          kannst du allerdings nicht an einer Abstimmung teilnehmen. Eine
+          automatisierte Entscheidungsfindung oder ein Profiling findet nicht
+          statt.
+        </p>
+      </Section>
+
+      <Section title="10. Deine Rechte">
+        <p>
+          Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung
+          (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung
+          (Art. 18) und Datenübertragbarkeit (Art. 20).
+        </p>
+        <p>
+          <strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Da wir deine
+          Daten auf Grundlage berechtigter Interessen verarbeiten, kannst du
+          der Verarbeitung aus Gründen, die sich aus deiner besonderen
+          Situation ergeben, jederzeit widersprechen.
+        </p>
+        <p>
+          Weil es keine Benutzerkonten gibt, schreib dafür eine E-Mail an{" "}
+          <a href={`mailto:${OPERATOR.email}`} className={`break-all ${linkClass}`}>
+            {OPERATOR.email}
+          </a>{" "}
+          und nenne den Link der Abstimmung und den Namen, den du verwendet
+          hast.
+        </p>
+      </Section>
+
+      <Section title="11. Beschwerderecht">
+        <p>
+          Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
+          Zuständig für uns ist:
+        </p>
+        <address className="not-italic">
+          {SUPERVISORY_AUTHORITY.name}
+          <br />
+          {SUPERVISORY_AUTHORITY.street}
+          <br />
+          {SUPERVISORY_AUTHORITY.postalCodeCity}
+          <br />
+          <a
+            href={SUPERVISORY_AUTHORITY.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
+            {SUPERVISORY_AUTHORITY.url.replace("https://", "")}
+          </a>
+        </address>
+      </Section>
+
+      <p className="text-xs text-inkmute">Stand: {LEGAL_STAND}</p>
+
+      <nav className="flex flex-wrap gap-x-4 gap-y-1 border-t border-rule pt-3">
+        <Link href="/impressum" className={linkClass}>
+          Impressum
+        </Link>
+        <Link href="/" className={linkClass}>
+          ← Zur Startseite
+        </Link>
+      </nav>
+    </Card>
+  );
+}

@@ -6,6 +6,8 @@ import { createPoll, type CreatePollState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PrivacyLink } from "@/components/privacy-link";
+import { RETENTION_MONTHS } from "@/lib/legal";
 
 const ERROR_MESSAGES: Record<
   NonNullable<CreatePollState["error"]>,
@@ -75,6 +77,13 @@ export function PollForm() {
           {ERROR_MESSAGES[state.error]}
         </p>
       )}
+
+      {/* 003/FR-015: Information bei der Erhebung (Art. 13 DSGVO) */}
+      <p className="text-xs text-inkmute">
+        Titel, Optionen und dein Name werden gespeichert und sind für alle mit
+        dem Link sichtbar. Die Abstimmung wird nach {RETENTION_MONTHS} Monaten
+        automatisch gelöscht. <PrivacyLink />
+      </p>
 
       <Button type="submit" size="lg" disabled={isPending}>
         {isPending ? "Wird erstellt…" : "Erstellen"}

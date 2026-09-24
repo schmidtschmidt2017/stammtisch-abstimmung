@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { LegalFooter } from "@/components/legal-footer";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -48,6 +50,8 @@ export default function RootLayout({
         <main className="relative z-10 mx-auto max-w-2xl px-4 py-8">
           {children}
         </main>
+
+        <LegalFooter />
       </body>
     </html>
   );
