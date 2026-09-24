@@ -45,7 +45,7 @@ Stimmen, Ranking und bestehende Felder bleiben unverändert (FR-019).
 
 **Output (Fehler)**: `{ error: "NAME_REQUIRED" | "SIDE_REQUIRED" | "TEXT_REQUIRED" | "TEXT_TOO_LONG" | "NOT_FOUND" | "UNKNOWN" }`
 
-Meldungen (FR-008): `SIDE_REQUIRED` → „Bitte wähle Pro oder Contra.“, `TEXT_REQUIRED` → „Bitte gib ein Argument ein.“, `TEXT_TOO_LONG` → „Das Argument darf höchstens 300 Zeichen lang sein.“
+Meldungen (FR-008): `SIDE_REQUIRED` → „Bitte wähle Contra oder Pro.“, `TEXT_REQUIRED` → „Bitte gib ein Argument ein.“, `TEXT_TOO_LONG` → „Das Argument darf höchstens 300 Zeichen lang sein.“
 
 ---
 
@@ -79,9 +79,9 @@ Meldungen (FR-008): `SIDE_REQUIRED` → „Bitte wähle Pro oder Contra.“, `TE
 
 ## UI-Vertrag `ArgumentPanel` (je Option)
 
-- Kopf: `<button aria-expanded>` „Argumente: {pro} Pro · {contra} Contra ▸/▾“ (FR-001/FR-002), initial zu
-- Aufgeklappt: Block Pro, dann Block Contra (leere Blöcke entfallen); je Argument Kennzeichen „+ Pro“/„− Contra“, Text (umbrechend), „von {Name}“, Knopf „👍 {Anzahl} Zustimmen“ bzw. „👍 {Anzahl} Zugestimmt ✓“ (FR-003/FR-016), bei eigenen Argumenten „Löschen“
+- Kopf: umrandeter `<button aria-expanded>` „Argumente · {contra} Contra · {pro} Pro“ mit „Aufklappen“/„Zuklappen“ und drehendem Pfeil (FR-001/FR-002), initial zu
+- Aufgeklappt: Block Contra, dann Block Pro (leere Blöcke entfallen); je Argument Kennzeichen „+ Pro“/„− Contra“, Text (umbrechend), „von {Name}“, Knopf „👍 {Anzahl} Zustimmen“ bzw. „👍 {Anzahl} Zugestimmt ✓“ (FR-003/FR-016), bei eigenen Argumenten „Löschen“
 - Ohne Argumente: „Noch keine Argumente“
-- Am Ende: eigenes `<form>` mit Pro/Contra-Auswahl (keine Vorauswahl), Textfeld mit Zähler „n/300“, Knopf „Hinzufügen“ (FR-007/FR-008)
+- Am Ende: eigenes `<form>` mit Contra/Pro-Auswahl (in dieser Reihenfolge, keine Vorauswahl), Textfeld mit Zähler „n/300“, Knopf „Hinzufügen“ (FR-007/FR-008)
 - Knöpfe während einer laufenden Anfrage gesperrt (FR-024)
 - Liegt vollständig außerhalb des `<label>` und des Stimm-`<form>` (FR-020)

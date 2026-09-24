@@ -26,7 +26,7 @@ export type ArgumentValidationError =
 
 export const MAX_ARGUMENT_LENGTH = 300;
 
-const SIDE_ORDER: Record<ArgumentSide, number> = { pro: 0, contra: 1 };
+const SIDE_ORDER: Record<ArgumentSide, number> = { contra: 0, pro: 1 };
 
 /**
  * Laenge in Unicode-Zeichen nach trim() - zaehlt wie Postgres char_length,
@@ -60,13 +60,13 @@ export function validateArgument(input: {
 
 export const ARGUMENT_ERROR_MESSAGES: Record<ArgumentValidationError, string> =
   {
-    SIDE_REQUIRED: "Bitte wähle Pro oder Contra.",
+    SIDE_REQUIRED: "Bitte wähle Contra oder Pro.",
     TEXT_REQUIRED: "Bitte gib ein Argument ein.",
     TEXT_TOO_LONG: `Das Argument darf höchstens ${MAX_ARGUMENT_LENGTH} Zeichen lang sein.`,
   };
 
 /**
- * FR-004: erst Block Pro, dann Block Contra; je Block nach Zustimmungen
+ * FR-004: erst Block Contra, dann Block Pro; je Block nach Zustimmungen
  * absteigend, bei Gleichstand das aeltere zuerst. Veraendert das Original
  * nicht.
  */
@@ -104,11 +104,11 @@ export function appendToBlock(
   argument: ArgumentView,
 ): ArgumentView[] {
   const insertAt =
-    argument.side === "pro"
-      ? list.filter((item) => item.side === "pro").length
+    argument.side === "contra"
+      ? list.filter((item) => item.side === "contra").length
       : list.length;
-  // Pro-Argumente stehen immer vor Contra-Argumenten, daher ist der Index
-  // hinter dem letzten Pro-Argument das Ende des Pro-Blocks.
+  // Contra-Argumente stehen immer vor Pro-Argumenten, daher ist der Index
+  // hinter dem letzten Contra-Argument das Ende des Contra-Blocks.
   const result = [...list];
   result.splice(insertAt, 0, argument);
   return result;

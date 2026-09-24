@@ -21,10 +21,10 @@ Für die Validierung eine **eigene Test-Abstimmung** anlegen (Titel z. B. „E2E
 ## Validierungsszenario 1 — Schreiben und Sehen (US1)
 
 1. Test-Abstimmung öffnen, Namen „Anna“ eingeben
-2. **Erwartung**: Unter jeder Option „Argumente: 0 Pro · 0 Contra ▸“; nichts aufgeklappt
-3. Bei Option 1 aufklappen → „Noch keine Argumente“ und Eingabefeld ohne vorausgewählte Seite
-4. Ohne Seitenwahl „Hinzufügen“ → „Bitte wähle Pro oder Contra.“, Text bleibt stehen
-5. „Pro“ wählen, „Gutes Wetter“ absenden → erscheint als „+ Pro“ mit „von Anna“, 0 Zustimmungen; Feld leer, keine Seite gewählt; Zusammenfassung „1 Pro · 0 Contra“
+2. **Erwartung**: Unter jeder Option der umrandete Knopf „Argumente · 0 Contra · 0 Pro  Aufklappen“ mit Pfeil; nichts aufgeklappt
+3. Bei Option 1 aufklappen → Beschriftung wechselt auf „Zuklappen“, Pfeil dreht sich; „Noch keine Argumente“ und Eingabefeld ohne vorausgewählte Seite
+4. Ohne Seitenwahl „Hinzufügen“ → „Bitte wähle Contra oder Pro.“, Text bleibt stehen
+5. „Pro“ wählen, „Gutes Wetter“ absenden → erscheint als „+ Pro“ mit „von Anna“, 0 Zustimmungen; Feld leer, keine Seite gewählt; Zusammenfassung „0 Contra · 1 Pro“
 6. „Contra“ + 301 Zeichen → Meldung zur Länge, Zähler zeigt „301/300“
 7. Zweites Browser-Profil, Name „Tom“, Seite laden → Anna's Argument sichtbar, **kein** Löschen-Knopf
 
@@ -33,7 +33,7 @@ Für die Validierung eine **eigene Test-Abstimmung** anlegen (Titel z. B. „E2E
 1. Als Tom „Zustimmen“ → sofort „1 Zugestimmt ✓“
 2. Erneut klicken → „0 Zustimmen“
 3. Doppelklick schnell hintereinander → genau „1 Zugestimmt ✓“; Seite neu laden → gleicher Stand
-4. Sortierung: drei Pro-Argumente mit 0/1/2 Zustimmungen erzeugen; einem hinteren zustimmen → **bleibt an seiner Stelle**; Seite neu laden → Reihenfolge nach Zustimmungen, Pro-Block vor Contra-Block
+4. Sortierung: drei Pro-Argumente mit 0/1/2 Zustimmungen erzeugen; einem hinteren zustimmen → **bleibt an seiner Stelle**; Seite neu laden → Reihenfolge nach Zustimmungen, Contra-Block vor Pro-Block
 
 ## Validierungsszenario 3 — Keine Seiteneffekte auf Stimmen (FR-020, US2/AC7)
 

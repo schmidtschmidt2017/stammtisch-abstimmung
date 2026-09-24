@@ -8,7 +8,7 @@
 
 ## Summary
 
-Unter jeder Option einer Abstimmung können Teilnehmer mit Anzeigenamen Pro- und Contra-Argumente schreiben, eigenen Argumenten wieder löschen und jedem Argument mit einem Klick zustimmen bzw. die Zustimmung aufheben. Die Argumente stehen aufklappbar unter der Option (Zusammenfassung „Argumente: 3 Pro · 1 Contra ▸“), in zwei Blöcken (Pro, Contra), sortiert nach Zustimmungen.
+Unter jeder Option einer Abstimmung können Teilnehmer mit Anzeigenamen Pro- und Contra-Argumente schreiben, eigenen Argumenten wieder löschen und jedem Argument mit einem Klick zustimmen bzw. die Zustimmung aufheben. Die Argumente stehen aufklappbar unter der Option (Zusammenfassung „Argumente · 1 Contra · 3 Pro  Aufklappen“), in zwei Blöcken (Contra, Pro), sortiert nach Zustimmungen.
 
 Technischer Ansatz: zwei neue Tabellen (`arguments`, `argument_agreements`) mit Unique-Constraint `(argument_id, client_id)`; drei neue Server Actions (Argument hinzufügen, Zustimmung **setzen** – idempotent mit Zielzustand statt Umschalten –, eigenes Argument löschen); `getPoll` liefert die Argumente je Option mit. Clientseitig hält eine neue Komponente `ArgumentPanel` je Option ihren eigenen Zustand (auf/zu, Entwurf, lokale Liste) und aktualisiert Zähler optimistisch, **ohne** die Seite neu zu validieren – so springt ein Argument nach dem eigenen Klick nicht weg (FR-023). Die Options-Karten werden aus dem Stimm-Formular herausgelöst; die Checkboxen hängen per `form`-Attribut am Formular, damit Klicks und Enter im Argumentbereich nie das Häkchen umschalten oder „Stimmen speichern“ auslösen (FR-020).
 

@@ -56,6 +56,6 @@ Im Technical Context gab es keine offenen „NEEDS CLARIFICATION“-Punkte – d
 
 ## 8. Aufklappen
 
-**Decision**: Knopf mit `aria-expanded` und `aria-controls`, Beschriftung „Argumente: 3 Pro · 1 Contra ▸/▾“; Panel initial zu (FR-002).
+**Decision**: Knopf mit `aria-expanded` und `aria-controls`, Beschriftung „Argumente · 1 Contra · 3 Pro“ mit „Aufklappen“/„Zuklappen“ und drehendem Pfeil; Panel initial zu (FR-002).
 
 **Rationale**: Ein echter `<button>` ist per Tastatur bedienbar und für Screenreader verständlich; `<details>` wäre möglich, lässt sich aber schlechter mit dem lokalen Zustand (FR-002: bleibt nach Aktionen auf) koppeln.

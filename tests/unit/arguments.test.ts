@@ -61,7 +61,7 @@ describe("validateArgument (FR-008)", () => {
 });
 
 describe("sortArguments (FR-004)", () => {
-  it("zeigt Pro vor Contra, je Block nach Zustimmungen absteigend (US2/AC5)", () => {
+  it("zeigt Contra vor Pro, je Block nach Zustimmungen absteigend (US2/AC5)", () => {
     const list = [
       arg("p1", "pro", 1),
       arg("c2", "contra", 2),
@@ -70,7 +70,7 @@ describe("sortArguments (FR-004)", () => {
       arg("p3", "pro", 3),
     ];
 
-    expect(sortArguments(list).map((a) => a.id)).toEqual(["p5", "p3", "p1", "c4", "c2"]);
+    expect(sortArguments(list).map((a) => a.id)).toEqual(["c4", "c2", "p5", "p3", "p1"]);
   });
 
   it("stellt bei Gleichstand das aeltere Argument nach oben", () => {
@@ -92,7 +92,7 @@ describe("sortArguments (FR-004)", () => {
   });
 
   it("veraendert das Original-Array nicht", () => {
-    const list = [arg("a", "contra", 0), arg("b", "pro", 0)];
+    const list = [arg("a", "pro", 0), arg("b", "contra", 0)];
     const copy = [...list];
 
     sortArguments(list);
@@ -111,22 +111,22 @@ describe("summarizeArguments (FR-001)", () => {
 });
 
 describe("appendToBlock (FR-023)", () => {
-  const list = [arg("p1", "pro", 3), arg("p2", "pro", 0), arg("c1", "contra", 1)];
+  const list = [arg("c1", "contra", 3), arg("c2", "contra", 0), arg("p1", "pro", 1)];
 
-  it("haengt ein Pro-Argument ans Ende des Pro-Blocks", () => {
-    expect(appendToBlock(list, arg("neu", "pro", 0)).map((a) => a.id)).toEqual([
-      "p1",
-      "p2",
-      "neu",
+  it("haengt ein Contra-Argument ans Ende des Contra-Blocks", () => {
+    expect(appendToBlock(list, arg("neu", "contra", 0)).map((a) => a.id)).toEqual([
       "c1",
+      "c2",
+      "neu",
+      "p1",
     ]);
   });
 
-  it("haengt ein Contra-Argument ans Ende der Liste", () => {
-    expect(appendToBlock(list, arg("neu", "contra", 0)).map((a) => a.id)).toEqual([
-      "p1",
-      "p2",
+  it("haengt ein Pro-Argument ans Ende der Liste", () => {
+    expect(appendToBlock(list, arg("neu", "pro", 0)).map((a) => a.id)).toEqual([
       "c1",
+      "c2",
+      "p1",
       "neu",
     ]);
   });
@@ -144,14 +144,14 @@ describe("mergeArguments (research.md Punkt 3)", () => {
   });
 
   it("haengt neue Argumente ans Ende ihres Blocks und entfernt geloeschte", () => {
-    const previous = [arg("p1", "pro", 0), arg("weg", "pro", 0), arg("c1", "contra", 0)];
-    const next = [arg("neuC", "contra", 9), arg("neuP", "pro", 9), arg("c1", "contra", 0), arg("p1", "pro", 0)];
+    const previous = [arg("c1", "contra", 0), arg("weg", "contra", 0), arg("p1", "pro", 0)];
+    const next = [arg("neuP", "pro", 9), arg("neuC", "contra", 9), arg("p1", "pro", 0), arg("c1", "contra", 0)];
 
     expect(mergeArguments(previous, next).map((a) => a.id)).toEqual([
-      "p1",
-      "neuP",
       "c1",
       "neuC",
+      "p1",
+      "neuP",
     ]);
   });
 });
@@ -178,14 +178,14 @@ describe("applyOwnChanges (veralteter Server-Stand)", () => {
   });
 
   it("blendet ein schon geloeschtes Argument aus einem veralteten Stand aus", () => {
-    const stale = [arg("weg", "pro", 0), arg("b", "contra", 0)];
+    const stale = [arg("weg", "contra", 0), arg("b", "pro", 0)];
     const changes = new Map<string, ArgumentView | null>([["weg", null]]);
 
     const { snapshot, remaining } = applyOwnChanges(stale, changes);
 
     expect(snapshot.map((a) => a.id)).toEqual(["b"]);
     expect(remaining.get("weg")).toBeNull();
-    expect(applyOwnChanges([arg("b", "contra", 0)], remaining).remaining.size).toBe(0);
+    expect(applyOwnChanges([arg("b", "pro", 0)], remaining).remaining.size).toBe(0);
   });
 
   it("ergaenzt ein eigenes neues Argument, das im veralteten Stand fehlt", () => {

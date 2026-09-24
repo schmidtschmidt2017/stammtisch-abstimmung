@@ -54,7 +54,7 @@ Je Option liefert `getPoll` eine Liste `ArgumentView`:
 | `agreedByMe` | Zustimmung mit eigener `client_id` vorhanden (FR-016) |
 | `isMine` | `created_by_client_id` = eigene `client_id` (serverseitig berechnet, FR-010) |
 
-**Sortierung beim Laden** (FR-004, SC-004): erst Block Pro, dann Block Contra; je Block `agreementCount` absteigend, bei Gleichstand `createdAt` aufsteigend.
+**Sortierung beim Laden** (FR-004, SC-004): erst Block Contra, dann Block Pro; je Block `agreementCount` absteigend, bei Gleichstand `createdAt` aufsteigend.
 
 **Zusammenfassung** (FR-001): Anzahl Pro / Anzahl Contra der aktuellen (lokalen) Liste.
 

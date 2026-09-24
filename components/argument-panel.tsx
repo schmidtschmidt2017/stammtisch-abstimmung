@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import {
@@ -33,6 +34,8 @@ const MESSAGES = {
 
 const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
 const SIDE_MARK: Record<ArgumentSide, string> = { pro: "+", contra: "−" };
+/** Anzeige-Reihenfolge: Contra vor Pro (Bloecke, Auswahlknoepfe, Zusammenfassung). */
+const SIDES = ["contra", "pro"] as const;
 
 interface Notice {
   text: string;
@@ -40,7 +43,7 @@ interface Notice {
 }
 
 /**
- * 002: Aufklappbarer Bereich mit Pro-/Contra-Argumenten unter einer Option.
+ * 002: Aufklappbarer Bereich mit Contra-/Pro-Argumenten unter einer Option.
  *
  * Haelt eine eigene, lokale Liste: eigene Aktionen aendern Zaehler und
  * Markierung sofort (optimistisch), ohne die Liste umzusortieren (FR-023).
@@ -88,8 +91,6 @@ export function ArgumentPanel({
   }
 
   const summary = summarizeArguments(items);
-  const proItems = items.filter((item) => item.side === "pro");
-  const contraItems = items.filter((item) => item.side === "contra");
   const length = argumentLength(text);
 
   function lock(id: string): boolean {
@@ -264,17 +265,36 @@ export function ArgumentPanel({
 
   return (
     <div className="mt-3 border-t border-rule pt-2">
+      {/* Als Knopf erkennbar (Rahmen, Aktionswort, Pfeil im Kreis), damit
+          klar ist, dass sich hier die Argumente aufklappen lassen. */}
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="flex w-full items-center justify-between gap-2 rounded py-2 text-left text-xs font-medium text-inkmute hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+        className={cn(
+          "flex w-full items-center justify-between gap-2 rounded-md bg-paper px-3 py-2 text-left text-xs ring-1 transition hover:ring-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+          // Immer auf bg-paper: auf bg-soft reicht der Kontrast von
+          // text-accent-strong nicht (WCAG AA). Zustand zeigt der Rahmen.
+          expanded ? "ring-accent" : "ring-rule",
+        )}
       >
-        <span>
-          Argumente: {summary.pro} Pro · {summary.contra} Contra
+        <span className="min-w-0">
+          <span className="font-semibold text-ink">Argumente</span>{" "}
+          <span className="text-inkmute">
+            · {summary.contra} Contra · {summary.pro} Pro
+          </span>
         </span>
-        <span aria-hidden>{expanded ? "▾" : "▸"}</span>
+        <span className="flex shrink-0 items-center gap-1.5 font-semibold text-accent-strong">
+          {expanded ? "Zuklappen" : "Aufklappen"}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "size-5 rounded-full bg-accent p-0.5 text-on-accent transition-transform",
+              expanded && "rotate-180",
+            )}
+          />
+        </span>
       </button>
 
       {expanded && (
@@ -283,8 +303,8 @@ export function ArgumentPanel({
             <p className="text-xs text-inkmute">Noch keine Argumente</p>
           )}
 
-          {(["pro", "contra"] as const).map((blockSide) => {
-            const blockItems = blockSide === "pro" ? proItems : contraItems;
+          {SIDES.map((blockSide) => {
+            const blockItems = items.filter((item) => item.side === blockSide);
             if (blockItems.length === 0) {
               return null;
             }
@@ -314,8 +334,8 @@ export function ArgumentPanel({
           })}
 
           <form onSubmit={handleSubmit} className="space-y-2">
-            <div role="group" aria-label="Pro oder Contra wählen" className="flex gap-2">
-              {(["pro", "contra"] as const).map((option) => (
+            <div role="group" aria-label="Contra oder Pro wählen" className="flex gap-2">
+              {SIDES.map((option) => (
                 <button
                   key={option}
                   type="button"
