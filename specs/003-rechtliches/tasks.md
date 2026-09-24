@@ -87,7 +87,7 @@ description: "Task list for feature 003 – Rechtliches (Impressum, Datenschutz)
 - [X] T013 `npm test`, `npx tsc --noEmit`, `npx eslint app components lib tests`, `npx next build` (Rechtsseiten als Static)
 - [X] T014 Browser-Check gegen lokalen Production-Build: Footer auf Startseite, Abstimmung ohne/mit Namen, Fehlerseite, Impressum, Datenschutz; 360px ohne seitliches Scrollen; Rechtsseiten ohne Cookies und ohne Fremd-Anfragen; Hinweis-Links mit `target=_blank`
 - [X] T015 README.md: Abschnitt „Rechtliches & Datenschutz“ (Seiten, Löschfrist, Region, Hinweis auf Auftragsverarbeitungsverträge)
-- [ ] T016 Commit, Push (Vercel-Deployment), Region `fra1` am Deployment prüfen, Live-Test mit Test-Abstimmung (danach löschen), Tag `v1.4` + GitHub-Release
+- [X] T016 Commit, Push (Vercel-Deployment), Region `fra1` am Deployment prüfen, Live-Test mit Test-Abstimmung (danach löschen), Tag `v1.4` + GitHub-Release (Live-Test lesend: Seiten 200, Region fra1 per X-Vercel-Id; schreibender Live-Test entfiel, weil er eine echte Benachrichtigungs-Mail ausgelöst hätte – lokal mit Production-Build geprüft)
 
 ---
 
