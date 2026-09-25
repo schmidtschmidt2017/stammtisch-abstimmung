@@ -6,13 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /**
- * US-A3: Zeigt den kopierbaren Teilnahme-Link der Abstimmung an.
+ * US-A3: Zeigt einen kopierbaren Link an - standardmaessig den
+ * Teilnahme-Link der Abstimmung, fuer den Organisator auch den Admin-Link
+ * (004/FR-007).
  */
-export function CopyLinkButton({ pollToken }: { pollToken: string }) {
+export function CopyLinkButton({
+  pollToken,
+  path = `/poll/${pollToken}`,
+  label = "Teilnahme-Link",
+}: {
+  pollToken: string;
+  path?: string;
+  label?: string;
+}) {
   const [url] = useState(() =>
-    typeof window !== "undefined"
-      ? `${window.location.origin}/poll/${pollToken}`
-      : `/poll/${pollToken}`,
+    typeof window !== "undefined" ? `${window.location.origin}${path}` : path,
   );
   const [copied, setCopied] = useState(false);
 
@@ -28,7 +36,7 @@ export function CopyLinkButton({ pollToken }: { pollToken: string }) {
 
   return (
     <div className="mt-3 flex gap-2">
-      <Input readOnly value={url} aria-label="Teilnahme-Link" />
+      <Input readOnly value={url} aria-label={label} className="min-w-0" />
       <Button type="button" variant="outline" onClick={handleCopy} className="shrink-0">
         {copied ? "Kopiert!" : "Link kopieren"}
       </Button>

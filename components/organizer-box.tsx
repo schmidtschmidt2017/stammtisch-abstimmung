@@ -1,0 +1,36 @@
+import { CopyLinkButton } from "@/components/copy-link-button";
+
+/**
+ * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
+ * Warnhinweis (FR-007). Wird Mitgliedern nie gerendert (FR-008).
+ */
+export function OrganizerBox({
+  pollToken,
+  adminKey,
+}: {
+  pollToken: string;
+  adminKey: string;
+}) {
+  return (
+    <section
+      aria-labelledby="organizer-heading"
+      className="mt-4 rounded-md bg-paper p-3 ring-1 ring-accent"
+    >
+      <p className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-on-accent">
+        Du bist Organisator
+      </p>
+      <h2 id="organizer-heading" className="mt-2 text-sm font-bold text-ink">
+        Admin-Link
+      </h2>
+      <CopyLinkButton
+        pollToken={pollToken}
+        path={`/poll/${pollToken}/admin/${adminKey}`}
+        label="Admin-Link"
+      />
+      <p className="mt-2 text-xs text-inkmute">
+        Mit diesem Link bist du auf jedem Gerät Organisator. Teile ihn nicht –
+        nur den Teilnahme-Link oben.
+      </p>
+    </section>
+  );
+}

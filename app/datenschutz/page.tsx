@@ -81,9 +81,9 @@ export default function DatenschutzPage() {
       <Section title="4. Cookies">
         <p>
           Wenn du dich in eine Abstimmung einträgst, speichern wir zwei
-          Cookies in deinem Browser. Sie sind technisch notwendig, damit du
-          wiedererkannt wirst und deine Stimmen und Argumente dir zugeordnet
-          bleiben. Eine Einwilligung ist dafür nicht erforderlich (§ 25 Abs. 2
+          Cookies in deinem Browser, als Organisator einer Abstimmung einen
+          dritten. Sie sind technisch notwendig, damit du wiedererkannt wirst
+          und deine Stimmen, Vorschläge und Argumente dir zugeordnet bleiben. Eine Einwilligung ist dafür nicht erforderlich (§ 25 Abs. 2
           Nr. 2 TDDDG).
         </p>
         <dl className="space-y-2 rounded-md bg-soft p-3 ring-1 ring-rule">
@@ -101,8 +101,19 @@ export default function DatenschutzPage() {
               client_id_&lt;Abstimmung&gt;
             </dt>
             <dd>
-              Eine zufällige Kennung, die deine Stimmen, Zustimmungen und
-              Argumente dir zuordnet. Laufzeit: {COOKIE_MAX_AGE_LABEL}.
+              Eine zufällige Kennung, die deine Stimmen, Zustimmungen,
+              Vorschläge und Argumente dir zuordnet. Laufzeit:{" "}
+              {COOKIE_MAX_AGE_LABEL}.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-mono text-xs font-bold">
+              admin_&lt;Abstimmung&gt;
+            </dt>
+            <dd>
+              Nur beim Organisator: der geheime Admin-Schlüssel, der dich als
+              Organisator dieser Abstimmung erkennt. Laufzeit:{" "}
+              {COOKIE_MAX_AGE_LABEL}.
             </dd>
           </div>
         </dl>
@@ -117,15 +128,16 @@ export default function DatenschutzPage() {
         <p>Wir verarbeiten die Daten, die du bei der Nutzung selbst eingibst:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            beim Erstellen einer Abstimmung: Titel, Optionen und deinen Namen
-            als Organisator;
+            beim Erstellen einer Abstimmung: Titel, Optionen, deinen Namen als
+            Organisator und einen nicht umkehrbaren Fingerabdruck des
+            Admin-Schlüssels (der Schlüssel selbst wird nicht gespeichert);
           </li>
           <li>
             beim Eintragen: deinen Anzeigenamen und die zufällige Kennung;
           </li>
           <li>
-            beim Mitmachen: von dir ergänzte Optionen und Pro-/Contra-Argumente
-            (jeweils mit deinem Anzeigenamen), deine Stimmen (mit Kennung und
+            beim Mitmachen: von dir ergänzte Optionen und Contra-/Pro-Argumente
+            (jeweils mit deinem Anzeigenamen und deiner Kennung), deine Stimmen (mit Kennung und
             Anzeigenamen) und deine Zustimmungen zu Argumenten (mit Kennung).
           </li>
         </ul>

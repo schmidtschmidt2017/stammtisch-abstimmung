@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 
+import { generateAdminKey, hashAdminKey } from "@/lib/admin-key";
+import { persistAdminKey } from "@/lib/organizer";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/token";
 import { isValidTitle } from "@/lib/validation";
@@ -15,6 +17,8 @@ export interface CreatePollState {
  * FR-001/FR-002: Titel 3-120 Zeichen, nicht nur Leerzeichen.
  * FR-003: mindestens 2 Startoptionen.
  * Leitet bei Erfolg direkt zu /poll/[token] weiter (US-A3).
+ * 004: erzeugt den Admin-Schluessel, speichert nur seinen Hash und merkt
+ * diesen Browser als Organisator (FR-001 bis FR-003).
  */
 export async function createPoll(
   _prevState: CreatePollState,
@@ -37,10 +41,11 @@ export async function createPoll(
 
   const supabase = await createClient();
   const token = generateToken();
+  const adminKey = generateAdminKey();
 
   const { data: poll, error: pollError } = await supabase
     .from("polls")
-    .insert({ title, token })
+    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey) })
     .select("id, token")
     .single();
 
@@ -48,6 +53,8 @@ export async function createPoll(
     return { error: "UNKNOWN" };
   }
 
+  // Startvorschlaege ohne created_by_client_id: sie zaehlen fuer niemanden
+  // zum Limit (004/FR-010).
   const { error: optionsError } = await supabase.from("options").insert(
     options.map((text) => ({
       poll_id: poll.id,
@@ -59,6 +66,8 @@ export async function createPoll(
   if (optionsError) {
     return { error: "UNKNOWN" };
   }
+
+  await persistAdminKey(poll.token, adminKey);
 
   redirect(`/poll/${poll.token}`);
 }

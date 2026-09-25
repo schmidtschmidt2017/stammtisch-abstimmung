@@ -9,6 +9,8 @@ import {
   type ArgumentView,
 } from "@/lib/arguments";
 import { getParticipantIdentity } from "@/lib/display-name";
+import { MAX_ARGUMENTS_PER_SIDE_PER_MEMBER } from "@/lib/limits";
+import { resolveViewerRole, type ViewerRole } from "@/lib/organizer";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -23,7 +25,7 @@ type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "UNKNOWN";
 
 export type AddArgumentResult =
   | { argument: ArgumentView }
-  | { error: CommonError | ArgumentValidationError };
+  | { error: CommonError | ArgumentValidationError | "ARGUMENT_LIMIT_REACHED" };
 
 export type SetAgreementResult =
   | { agreed: boolean; agreementCount: number }
@@ -43,6 +45,8 @@ interface ActionContext {
   pollId: string;
   clientId: string;
   displayName: string;
+  /** 004: bestimmt, ob die Limits fuer Mitglieder gelten. */
+  role: ViewerRole;
 }
 
 /**
@@ -60,7 +64,7 @@ async function resolveContext(
   const supabase = await createClient();
   const { data: poll, error } = await supabase
     .from("polls")
-    .select("id")
+    .select("id, admin_key_hash")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -71,7 +75,8 @@ async function resolveContext(
     return { error: "NOT_FOUND" };
   }
 
-  return { supabase, pollId: poll.id, clientId, displayName };
+  const role = await resolveViewerRole(pollToken, poll.admin_key_hash);
+  return { supabase, pollId: poll.id, clientId, displayName, role };
 }
 
 /** Gehoert die Option zur Abstimmung des Links? (Edge Case „fremde Option“) */
@@ -115,7 +120,32 @@ async function argumentBelongsToPoll(
 }
 
 /**
+ * 004/FR-011: Hat ein Mitglied unter dieser Option schon 10 eigene Argumente
+ * dieser Seite? Geloeschte zaehlen nicht, sie sind nicht mehr da.
+ */
+async function argumentLimitReached(
+  context: ActionContext,
+  optionId: string,
+  side: ArgumentSide,
+): Promise<boolean | "error"> {
+  if (context.role !== "member") {
+    return false;
+  }
+  const { count, error } = await context.supabase
+    .from("arguments")
+    .select("id", { count: "exact", head: true })
+    .eq("option_id", optionId)
+    .eq("created_by_client_id", context.clientId)
+    .eq("side", side);
+  if (error || count === null) {
+    return "error";
+  }
+  return count >= MAX_ARGUMENTS_PER_SIDE_PER_MEMBER;
+}
+
+/**
  * US1 / FR-007–FR-009: Schreibt ein neues Argument unter eine Option.
+ * 004: Mitglieder hoechstens 10 eigene Argumente je Seite und Option.
  */
 export async function addArgumentAction(
   pollToken: string,
@@ -139,6 +169,14 @@ export async function addArgumentAction(
   }
   if (!belongs) {
     return { error: "NOT_FOUND" };
+  }
+
+  const limitReached = await argumentLimitReached(context, input.optionId, side);
+  if (limitReached === "error") {
+    return { error: "UNKNOWN" };
+  }
+  if (limitReached) {
+    return { error: "ARGUMENT_LIMIT_REACHED" };
   }
 
   const { data, error } = await context.supabase

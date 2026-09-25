@@ -14,7 +14,8 @@ const VOTES_FORM_ID = "votes-form";
 /**
  * US-B3 (Optionen sehen), US-D1/US-D2 (Mehrfachauswahl + Stimme aendern),
  * US-E1 (Ranking absteigend nach Stimmenzahl - Optionen kommen bereits
- * sortiert aus getPoll), 002 (Argumente je Option).
+ * sortiert aus getPoll), 002 (Argumente je Option), 004 (Argument-Limits
+ * fuer Mitglieder).
  *
  * Die Options-Karten liegen ausserhalb des Stimm-Formulars; die Checkboxen
  * gehoeren per form-Attribut dazu. So kann ein Klick oder Enter im
@@ -24,9 +25,11 @@ const VOTES_FORM_ID = "votes-form";
 export function OptionList({
   pollToken,
   options,
+  limitsApply,
 }: {
   pollToken: string;
   options: PollOption[];
+  limitsApply: boolean;
 }) {
   const action = saveVotesAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -100,6 +103,7 @@ export function OptionList({
               pollToken={pollToken}
               optionId={option.id}
               arguments={option.arguments}
+              limitsApply={limitsApply}
             />
           </div>
         );

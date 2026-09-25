@@ -23,6 +23,7 @@ import {
   type ArgumentView,
   type OwnChanges,
 } from "@/lib/arguments";
+import { LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
 const MESSAGES = {
@@ -50,15 +51,21 @@ interface Notice {
  * Neue Server-Daten (z.B. nach "Stimmen speichern") werden per
  * mergeArguments uebernommen, ohne Positionen, Aufklapp-Zustand oder
  * Entwurf zu verlieren (FR-002).
+ *
+ * 004: Fuer Mitglieder (limitsApply) hoechstens 10 eigene Argumente je
+ * Seite. Die verbleibende Anzahl kommt aus der lokalen Liste und stimmt
+ * daher sofort nach eigenem Schreiben oder Loeschen (FR-016/FR-017).
  */
 export function ArgumentPanel({
   pollToken,
   optionId,
   arguments: serverArguments,
+  limitsApply,
 }: {
   pollToken: string;
   optionId: string;
   arguments: ArgumentView[];
+  limitsApply: boolean;
 }) {
   const panelId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -92,6 +99,9 @@ export function ArgumentPanel({
 
   const summary = summarizeArguments(items);
   const length = argumentLength(text);
+  const remaining = remainingArguments(items);
+  const sideFull = (option: ArgumentSide) => limitsApply && remaining[option] === 0;
+  const allFull = sideFull("contra") && sideFull("pro");
 
   function lock(id: string): boolean {
     if (pendingRef.current.has(id)) {
@@ -231,21 +241,32 @@ export function ArgumentPanel({
       setNotice({ text: ARGUMENT_ERROR_MESSAGES[validationError], tone: "error" });
       return;
     }
+    const chosenSide = side as ArgumentSide;
+    if (sideFull(chosenSide)) {
+      setNotice({ text: LIMIT_MESSAGES.argumentLimitReached(chosenSide), tone: "error" });
+      return;
+    }
 
     addingRef.current = true;
     setAdding(true);
     setNotice(null);
 
     try {
-      const result = await addArgumentAction(pollToken, { optionId, side, text });
+      const result = await addArgumentAction(pollToken, {
+        optionId,
+        side: chosenSide,
+        text,
+      });
       if ("error" in result) {
         const { error } = result;
         const message =
           error === "NOT_FOUND"
             ? MESSAGES.OPTION_GONE
-            : error === "NAME_REQUIRED" || error === "UNKNOWN"
-              ? MESSAGES[error]
-              : ARGUMENT_ERROR_MESSAGES[error];
+            : error === "ARGUMENT_LIMIT_REACHED"
+              ? LIMIT_MESSAGES.argumentLimitReached(chosenSide)
+              : error === "NAME_REQUIRED" || error === "UNKNOWN"
+                ? MESSAGES[error]
+                : ARGUMENT_ERROR_MESSAGES[error];
         // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).
         setNotice({ text: message, tone: "error" });
         return;
@@ -333,55 +354,72 @@ export function ArgumentPanel({
             );
           })}
 
-          <form onSubmit={handleSubmit} className="space-y-2">
-            <div role="group" aria-label="Contra oder Pro wählen" className="flex gap-2">
-              {SIDES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={side === option}
-                  onClick={() => setSide(option)}
-                  disabled={adding}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
-                    side === option
-                      ? option === "pro"
-                        ? "bg-accent text-on-accent ring-accent"
-                        : "bg-red-700 text-white ring-red-700"
-                      : "bg-paper text-ink ring-rule hover:bg-soft",
-                  )}
-                >
-                  {SIDE_MARK[option]} {SIDE_LABEL[option]}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                // Waehrend des Speicherns gesperrt, sonst ginge ein neu
-                // begonnener Entwurf beim Leeren verloren. readOnly statt
-                // disabled, damit das Feld nach Enter den Fokus behaelt.
-                readOnly={adding}
-                placeholder="Dein Argument"
-                aria-label="Argument"
-                aria-describedby={`${panelId}-count`}
-                className="min-w-0"
-              />
-              <Button type="submit" disabled={adding} className="shrink-0">
-                {adding ? "…" : "Hinzufügen"}
-              </Button>
-            </div>
-            <p
-              id={`${panelId}-count`}
-              className={cn(
-                "text-right text-xs",
-                length > MAX_ARGUMENT_LENGTH ? "font-bold text-red-600" : "text-inkmute",
-              )}
-            >
-              {length}/{MAX_ARGUMENT_LENGTH}
+          {allFull ? (
+            <p className="rounded-md bg-paper p-2 text-xs text-inkmute ring-1 ring-rule">
+              {LIMIT_MESSAGES.argumentsExhausted}
             </p>
-          </form>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-2">
+              <div
+                role="group"
+                aria-label="Contra oder Pro wählen"
+                aria-describedby={limitsApply ? `${panelId}-limits` : undefined}
+                className="flex gap-2"
+              >
+                {SIDES.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={side === option}
+                    onClick={() => setSide(option)}
+                    // Seite mit erreichtem Limit ist nicht waehlbar (FR-016).
+                    disabled={adding || sideFull(option)}
+                    className={cn(
+                      "rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
+                      side === option
+                        ? option === "pro"
+                          ? "bg-accent text-on-accent ring-accent"
+                          : "bg-red-700 text-white ring-red-700"
+                        : "bg-paper text-ink ring-rule hover:bg-soft",
+                    )}
+                  >
+                    {SIDE_MARK[option]} {SIDE_LABEL[option]}
+                  </button>
+                ))}
+              </div>
+              {limitsApply && (
+                <p id={`${panelId}-limits`} className="text-xs text-inkmute">
+                  {LIMIT_MESSAGES.argumentsRemaining(remaining)}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <Input
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  // Waehrend des Speicherns gesperrt, sonst ginge ein neu
+                  // begonnener Entwurf beim Leeren verloren. readOnly statt
+                  // disabled, damit das Feld nach Enter den Fokus behaelt.
+                  readOnly={adding}
+                  placeholder="Dein Argument"
+                  aria-label="Argument"
+                  aria-describedby={`${panelId}-count`}
+                  className="min-w-0"
+                />
+                <Button type="submit" disabled={adding} className="shrink-0">
+                  {adding ? "…" : "Hinzufügen"}
+                </Button>
+              </div>
+              <p
+                id={`${panelId}-count`}
+                className={cn(
+                  "text-right text-xs",
+                  length > MAX_ARGUMENT_LENGTH ? "font-bold text-red-600" : "text-inkmute",
+                )}
+              >
+                {length}/{MAX_ARGUMENT_LENGTH}
+              </p>
+            </form>
+          )}
 
           {notice && (
             <p

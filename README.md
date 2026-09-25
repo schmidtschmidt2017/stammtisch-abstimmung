@@ -48,6 +48,13 @@ npm run test              # Unit-Tests (keine DB noetig)
 npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE_ANON_KEY env vars, gegen lokale oder Remote-Instanz)
 ```
 
+## Organisator und Limits
+
+- Beim Erstellen bekommt der Organisator neben dem Teilnahme-Link einen **Admin-Link** (`/poll/{token}/admin/{schlüssel}`). Wer ihn öffnet, ist auf diesem Gerät Organisator (Cookie `admin_<token>`)
+- In der Datenbank steht nur der SHA-256-Hash des Schlüssels (`polls.admin_key_hash`), weil `polls` für den Anon-Key lesbar ist
+- Mitglieder: höchstens **8 eigene Vorschläge** je Abstimmung und **10 Contra- + 10 Pro-Argumente** je Vorschlag. Der Organisator ist unbegrenzt. Abstimmungen ohne `admin_key_hash` (vor Feature 004 angelegt) bleiben ohne Limits
+- Grenzwerte in [lib/limits.ts](lib/limits.ts); Details: [specs/004-organisator-limits](specs/004-organisator-limits/spec.md)
+
 ## Rechtliches & Datenschutz
 
 - Seiten `/impressum` und `/datenschutz`; Betreiberangaben zentral in [lib/legal.ts](lib/legal.ts) – bei Änderungen dort anpassen und die Datenschutzerklärung prüfen
@@ -63,4 +70,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/001-tricider-kern-flow/tasks.md](specs/001-tricider-kern-flow/tasks.md) — Implementierungs-Tasks
 - [specs/002-pro-contra-argumente](specs/002-pro-contra-argumente/spec.md) — Pro- und Contra-Argumente
 - [specs/003-rechtliches](specs/003-rechtliches/spec.md) — Impressum, Datenschutz, Löschfrist
+- [specs/004-organisator-limits](specs/004-organisator-limits/spec.md) — Admin-Link, Limits für Mitglieder
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

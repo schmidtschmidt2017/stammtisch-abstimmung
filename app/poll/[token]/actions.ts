@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { sortArguments, type ArgumentView } from "@/lib/arguments";
 import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
 import { sendJoinNotification } from "@/lib/notify";
+import { MAX_OPTIONS_PER_MEMBER } from "@/lib/limits";
+import { resolveViewerRole } from "@/lib/organizer";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 
@@ -21,9 +23,19 @@ export interface PollOption {
   arguments: ArgumentView[];
 }
 
+/** 004: Rolle des aktuellen Browsers in dieser Abstimmung. */
+export interface PollViewer {
+  isOrganizer: boolean;
+  /** Abstimmung hat einen Organisator und dieser Browser ist es nicht. */
+  limitsApply: boolean;
+  /** Eigene Vorschlaege dieser Teilnehmer-Identitaet (FR-009). */
+  ownOptionCount: number;
+}
+
 export interface PollData {
   title: string;
   options: PollOption[];
+  viewer: PollViewer;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -42,7 +54,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title")
+    .select("id, title, admin_key_hash")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -50,9 +62,13 @@ export async function getPoll(
     return { error: "NOT_FOUND" };
   }
 
+  // Hash und Client-IDs der Verfasser verlassen den Server nie - nur die
+  // abgeleitete Rolle und Anzahl (004/FR-002).
+  const role = await resolveViewerRole(pollToken, poll.admin_key_hash);
+
   const { data: options } = await supabase
     .from("options")
-    .select("id, text, created_by_name, created_at")
+    .select("id, text, created_by_name, created_by_client_id, created_at")
     .eq("poll_id", poll.id)
     .order("created_at", { ascending: true });
 
@@ -106,8 +122,20 @@ export async function getPoll(
     };
   });
 
+  const ownOptionCount = clientId
+    ? (options ?? []).filter((option) => option.created_by_client_id === clientId).length
+    : 0;
+
   return {
-    poll: { title: poll.title, options: sortByVoteCountDescending(enriched) },
+    poll: {
+      title: poll.title,
+      options: sortByVoteCountDescending(enriched),
+      viewer: {
+        isOrganizer: role === "organizer",
+        limitsApply: role === "member",
+        ownOptionCount,
+      },
+    },
   };
 }
 
@@ -187,11 +215,14 @@ export async function setDisplayNameAction(
 }
 
 export interface AddOptionState {
-  error?: "TEXT_REQUIRED" | "NAME_REQUIRED" | "UNKNOWN";
+  ok?: true;
+  error?: "TEXT_REQUIRED" | "NAME_REQUIRED" | "OPTION_LIMIT_REACHED" | "UNKNOWN";
 }
 
 /**
  * US-B4: Fuegt eine neue Option hinzu (FR-009/FR-010).
+ * 004: Mitglieder hoechstens 8 eigene Vorschlaege je Abstimmung (FR-009,
+ * FR-012); der Organisator und Abstimmungen vor 004 ohne Limit.
  */
 export async function addOptionAction(
   pollToken: string,
@@ -201,7 +232,7 @@ export async function addOptionAction(
   const text = String(formData.get("text") ?? "").trim();
   const identity = await getParticipantIdentity(pollToken);
 
-  if (!identity.displayName) {
+  if (!identity.displayName || !identity.clientId) {
     return { error: "NAME_REQUIRED" };
   }
 
@@ -212,7 +243,7 @@ export async function addOptionAction(
   const supabase = await createClient();
   const { data: poll } = await supabase
     .from("polls")
-    .select("id")
+    .select("id, admin_key_hash")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -220,10 +251,27 @@ export async function addOptionAction(
     return { error: "TEXT_REQUIRED" };
   }
 
+  const role = await resolveViewerRole(pollToken, poll.admin_key_hash);
+  if (role === "member") {
+    const { count, error: countError } = await supabase
+      .from("options")
+      .select("id", { count: "exact", head: true })
+      .eq("poll_id", poll.id)
+      .eq("created_by_client_id", identity.clientId);
+
+    if (countError || count === null) {
+      return { error: "UNKNOWN" };
+    }
+    if (count >= MAX_OPTIONS_PER_MEMBER) {
+      return { error: "OPTION_LIMIT_REACHED" };
+    }
+  }
+
   const { error } = await supabase.from("options").insert({
     poll_id: poll.id,
     text,
     created_by_name: identity.displayName,
+    created_by_client_id: identity.clientId,
   });
 
   if (error) {
@@ -231,7 +279,7 @@ export async function addOptionAction(
   }
 
   revalidatePath(`/poll/${pollToken}`);
-  return {};
+  return { ok: true };
 }
 
 export interface SaveVotesState {

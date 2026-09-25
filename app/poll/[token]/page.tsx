@@ -1,18 +1,25 @@
+import Link from "next/link";
+
 import { Card } from "@/components/ui/card";
 import { DisplayNameDialog } from "@/components/display-name-dialog";
 import { OptionAddForm } from "@/components/option-add-form";
 import { OptionList } from "@/components/option-list";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { OrganizerBox } from "@/components/organizer-box";
 import { getParticipantIdentity } from "@/lib/display-name";
+import { getAdminKey } from "@/lib/organizer";
 
 import { getPoll } from "./actions";
 
 export default async function PollPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ admin?: string | string[] }>;
 }) {
   const { token } = await params;
+  const { admin } = await searchParams;
   const identity = await getParticipantIdentity(token);
   const result = await getPoll(token, identity.clientId);
 
@@ -28,9 +35,25 @@ export default async function PollPage({
   }
 
   const { poll } = result;
+  const { viewer } = poll;
+  // Den Klartext-Schluessel gibt es nur fuer einen erkannten Organisator
+  // (004/FR-008) - getPoll hat ihn eben gegen den Hash geprueft.
+  const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
 
   return (
     <Card>
+      {admin === "ungueltig" && !viewer.isOrganizer && (
+        <p
+          role="alert"
+          className="mb-4 rounded-md bg-soft p-3 text-sm font-medium text-red-700 ring-1 ring-rule"
+        >
+          Dieser Admin-Link ist ungültig.{" "}
+          <Link href={`/poll/${token}`} className="underline hover:text-ink">
+            Zur Abstimmung
+          </Link>
+        </p>
+      )}
+
       <p className="text-xs font-bold uppercase tracking-wide text-accent">
         Abstimmung
       </p>
@@ -38,12 +61,22 @@ export default async function PollPage({
 
       <CopyLinkButton pollToken={token} />
 
+      {adminKey && <OrganizerBox pollToken={token} adminKey={adminKey} />}
+
       {!identity.displayName ? (
         <DisplayNameDialog pollToken={token} />
       ) : (
         <>
-          <OptionList pollToken={token} options={poll.options} />
-          <OptionAddForm pollToken={token} />
+          <OptionList
+            pollToken={token}
+            options={poll.options}
+            limitsApply={viewer.limitsApply}
+          />
+          <OptionAddForm
+            pollToken={token}
+            limitsApply={viewer.limitsApply}
+            ownOptionCount={viewer.ownOptionCount}
+          />
         </>
       )}
     </Card>
