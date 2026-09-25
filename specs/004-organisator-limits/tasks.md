@@ -26,7 +26,7 @@ description: "Task list for feature 004 – Organisator-Rechte und Limits für M
 **Purpose**: Datenbankschema erweitern
 
 - [X] T001 Migration `supabase/migrations/0007_organizer_limits.sql` anlegen: `alter table polls add column if not exists admin_key_hash text` mit `constraint polls_admin_key_hash_format check (admin_key_hash ~ '^[0-9a-f]{64}$')` (nullable, `null` = vor 004 angelegt); `alter table options add column if not exists created_by_client_id uuid` (nullable, `null` bei Startvorschlägen und Altbestand); Indizes `options_poll_client_idx on options (poll_id, created_by_client_id)` und `arguments_option_client_side_idx on arguments (option_id, created_by_client_id, side)`; keine neuen Policies (keine Update-Policy auf `polls`); Kommentar mit Verweis auf research.md Punkt 1
-- [ ] T002 Migration T001 auf die Production-Datenbank anwenden (Supabase-MCP `apply_migration`, Name `0007_organizer_limits`, oder SQL-Editor) und prüfen, dass beide Spalten existieren; erst danach Code veröffentlichen (plan.md → Deployment-Reihenfolge)
+- [X] T002 Migration T001 auf die Production-Datenbank anwenden (Supabase-MCP `apply_migration`, Name `0007_organizer_limits`, oder SQL-Editor) und prüfen, dass beide Spalten existieren; erst danach Code veröffentlichen (plan.md → Deployment-Reihenfolge)
 
 ---
 
@@ -102,7 +102,7 @@ description: "Task list for feature 004 – Organisator-Rechte und Limits für M
 - [X] T021 [P] `app/datenschutz/page.tsx`: Abschnitt 4 um Cookie `admin_<Abstimmung>` ergänzen ("Nur beim Organisator: der geheime Admin-Schlüssel, der dich als Organisator dieser Abstimmung erkennt. Laufzeit: {COOKIE_MAX_AGE_LABEL}.") und Einleitung auf "zwei, als Organisator drei Cookies" anpassen; Abschnitt 5: eigene Vorschläge werden auch der Kennung zugeordnet, beim Erstellen wird ein Fingerabdruck des Admin-Schlüssels gespeichert (FR-020)
 - [X] T022 [P] README.md: Abschnitt zu Admin-Link und Limits ergänzen
 - [X] T023 `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm run build` grün
-- [ ] T024 Browser-Validierung nach quickstart.md (Szenarien 1–4) gegen lokalen Production-Build mit eigener Test-Abstimmung; Test-Abstimmungen danach löschen
+- [X] T024 Browser-Validierung nach quickstart.md (Szenarien 1–4) gegen lokalen Production-Build mit eigener Test-Abstimmung; Test-Abstimmungen danach löschen
 - [ ] T025 Commit, Push auf `main` (erst nach T002), Vercel-Deployment abwarten und auf Production mit einer Test-Abstimmung kurz prüfen
 
 ---

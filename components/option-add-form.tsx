@@ -20,9 +20,14 @@ const ERROR_MESSAGES: Record<NonNullable<AddOptionState["error"]>, string> = {
  * US-B4: Formular zum Ergaenzen einer eigenen Option.
  * 004: zeigt Mitgliedern die verbleibenden Vorschlaege (FR-015).
  *
- * Kein <form action>: React 19 setzt das Formular danach zurueck, auch bei
- * einer Fehlermeldung - der Text soll dann aber stehen bleiben (FR-018,
- * research.md Punkt 6). Geleert wird nur nach Erfolg.
+ * Abgeschickt wird per onSubmit + startTransition: Mit <form action> allein
+ * setzt React 19 das Formular nach jeder Action zurueck, auch bei einer
+ * Fehlermeldung - der Text soll dann aber stehen bleiben (FR-018,
+ * research.md Punkt 6). Geleert wird nur nach Erfolg. Das action-Attribut
+ * bleibt trotzdem gesetzt: Vor der Hydration postet das Formular so an die
+ * Server Action statt per GET mit dem Text in der URL. Nach der Hydration
+ * fuehrt React es nicht zusaetzlich aus, weil onSubmit schon eine
+ * Transition gestartet hat.
  */
 export function OptionAddForm({
   pollToken,
@@ -65,7 +70,7 @@ export function OptionAddForm({
 
   return (
     <div className="mt-4">
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form action={formAction} onSubmit={handleSubmit} className="flex gap-2">
         <Input
           name="text"
           value={text}
@@ -79,7 +84,9 @@ export function OptionAddForm({
           Hinzufügen
         </Button>
       </form>
-      {limitsApply && (
+      {/* Nach einer Ablehnung aus einem veralteten Tab waere die Zahl
+          falsch - dann steht nur die Meldung da, bis die Seite neu laedt. */}
+      {limitsApply && state.error !== "OPTION_LIMIT_REACHED" && (
         <p className="mt-1 text-xs text-inkmute">
           {LIMIT_MESSAGES.optionsRemaining(remaining)}
         </p>

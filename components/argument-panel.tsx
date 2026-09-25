@@ -76,6 +76,12 @@ export function ArgumentPanel({
   const [adding, setAdding] = useState(false);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
+  // 004: Seiten, fuer die der Server das Limit gemeldet hat, obwohl die
+  // lokale Liste noch Platz zeigt (veralteter Tab). Gilt bis zum naechsten
+  // Server-Stand oder eigenen Loeschen auf dieser Seite.
+  const [serverFullSides, setServerFullSides] = useState<ReadonlySet<ArgumentSide>>(
+    () => new Set(),
+  );
   // Bestaetigte eigene Aenderungen, bis ein Server-Stand sie zeigt - siehe
   // applyOwnChanges.
   const [ownChanges, setOwnChanges] = useState<OwnChanges>(() => new Map());
@@ -91,6 +97,7 @@ export function ArgumentPanel({
     setLastServerArguments(serverArguments);
     setOwnChanges(remaining);
     setItems((previous) => mergeArguments(previous, snapshot));
+    setServerFullSides(new Set());
   }
 
   function rememberOwnChange(id: string, value: ArgumentView | null) {
@@ -99,7 +106,11 @@ export function ArgumentPanel({
 
   const summary = summarizeArguments(items);
   const length = argumentLength(text);
-  const remaining = remainingArguments(items);
+  const counted = remainingArguments(items);
+  const remaining = {
+    contra: serverFullSides.has("contra") ? 0 : counted.contra,
+    pro: serverFullSides.has("pro") ? 0 : counted.pro,
+  };
   const sideFull = (option: ArgumentSide) => limitsApply && remaining[option] === 0;
   const allFull = sideFull("contra") && sideFull("pro");
 
@@ -223,6 +234,11 @@ export function ArgumentPanel({
       }
       removeItem(argument.id);
       rememberOwnChange(argument.id, null);
+      setServerFullSides((sides) => {
+        const next = new Set(sides);
+        next.delete(argument.side);
+        return next;
+      });
     } catch {
       setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
     } finally {
@@ -259,6 +275,9 @@ export function ArgumentPanel({
       });
       if ("error" in result) {
         const { error } = result;
+        if (error === "ARGUMENT_LIMIT_REACHED") {
+          setServerFullSides((sides) => new Set(sides).add(chosenSide));
+        }
         const message =
           error === "NOT_FOUND"
             ? MESSAGES.OPTION_GONE

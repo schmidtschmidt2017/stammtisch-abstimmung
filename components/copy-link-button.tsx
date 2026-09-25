@@ -37,7 +37,14 @@ export function CopyLinkButton({
   return (
     <div className="mt-3 flex gap-2">
       <Input readOnly value={url} aria-label={label} className="min-w-0" />
-      <Button type="button" variant="outline" onClick={handleCopy} className="shrink-0">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleCopy}
+        // Beim Organisator stehen zwei solche Knoepfe untereinander.
+        aria-label={`${label} kopieren`}
+        className="shrink-0"
+      >
         {copied ? "Kopiert!" : "Link kopieren"}
       </Button>
     </div>
