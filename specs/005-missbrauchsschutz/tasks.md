@@ -23,7 +23,7 @@ description: "Task list for feature 005 – Missbrauchsschutz"
 
 ## Phase 3: US1 – Schloss (P1)
 
-- [ ] T007 [US1] `supabase/migrations/0009_lock_api.sql`: alle offenen Policies aus 0004/0005 droppen, `*_app`-Policies laut data-model anlegen (`(select private.is_app_request())`)
+- [X] T007 [US1] `supabase/migrations/0009_lock_api.sql`: alle offenen Policies aus 0004/0005 droppen, `*_app`-Policies laut data-model anlegen (`(select private.is_app_request())`)
 - [X] T008 [US1] `tests/integration/supabase-test-client.ts`: Header aus `APP_DB_KEY` mitsenden
 
 ## Phase 4: US2 – Bremse Einträge (P1)
@@ -42,8 +42,8 @@ description: "Task list for feature 005 – Missbrauchsschutz"
 - [X] T014 [P] `.env.local.example` (`APP_DB_KEY`, `RATE_LIMIT_WRITE_PER_MINUTE`), README (Abschnitt Missbrauchsschutz)
 - [X] T015 Tests, Typprüfung, Lint, Build
 - [X] T016 Lokal: Bremse (Szenario 2, 3) und Regression (Szenario 4) gegen Production-DB ohne Schloss; Test-Abstimmungen löschen
-- [ ] T017 Commit, Push, Vercel-Deployment prüfen, online kurz testen
-- [ ] T018 0009 anwenden (Schloss), Szenario 1 (direkter Zugriff) und Online-Test, `get_advisors`; Test-Daten löschen
+- [X] T017 Commit, Push, Vercel-Deployment prüfen, online kurz testen
+- [X] T018 0009 anwenden (Schloss), Szenario 1 (direkter Zugriff) und Online-Test, `get_advisors`; Test-Daten löschen
 
 ## Dependencies
 
