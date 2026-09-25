@@ -11,6 +11,7 @@ import {
 import { getParticipantIdentity } from "@/lib/display-name";
 import { MAX_ARGUMENTS_PER_SIDE_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole, type ViewerRole } from "@/lib/organizer";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -21,7 +22,7 @@ import { createClient } from "@/lib/supabase/server";
  * Client anhand der Rueckgabewerte.
  */
 
-type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "UNKNOWN";
+type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "RATE_LIMITED" | "UNKNOWN";
 
 export type AddArgumentResult =
   | { argument: ArgumentView }
@@ -163,6 +164,10 @@ export async function addArgumentAction(
   }
   const side = input.side as ArgumentSide;
 
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
   const belongs = await optionBelongsToPoll(context, String(input.optionId));
   if (belongs === "error") {
     return { error: "UNKNOWN" };
@@ -222,6 +227,10 @@ export async function setAgreementAction(
     return context;
   }
 
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
   const argumentId = String(input.argumentId);
   const belongs = await argumentBelongsToPoll(context, argumentId);
   if (belongs === "error") {
@@ -275,6 +284,10 @@ export async function deleteArgumentAction(
   const context = await resolveContext(pollToken);
   if ("error" in context) {
     return context;
+  }
+
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
   }
 
   const argumentId = String(input.argumentId);

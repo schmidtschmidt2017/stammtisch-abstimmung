@@ -76,6 +76,17 @@ export default function DatenschutzPage() {
           Hosting-Anbieter nur kurzzeitig gespeichert und nicht mit anderen
           Daten zusammengeführt.
         </p>
+        <p>
+          <strong>Schutz vor Missbrauch:</strong> Damit niemand die Abstimmungen
+          mit massenhaft Einträgen überflutet, zählen wir, wie viele Aktionen
+          (z. B. Vorschläge, Stimmen, neue Abstimmungen) in kurzer Zeit von
+          derselben IP-Adresse kommen. Dafür speichern wir nicht die IP-Adresse
+          selbst, sondern nur einen daraus berechneten, nicht umkehrbaren
+          Fingerabdruck mit dem Zeitpunkt der Aktion. Diese Einträge werden
+          spätestens nach 2 Stunden gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1
+          lit. f DSGVO (berechtigtes Interesse an einem funktionsfähigen,
+          missbrauchsfreien Angebot).
+        </p>
       </Section>
 
       <Section title="4. Cookies">
@@ -210,6 +221,10 @@ export default function DatenschutzPage() {
           <li>
             Benachrichtigungs-E-Mails löscht der Betreiber spätestens nach{" "}
             {RETENTION_MONTHS} Monaten.
+          </li>
+          <li>
+            Die Einträge zum Schutz vor Missbrauch (Fingerabdruck der
+            IP-Adresse) werden spätestens nach 2 Stunden gelöscht.
           </li>
         </ul>
       </Section>

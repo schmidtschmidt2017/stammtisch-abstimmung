@@ -23,7 +23,7 @@ import {
   type ArgumentView,
   type OwnChanges,
 } from "@/lib/arguments";
-import { LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
+import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
 const MESSAGES = {
@@ -31,6 +31,7 @@ const MESSAGES = {
   UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
   GONE: "Dieses Argument wurde inzwischen gelöscht.",
   OPTION_GONE: "Diese Option gibt es nicht mehr. Bitte lade die Seite neu.",
+  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
 } as const;
 
 const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
@@ -283,7 +284,7 @@ export function ArgumentPanel({
             ? MESSAGES.OPTION_GONE
             : error === "ARGUMENT_LIMIT_REACHED"
               ? LIMIT_MESSAGES.argumentLimitReached(chosenSide)
-              : error === "NAME_REQUIRED" || error === "UNKNOWN"
+              : error === "NAME_REQUIRED" || error === "UNKNOWN" || error === "RATE_LIMITED"
                 ? MESSAGES[error]
                 : ARGUMENT_ERROR_MESSAGES[error];
         // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).

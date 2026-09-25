@@ -55,6 +55,12 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Mitglieder: höchstens **8 eigene Vorschläge** je Abstimmung und **10 Contra- + 10 Pro-Argumente** je Vorschlag. Der Organisator ist unbegrenzt. Abstimmungen ohne `admin_key_hash` (vor Feature 004 angelegt) bleiben ohne Limits
 - Grenzwerte in [lib/limits.ts](lib/limits.ts); Details: [specs/004-organisator-limits](specs/004-organisator-limits/spec.md)
 
+## Missbrauchsschutz
+
+- **Schloss**: Die Datenbank antwortet nur Anfragen mit dem Kopfeintrag `x-app-db-key` (Umgebungsvariable `APP_DB_KEY`, nur serverseitig; in Vercel als *sensitive* hinterlegt). In der Datenbank steht nur der SHA-256 (`private.app_key`). Ohne den Schlüssel liefert der öffentliche Anon-Key keine Daten und kann nichts schreiben
+- **Bremse**: je IP-Adresse höchstens 5 neue Abstimmungen pro Stunde und 30 Einträge pro Minute (`lib/limits.ts`), gezählt atomar in `public.consume_rate_limit`. Gespeichert wird nur ein HMAC der IP, spätestens nach 2 Stunden gelöscht (pg_cron `purge-rate-limit-hits`)
+- Neuen Schlüssel setzen: Wert erzeugen, Hash in `private.app_key` eintragen, `APP_DB_KEY` in Vercel und `.env.local` aktualisieren, neu deployen. Details und Notfall-Rückweg: [specs/005-missbrauchsschutz/quickstart.md](specs/005-missbrauchsschutz/quickstart.md)
+
 ## Rechtliches & Datenschutz
 
 - Seiten `/impressum` und `/datenschutz`; Betreiberangaben zentral in [lib/legal.ts](lib/legal.ts) – bei Änderungen dort anpassen und die Datenschutzerklärung prüfen
@@ -71,4 +77,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/002-pro-contra-argumente](specs/002-pro-contra-argumente/spec.md) — Pro- und Contra-Argumente
 - [specs/003-rechtliches](specs/003-rechtliches/spec.md) — Impressum, Datenschutz, Löschfrist
 - [specs/004-organisator-limits](specs/004-organisator-limits/spec.md) — Admin-Link, Limits für Mitglieder
+- [specs/005-missbrauchsschutz](specs/005-missbrauchsschutz/spec.md) — Rate-Limiting, gesperrter Datenbankzugang
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

@@ -10,6 +10,7 @@ import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
 import { sendJoinNotification } from "@/lib/notify";
 import { MAX_OPTIONS_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole } from "@/lib/organizer";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 
@@ -140,7 +141,7 @@ export async function getPoll(
 }
 
 export interface SetDisplayNameState {
-  error?: "NAME_REQUIRED";
+  error?: "NAME_REQUIRED" | "RATE_LIMITED";
 }
 
 /**
@@ -176,6 +177,11 @@ export async function setDisplayNameAction(
 
   if (!displayName) {
     return { error: "NAME_REQUIRED" };
+  }
+
+  // 005/FR-006: zaehlt als Eintrag (loest ausserdem eine E-Mail aus).
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
   }
 
   await persistDisplayName(pollToken, displayName);
@@ -216,7 +222,12 @@ export async function setDisplayNameAction(
 
 export interface AddOptionState {
   ok?: true;
-  error?: "TEXT_REQUIRED" | "NAME_REQUIRED" | "OPTION_LIMIT_REACHED" | "UNKNOWN";
+  error?:
+    | "TEXT_REQUIRED"
+    | "NAME_REQUIRED"
+    | "OPTION_LIMIT_REACHED"
+    | "RATE_LIMITED"
+    | "UNKNOWN";
 }
 
 /**
@@ -238,6 +249,10 @@ export async function addOptionAction(
 
   if (!isValidOptionText(text)) {
     return { error: "TEXT_REQUIRED" };
+  }
+
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
   }
 
   const supabase = await createClient();
@@ -283,7 +298,7 @@ export async function addOptionAction(
 }
 
 export interface SaveVotesState {
-  error?: "NAME_REQUIRED" | "UNKNOWN";
+  error?: "NAME_REQUIRED" | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -300,6 +315,11 @@ export async function saveVotesAction(
 
   if (!identity.displayName || !identity.clientId) {
     return { error: "NAME_REQUIRED" };
+  }
+
+  // 005/FR-006: ein Speichern zaehlt als ein Eintrag.
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
   }
 
   const { clientId, displayName } = identity;

@@ -43,3 +43,33 @@ export const LIMIT_MESSAGES = {
   argumentLimitReached: (side: ArgumentSide) =>
     `Du hast hier bereits ${MAX_ARGUMENTS_PER_SIDE_PER_MEMBER} ${SIDE_LABEL[side]}-Argumente geschrieben – mehr sind nicht möglich.`,
 } as const;
+
+/**
+ * 005: Bremse je IP-Adresse (specs/005-missbrauchsschutz, FR-005/FR-006).
+ * Nur fuer lokale Browser-Tests per Umgebungsvariable hochsetzbar
+ * (RATE_LIMIT_POLLS_PER_HOUR, RATE_LIMIT_WRITE_PER_MINUTE); in Vercel nicht
+ * gesetzt.
+ */
+export type RateLimitBucket = "poll_create" | "write";
+
+function limitFromEnv(value: string | undefined, fallback: number): number {
+  const override = Number(value);
+  return Number.isInteger(override) && override > 0 ? override : fallback;
+}
+
+export const RATE_LIMITS: Record<RateLimitBucket, { limit: number; windowSeconds: number }> = {
+  poll_create: {
+    limit: limitFromEnv(process.env.RATE_LIMIT_POLLS_PER_HOUR, 5),
+    windowSeconds: 3600,
+  },
+  write: {
+    limit: limitFromEnv(process.env.RATE_LIMIT_WRITE_PER_MINUTE, 30),
+    windowSeconds: 60,
+  },
+};
+
+export const RATE_LIMIT_MESSAGES = {
+  poll_create:
+    "Du hast in der letzten Stunde schon 5 Abstimmungen erstellt. Bitte versuche es später noch einmal.",
+  write: "Zu viele Aktionen in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.",
+} as const;

@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 
 import { setDisplayNameAction, type SetDisplayNameState } from "@/app/poll/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
+import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 
 const initialState: SetDisplayNameState = {};
@@ -19,6 +20,13 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
   const action = setDisplayNameAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
 
+  // Wie im Erstellen-Formular: bei einer Fehlermeldung bleibt der Name stehen.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
     <div className="mt-3 rounded-md bg-soft px-3.5 py-3 ring-1 ring-rule">
       <Label htmlFor="displayName">Bitte gib zuerst deinen Namen ein</Label>
@@ -26,7 +34,7 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
         Erst danach kannst du Vorschläge machen und abstimmen. Dein Name
         erscheint bei deinen Optionen. Kein Konto nötig.
       </p>
-      <form action={formAction} className="mt-2 flex gap-2">
+      <form action={formAction} onSubmit={handleSubmit} className="mt-2 flex gap-2">
         <Input
           id="displayName"
           name="displayName"
@@ -41,6 +49,11 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
       {state.error === "NAME_REQUIRED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
           Bitte gib einen Namen ein.
+        </p>
+      )}
+      {state.error === "RATE_LIMITED" && (
+        <p role="alert" className="mt-1 text-sm font-medium text-red-600">
+          {RATE_LIMIT_MESSAGES.write}
         </p>
       )}
       {/* 003/FR-014: Information bei der Erhebung (Art. 13 DSGVO) */}

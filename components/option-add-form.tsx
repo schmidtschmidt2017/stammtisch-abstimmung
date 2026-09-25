@@ -5,7 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { addOptionAction, type AddOptionState } from "@/app/poll/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LIMIT_MESSAGES, remainingOptions } from "@/lib/limits";
+import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingOptions } from "@/lib/limits";
 
 const initialState: AddOptionState = {};
 
@@ -13,6 +13,7 @@ const ERROR_MESSAGES: Record<NonNullable<AddOptionState["error"]>, string> = {
   TEXT_REQUIRED: "Bitte gib einen Vorschlag ein.",
   NAME_REQUIRED: "Bitte setze zuerst deinen Namen.",
   OPTION_LIMIT_REACHED: LIMIT_MESSAGES.optionLimitReached,
+  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   UNKNOWN: "Vorschlag konnte nicht gespeichert werden. Bitte versuche es erneut.",
 };
 

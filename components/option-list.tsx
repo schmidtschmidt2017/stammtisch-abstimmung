@@ -6,6 +6,7 @@ import { saveVotesAction, type PollOption, type SaveVotesState } from "@/app/pol
 import { ArgumentPanel } from "@/components/argument-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 
 const initialState: SaveVotesState = {};
 
@@ -122,6 +123,11 @@ export function OptionList({
         {state.error === "NAME_REQUIRED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
             Bitte setze zuerst deinen Namen.
+          </p>
+        )}
+        {state.error === "RATE_LIMITED" && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {RATE_LIMIT_MESSAGES.write}
           </p>
         )}
         {state.error === "UNKNOWN" && (

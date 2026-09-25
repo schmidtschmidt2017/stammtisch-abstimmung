@@ -7,6 +7,24 @@ interface CookieToSet {
   options?: CookieOptions;
 }
 
+let warnedMissingAppKey = false;
+
+/**
+ * 005: Jede Anfrage traegt den geheimen App-Schluessel. Die Datenbank laesst
+ * nur solche Anfragen zu (Migration 0009, specs/005-missbrauchsschutz).
+ */
+function appKeyHeaders(): Record<string, string> {
+  const key = process.env.APP_DB_KEY;
+  if (!key) {
+    if (!warnedMissingAppKey) {
+      warnedMissingAppKey = true;
+      console.error("APP_DB_KEY fehlt - die Datenbank lehnt Anfragen ab, sobald 0009 aktiv ist");
+    }
+    return {};
+  }
+  return { "x-app-db-key": key };
+}
+
 export async function createClient() {
   const cookieStore = await cookies();
 
@@ -14,6 +32,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { headers: appKeyHeaders() },
       cookies: {
         getAll() {
           return cookieStore.getAll();

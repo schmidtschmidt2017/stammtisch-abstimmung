@@ -20,5 +20,9 @@ export function createTestClient() {
     );
   }
 
-  return createClient(url, anonKey);
+  // 005: Seit Migration 0009 antwortet die Datenbank nur mit App-Schluessel.
+  const appKey = process.env.APP_DB_KEY;
+  return createClient(url, anonKey, {
+    global: { headers: appKey ? { "x-app-db-key": appKey } : {} },
+  });
 }

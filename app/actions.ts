@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 
 import { generateAdminKey, hashAdminKey } from "@/lib/admin-key";
 import { persistAdminKey } from "@/lib/organizer";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/token";
 import { isValidTitle } from "@/lib/validation";
 
 export interface CreatePollState {
-  error?: "TITLE_REQUIRED" | "OPTIONS_REQUIRED" | "UNKNOWN";
+  error?: "TITLE_REQUIRED" | "OPTIONS_REQUIRED" | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -37,6 +38,11 @@ export async function createPoll(
 
   if (options.length < 2) {
     return { error: "OPTIONS_REQUIRED" };
+  }
+
+  // 005/FR-005: hoechstens 5 neue Abstimmungen je IP und Stunde.
+  if (!(await consumeRateLimit("poll_create"))) {
+    return { error: "RATE_LIMITED" };
   }
 
   const supabase = await createClient();

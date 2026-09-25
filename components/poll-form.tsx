@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 
 import { createPoll, type CreatePollState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
 import { RETENTION_MONTHS } from "@/lib/legal";
+import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 
 const ERROR_MESSAGES: Record<
   NonNullable<CreatePollState["error"]>,
@@ -15,6 +16,7 @@ const ERROR_MESSAGES: Record<
 > = {
   TITLE_REQUIRED: "Bitte gib einen Titel mit 3–120 Zeichen ein.",
   OPTIONS_REQUIRED: "Bitte gib mindestens 2 Optionen ein.",
+  RATE_LIMITED: RATE_LIMIT_MESSAGES.poll_create,
   UNKNOWN: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
 };
 
@@ -27,8 +29,17 @@ export function PollForm() {
   );
   const [optionCount, setOptionCount] = useState(2);
 
+  // Per onSubmit statt nur <form action>: sonst leert React 19 das Formular
+  // auch bei einer Fehlermeldung (z. B. der Bremse, 005/FR-008). Das
+  // action-Attribut bleibt fuer das Absenden vor der Hydration.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="title">Titel der Abstimmung</Label>
         <Input
@@ -57,8 +68,7 @@ export function PollForm() {
             key={index}
             name="options"
             placeholder={`Option ${index + 1}`}
-            // Browser prueft die 2 Pflicht-Optionen vor dem Absenden - ein
-            // Server-Fehler wuerde das Formular sonst komplett leeren.
+            // Browser prueft die 2 Pflicht-Optionen schon vor dem Absenden.
             required={index < 2}
             className="mt-1.5"
           />
