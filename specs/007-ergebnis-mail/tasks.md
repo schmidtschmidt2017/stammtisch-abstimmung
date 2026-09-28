@@ -36,4 +36,4 @@ description: "Task list for feature 007 – Ergebnis-Mail"
 - [X] T012 Datenschutz, README, `.env.local.example`
 - [X] T013 Tests, Typprüfung, Lint, Build; Browser-Test (Adresse, Sofort-Beenden → Mail-Status, Layout 320 px); Cron-Endpunkt ohne/mit Schlüssel
 - [X] T014 Commit, Push, Vercel; Online: Cron-Aufruf aus der Datenbank prüfen (net._http_response), Test-Abstimmungen löschen
-- [ ] T015 Domain bei Resend bestätigen (Nutzer: DNS-Einträge), danach `NOTIFY_FROM` in Vercel setzen und Test-Mail an fremde Adresse
+- [X] T015 Domain bei Resend bestätigen (Nutzer: DNS-Einträge), danach `NOTIFY_FROM` in Vercel setzen und Test-Mail an fremde Adresse
