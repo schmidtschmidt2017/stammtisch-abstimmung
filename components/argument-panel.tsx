@@ -330,7 +330,7 @@ export function ArgumentPanel({
           expanded ? "ring-accent" : "ring-rule",
         )}
       >
-        <span className="min-w-[9rem] flex-1">
+        <span className="min-w-0 flex-1 basis-[9rem]">
           <span className="font-semibold text-ink">Argumente</span>{" "}
           <span className="text-inkmute">
             · {summary.contra} Contra · {summary.pro} Pro
