@@ -24,6 +24,8 @@ import {
   type OwnChanges,
 } from "@/lib/arguments";
 import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
+import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { useIsEnded } from "@/components/poll-status";
 import { cn } from "@/lib/utils";
 
 const MESSAGES = {
@@ -32,6 +34,7 @@ const MESSAGES = {
   GONE: "Dieses Argument wurde inzwischen gelöscht.",
   OPTION_GONE: "Diese Option gibt es nicht mehr. Bitte lade die Seite neu.",
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
+  POLL_ENDED: POLL_END_MESSAGES.POLL_ENDED,
 } as const;
 
 const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
@@ -69,6 +72,8 @@ export function ArgumentPanel({
   limitsApply: boolean;
 }) {
   const panelId = useId();
+  // 006: nach dem Ende nur noch lesen - live, ohne Neuladen (FR-006).
+  const ended = useIsEnded();
   const [expanded, setExpanded] = useState(false);
   const [items, setItems] = useState(serverArguments);
   const [lastServerArguments, setLastServerArguments] = useState(serverArguments);
@@ -284,7 +289,10 @@ export function ArgumentPanel({
             ? MESSAGES.OPTION_GONE
             : error === "ARGUMENT_LIMIT_REACHED"
               ? LIMIT_MESSAGES.argumentLimitReached(chosenSide)
-              : error === "NAME_REQUIRED" || error === "UNKNOWN" || error === "RATE_LIMITED"
+              : error === "NAME_REQUIRED" ||
+                  error === "UNKNOWN" ||
+                  error === "RATE_LIMITED" ||
+                  error === "POLL_ENDED"
                 ? MESSAGES[error]
                 : ARGUMENT_ERROR_MESSAGES[error];
         // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).
@@ -364,7 +372,7 @@ export function ArgumentPanel({
                     <ArgumentItem
                       key={argument.id}
                       argument={argument}
-                      pending={pendingIds.has(argument.id)}
+                      pending={pendingIds.has(argument.id) || ended}
                       onToggleAgreement={() => void toggleAgreement(argument)}
                       onDelete={() => void deleteArgument(argument)}
                     />
@@ -374,7 +382,7 @@ export function ArgumentPanel({
             );
           })}
 
-          {allFull ? (
+          {ended ? null : allFull ? (
             <p className="rounded-md bg-paper p-2 text-xs text-inkmute ring-1 ring-rule">
               {LIMIT_MESSAGES.argumentsExhausted}
             </p>

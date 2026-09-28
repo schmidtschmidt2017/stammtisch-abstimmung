@@ -6,7 +6,9 @@ import { saveVotesAction, type PollOption, type SaveVotesState } from "@/app/pol
 import { ArgumentPanel } from "@/components/argument-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useIsEnded } from "@/components/poll-status";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { POLL_END_MESSAGES } from "@/lib/poll-end";
 
 const initialState: SaveVotesState = {};
 
@@ -34,6 +36,8 @@ export function OptionList({
 }) {
   const action = saveVotesAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
+  // 006: nach dem Ende keine Stimmen mehr - live gesperrt (FR-006).
+  const ended = useIsEnded();
 
   // Kein <form action>: React 19 ruft danach form.reset() auf. Das setzt die
   // versteckten Radix-Inputs (form="votes-form") zurueck, nicht aber die
@@ -89,6 +93,7 @@ export function OptionList({
                     name="optionIds"
                     value={option.id}
                     defaultChecked={option.votedByMe}
+                    disabled={ended}
                   />
                 </div>
               </div>
@@ -116,9 +121,17 @@ export function OptionList({
           {totalVotes === 1 ? "" : "n"} gesamt
         </p>
 
-        <Button type="submit" size="lg" disabled={isPending}>
-          {isPending ? "Wird gespeichert…" : "Stimmen speichern"}
-        </Button>
+        {!ended && (
+          <Button type="submit" size="lg" disabled={isPending}>
+            {isPending ? "Wird gespeichert…" : "Stimmen speichern"}
+          </Button>
+        )}
+
+        {state.error === "POLL_ENDED" && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {POLL_END_MESSAGES.POLL_ENDED}
+          </p>
+        )}
 
         {state.error === "NAME_REQUIRED" && (
           <p role="alert" className="text-sm font-medium text-red-600">

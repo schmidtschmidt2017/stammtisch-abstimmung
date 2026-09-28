@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
 import { RETENTION_MONTHS } from "@/lib/legal";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { POLL_END_MESSAGES } from "@/lib/poll-end";
 
 const ERROR_MESSAGES: Record<
   NonNullable<CreatePollState["error"]>,
@@ -17,6 +18,9 @@ const ERROR_MESSAGES: Record<
   TITLE_REQUIRED: "Bitte gib einen Titel mit 3–120 Zeichen ein.",
   OPTIONS_REQUIRED: "Bitte gib mindestens 2 Optionen ein.",
   RATE_LIMITED: RATE_LIMIT_MESSAGES.poll_create,
+  END_INVALID: POLL_END_MESSAGES.END_INVALID,
+  END_IN_PAST: POLL_END_MESSAGES.END_IN_PAST,
+  END_TOO_FAR: POLL_END_MESSAGES.END_TOO_FAR,
   UNKNOWN: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
 };
 
@@ -59,6 +63,15 @@ export function PollForm() {
           name="displayName"
           placeholder="Dein Name"
         />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="endsAt">Ende der Abstimmung (optional)</Label>
+        <Input id="endsAt" name="endsAt" type="datetime-local" className="min-w-0" />
+        <p className="text-xs text-inkmute">
+          Deutsche Zeit. Danach kann niemand mehr abstimmen oder etwas
+          eintragen, das Ergebnis bleibt sichtbar. Leer lassen = kein Ende.
+        </p>
       </div>
 
       <div className="space-y-1.5">

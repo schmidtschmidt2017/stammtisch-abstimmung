@@ -11,6 +11,7 @@ import {
 import { getParticipantIdentity } from "@/lib/display-name";
 import { MAX_ARGUMENTS_PER_SIDE_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole, type ViewerRole } from "@/lib/organizer";
+import { isPollEnded } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
  * Client anhand der Rueckgabewerte.
  */
 
-type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "RATE_LIMITED" | "UNKNOWN";
+type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "POLL_ENDED" | "RATE_LIMITED" | "UNKNOWN";
 
 export type AddArgumentResult =
   | { argument: ArgumentView }
@@ -65,7 +66,7 @@ async function resolveContext(
   const supabase = await createClient();
   const { data: poll, error } = await supabase
     .from("polls")
-    .select("id, admin_key_hash")
+    .select("id, admin_key_hash, ends_at")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -74,6 +75,10 @@ async function resolveContext(
   }
   if (!poll) {
     return { error: "NOT_FOUND" };
+  }
+  // 006/FR-004: nach dem Ende weder schreiben noch zustimmen noch loeschen.
+  if (isPollEnded(poll.ends_at, Date.now())) {
+    return { error: "POLL_ENDED" };
   }
 
   const role = await resolveViewerRole(pollToken, poll.admin_key_hash);

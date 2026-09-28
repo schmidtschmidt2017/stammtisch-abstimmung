@@ -6,6 +6,7 @@ import { OptionAddForm } from "@/components/option-add-form";
 import { OptionList } from "@/components/option-list";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { OrganizerBox } from "@/components/organizer-box";
+import { PollEndNotice, PollStatusProvider } from "@/components/poll-status";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 
@@ -41,6 +42,7 @@ export default async function PollPage({
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
 
   return (
+    <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow}>
     <Card>
       {admin === "ungueltig" && !viewer.isOrganizer && (
         <p
@@ -59,11 +61,16 @@ export default async function PollPage({
       </p>
       <h1 className="mt-1 break-words text-2xl font-bold text-ink">{poll.title}</h1>
 
+      <PollEndNotice serverNow={poll.serverNow} />
+
       <CopyLinkButton pollToken={token} />
 
-      {adminKey && <OrganizerBox pollToken={token} adminKey={adminKey} />}
+      {adminKey && (
+        <OrganizerBox pollToken={token} adminKey={adminKey} endsAt={poll.endsAt} />
+      )}
 
-      {!identity.displayName ? (
+      {/* 006/FR-005: nach dem Ende alles ohne Namensabfrage ansehen. */}
+      {!identity.displayName && !poll.ended ? (
         <DisplayNameDialog pollToken={token} />
       ) : (
         <>
@@ -80,5 +87,6 @@ export default async function PollPage({
         </>
       )}
     </Card>
+    </PollStatusProvider>
   );
 }

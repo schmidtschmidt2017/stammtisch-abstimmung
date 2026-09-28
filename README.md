@@ -55,6 +55,12 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Mitglieder: höchstens **8 eigene Vorschläge** je Abstimmung und **10 Contra- + 10 Pro-Argumente** je Vorschlag. Der Organisator ist unbegrenzt. Abstimmungen ohne `admin_key_hash` (vor Feature 004 angelegt) bleiben ohne Limits
 - Grenzwerte in [lib/limits.ts](lib/limits.ts); Details: [specs/004-organisator-limits](specs/004-organisator-limits/spec.md)
 
+## Abstimmung beenden
+
+- Beim Erstellen optional Datum und Uhrzeit des Endes (deutsche Zeit, `polls.ends_at`). Die Seite zeigt Ende und laufende aktuelle Zeit (Serverzeit)
+- Ab dem Ende lehnt der Server jede Eintragung ab (`POLL_ENDED`); die Seite sperrt sich live und zeigt alles ohne Namensabfrage
+- Der Organisator kann das Ende im Organisator-Bereich setzen, verschieben, entfernen oder sofort beenden. Details: [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md)
+
 ## Missbrauchsschutz
 
 - **Schloss**: Die Datenbank antwortet nur Anfragen mit dem Kopfeintrag `x-app-db-key` (Umgebungsvariable `APP_DB_KEY`, nur serverseitig; in Vercel als *sensitive* hinterlegt). In der Datenbank steht nur der SHA-256 (`private.app_key`). Ohne den Schlüssel liefert der öffentliche Anon-Key keine Daten und kann nichts schreiben
@@ -78,4 +84,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/003-rechtliches](specs/003-rechtliches/spec.md) — Impressum, Datenschutz, Löschfrist
 - [specs/004-organisator-limits](specs/004-organisator-limits/spec.md) — Admin-Link, Limits für Mitglieder
 - [specs/005-missbrauchsschutz](specs/005-missbrauchsschutz/spec.md) — Rate-Limiting, gesperrter Datenbankzugang
+- [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md) — Endzeitpunkt, Nur-Lesen nach dem Ende
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

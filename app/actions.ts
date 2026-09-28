@@ -4,13 +4,19 @@ import { redirect } from "next/navigation";
 
 import { generateAdminKey, hashAdminKey } from "@/lib/admin-key";
 import { persistAdminKey } from "@/lib/organizer";
+import { berlinLocalToUtc, validateEnd, type EndValidationError } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/token";
 import { isValidTitle } from "@/lib/validation";
 
 export interface CreatePollState {
-  error?: "TITLE_REQUIRED" | "OPTIONS_REQUIRED" | "RATE_LIMITED" | "UNKNOWN";
+  error?:
+    | "TITLE_REQUIRED"
+    | "OPTIONS_REQUIRED"
+    | EndValidationError
+    | "RATE_LIMITED"
+    | "UNKNOWN";
 }
 
 /**
@@ -40,6 +46,18 @@ export async function createPoll(
     return { error: "OPTIONS_REQUIRED" };
   }
 
+  // 006/FR-001/FR-002: optionales Ende in deutscher Zeit.
+  const endsAtInput = String(formData.get("endsAt") ?? "").trim();
+  let endsAt: string | null = null;
+  if (endsAtInput) {
+    const end = berlinLocalToUtc(endsAtInput);
+    const endError = validateEnd(end, new Date());
+    if (endError || !end) {
+      return { error: endError ?? "END_INVALID" };
+    }
+    endsAt = end.toISOString();
+  }
+
   // 005/FR-005: hoechstens 5 neue Abstimmungen je IP und Stunde.
   if (!(await consumeRateLimit("poll_create"))) {
     return { error: "RATE_LIMITED" };
@@ -51,7 +69,7 @@ export async function createPoll(
 
   const { data: poll, error: pollError } = await supabase
     .from("polls")
-    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey) })
+    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey), ends_at: endsAt })
     .select("id, token")
     .single();
 

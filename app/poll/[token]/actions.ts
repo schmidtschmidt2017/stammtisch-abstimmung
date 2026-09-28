@@ -10,6 +10,12 @@ import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
 import { sendJoinNotification } from "@/lib/notify";
 import { MAX_OPTIONS_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole } from "@/lib/organizer";
+import {
+  berlinLocalToUtc,
+  isPollEnded,
+  validateEnd,
+  type EndValidationError,
+} from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
@@ -37,11 +43,34 @@ export interface PollData {
   title: string;
   options: PollOption[];
   viewer: PollViewer;
+  /** 006: Endzeitpunkt (ISO) oder null = kein Ende. */
+  endsAt: string | null;
+  /** 006: beim Laden bereits beendet (Serverzeit). */
+  ended: boolean;
+  /** 006: Serverzeit beim Laden (ms) - der Client gleicht seine Uhr daran ab. */
+  serverNow: number;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
 
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * 006/FR-004: Laedt die Abstimmung zum Token fuer eine schreibende Aktion und
+ * sagt, ob sie beendet ist (Serverzeit entscheidet). null = gibt es nicht.
+ */
+async function loadPollForWrite(pollToken: string) {
+  const supabase = await createClient();
+  const { data: poll } = await supabase
+    .from("polls")
+    .select("id, admin_key_hash, ends_at")
+    .eq("token", pollToken)
+    .maybeSingle();
+  if (!poll) {
+    return null;
+  }
+  return { supabase, poll, ended: isPollEnded(poll.ends_at, Date.now()) };
+}
 
 /**
  * US-B1/US-B3/US-E1: Laedt Titel, Optionen (mit Ersteller-Name und
@@ -55,13 +84,14 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash")
+    .select("id, title, admin_key_hash, ends_at")
     .eq("token", pollToken)
     .maybeSingle();
 
   if (!poll) {
     return { error: "NOT_FOUND" };
   }
+  const serverNow = Date.now();
 
   // Hash und Client-IDs der Verfasser verlassen den Server nie - nur die
   // abgeleitete Rolle und Anzahl (004/FR-002).
@@ -136,12 +166,15 @@ export async function getPoll(
         limitsApply: role === "member",
         ownOptionCount,
       },
+      endsAt: poll.ends_at,
+      ended: isPollEnded(poll.ends_at, serverNow),
+      serverNow,
     },
   };
 }
 
 export interface SetDisplayNameState {
-  error?: "NAME_REQUIRED" | "RATE_LIMITED";
+  error?: "NAME_REQUIRED" | "POLL_ENDED" | "RATE_LIMITED";
 }
 
 /**
@@ -177,6 +210,12 @@ export async function setDisplayNameAction(
 
   if (!displayName) {
     return { error: "NAME_REQUIRED" };
+  }
+
+  // 006: nach dem Ende wird nichts mehr eingetragen - auch kein Name.
+  const pollState = await loadPollForWrite(pollToken);
+  if (pollState?.ended) {
+    return { error: "POLL_ENDED" };
   }
 
   // 005/FR-006: zaehlt als Eintrag (loest ausserdem eine E-Mail aus).
@@ -226,6 +265,7 @@ export interface AddOptionState {
     | "TEXT_REQUIRED"
     | "NAME_REQUIRED"
     | "OPTION_LIMIT_REACHED"
+    | "POLL_ENDED"
     | "RATE_LIMITED"
     | "UNKNOWN";
 }
@@ -251,19 +291,17 @@ export async function addOptionAction(
     return { error: "TEXT_REQUIRED" };
   }
 
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return { error: "TEXT_REQUIRED" };
+  }
+  if (pollState.ended) {
+    return { error: "POLL_ENDED" };
+  }
+  const { supabase, poll } = pollState;
+
   if (!(await consumeRateLimit("write"))) {
     return { error: "RATE_LIMITED" };
-  }
-
-  const supabase = await createClient();
-  const { data: poll } = await supabase
-    .from("polls")
-    .select("id, admin_key_hash")
-    .eq("token", pollToken)
-    .maybeSingle();
-
-  if (!poll) {
-    return { error: "TEXT_REQUIRED" };
   }
 
   const role = await resolveViewerRole(pollToken, poll.admin_key_hash);
@@ -298,7 +336,7 @@ export async function addOptionAction(
 }
 
 export interface SaveVotesState {
-  error?: "NAME_REQUIRED" | "RATE_LIMITED" | "UNKNOWN";
+  error?: "NAME_REQUIRED" | "POLL_ENDED" | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -317,23 +355,21 @@ export async function saveVotesAction(
     return { error: "NAME_REQUIRED" };
   }
 
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return {};
+  }
+  if (pollState.ended) {
+    return { error: "POLL_ENDED" };
+  }
+  const { supabase, poll } = pollState;
+
   // 005/FR-006: ein Speichern zaehlt als ein Eintrag.
   if (!(await consumeRateLimit("write"))) {
     return { error: "RATE_LIMITED" };
   }
 
   const { clientId, displayName } = identity;
-  const supabase = await createClient();
-
-  const { data: poll } = await supabase
-    .from("polls")
-    .select("id")
-    .eq("token", pollToken)
-    .maybeSingle();
-
-  if (!poll) {
-    return {};
-  }
 
   const { data: options } = await supabase
     .from("options")
@@ -382,4 +418,59 @@ export async function saveVotesAction(
 
   revalidatePath(`/poll/${pollToken}`);
   return {};
+}
+
+export interface SetPollEndState {
+  ok?: true;
+  error?: EndValidationError | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 006/US3: Der Organisator setzt, verschiebt oder entfernt das Ende oder
+ * beendet die Abstimmung sofort (FR-007/FR-008). mode: "set" | "now" |
+ * "clear".
+ */
+export async function setPollEndAction(
+  pollToken: string,
+  _prevState: SetPollEndState,
+  formData: FormData,
+): Promise<SetPollEndState> {
+  const mode = String(formData.get("mode") ?? "");
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return { error: "FORBIDDEN" };
+  }
+  const { supabase, poll } = pollState;
+
+  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
+    return { error: "FORBIDDEN" };
+  }
+
+  let endsAt: string | null;
+  if (mode === "now") {
+    endsAt = new Date().toISOString();
+  } else if (mode === "clear") {
+    endsAt = null;
+  } else if (mode === "set") {
+    const end = berlinLocalToUtc(String(formData.get("endsAt") ?? ""));
+    const validationError = validateEnd(end, new Date());
+    if (validationError || !end) {
+      return { error: validationError ?? "END_INVALID" };
+    }
+    endsAt = end.toISOString();
+  } else {
+    return { error: "UNKNOWN" };
+  }
+
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const { error } = await supabase.from("polls").update({ ends_at: endsAt }).eq("id", poll.id);
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
+
+  revalidatePath(`/poll/${pollToken}`);
+  return { ok: true };
 }

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { POLL_END_MESSAGES } from "@/lib/poll-end";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 
 const initialState: SetDisplayNameState = {};
@@ -49,6 +50,11 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
       {state.error === "NAME_REQUIRED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
           Bitte gib einen Namen ein.
+        </p>
+      )}
+      {state.error === "POLL_ENDED" && (
+        <p role="alert" className="mt-1 text-sm font-medium text-red-600">
+          {POLL_END_MESSAGES.POLL_ENDED}
         </p>
       )}
       {state.error === "RATE_LIMITED" && (

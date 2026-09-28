@@ -1,4 +1,5 @@
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { PollEndForm } from "@/components/poll-end-form";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
@@ -7,9 +8,12 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 export function OrganizerBox({
   pollToken,
   adminKey,
+  endsAt,
 }: {
   pollToken: string;
   adminKey: string;
+  /** 006: aktuelles Ende fuer die Steuerung. */
+  endsAt: string | null;
 }) {
   return (
     <section
@@ -31,6 +35,7 @@ export function OrganizerBox({
         Mit diesem Link bist du auf jedem Gerät Organisator. Teile ihn nicht –
         nur den Teilnahme-Link oben.
       </p>
+      <PollEndForm pollToken={pollToken} endsAt={endsAt} />
     </section>
   );
 }
