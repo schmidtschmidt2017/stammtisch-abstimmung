@@ -1,6 +1,9 @@
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollEndForm } from "@/components/poll-end-form";
 import { PollMailForm } from "@/components/poll-mail-form";
+import { CensorWordEditor } from "@/components/censor-word-editor";
+import { setPollWordAction } from "@/app/poll/[token]/actions";
+import type { CensorWordEntry } from "@/lib/censor-words";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
@@ -11,6 +14,7 @@ export function OrganizerBox({
   adminKey,
   endsAt,
   mail,
+  pollWords,
 }: {
   pollToken: string;
   adminKey: string;
@@ -18,6 +22,8 @@ export function OrganizerBox({
   endsAt: string | null;
   /** 007: hinterlegte Adresse und Versandstatus. */
   mail: { email: string | null; sentAt: string | null };
+  /** 008: eigene Filterwoerter dieser Abstimmung. */
+  pollWords: CensorWordEntry[];
 }) {
   return (
     <section
@@ -41,6 +47,14 @@ export function OrganizerBox({
       </p>
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
       <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
+      <div className="mt-4 border-t border-rule pt-3">
+        <CensorWordEditor
+          action={setPollWordAction.bind(null, pollToken)}
+          words={pollWords}
+          title="Eigene Filterwörter (optional)"
+          hint="Zusätzlich zur Grundliste werden diese Wörter in deiner Abstimmung nur mit Sternchen angezeigt. Zum Entfernen auf ein Wort tippen."
+        />
+      </div>
     </section>
   );
 }

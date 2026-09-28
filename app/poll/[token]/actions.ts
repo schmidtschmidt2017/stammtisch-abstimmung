@@ -18,6 +18,8 @@ import {
 } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { isValidEmail } from "@/lib/result-mail";
+import { MAX_POLL_WORDS, normalizeWord, validateWord, type WordValidationError } from "@/lib/censor";
+import { censorFor, loadCensorWords, type CensorWords } from "@/lib/censor-words";
 import { sendDueResultMails } from "@/lib/result-mail-send";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
@@ -53,6 +55,8 @@ export interface PollData {
   serverNow: number;
   /** 007: nur fuer den Organisator, sonst null (FR-003). */
   organizerMail: { email: string | null; sentAt: string | null } | null;
+  /** 008: geltende Filterwoerter (fuer "Gefilterte Woerter anzeigen"). */
+  censorWords: CensorWords;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -100,6 +104,10 @@ export async function getPoll(
   // Hash und Client-IDs der Verfasser verlassen den Server nie - nur die
   // abgeleitete Rolle und Anzahl (004/FR-002).
   const role = await resolveViewerRole(pollToken, poll.admin_key_hash);
+  // 008/FR-001: alle Texte werden fuer die Anzeige gefiltert; gespeichert
+  // bleibt das Original (FR-006).
+  const censorWords = await loadCensorWords(supabase, poll.id);
+  const censor = censorFor(censorWords);
 
   const { data: options } = await supabase
     .from("options")
@@ -129,8 +137,8 @@ export async function getPoll(
     const view: ArgumentView = {
       id: row.id,
       side: row.side === "contra" ? "contra" : "pro",
-      text: row.text,
-      createdByName: row.created_by_name,
+      text: censor(row.text),
+      createdByName: censor(row.created_by_name),
       createdAt: row.created_at,
       agreementCount: agreements.length,
       agreedByMe: clientId
@@ -147,8 +155,8 @@ export async function getPoll(
     const optionVotes = (votes ?? []).filter((v) => v.option_id === option.id);
     return {
       id: option.id,
-      text: option.text,
-      createdByName: option.created_by_name,
+      text: censor(option.text),
+      createdByName: censor(option.created_by_name),
       voteCount: optionVotes.length,
       votedByMe: clientId
         ? optionVotes.some((v) => v.client_id === clientId)
@@ -163,7 +171,7 @@ export async function getPoll(
 
   return {
     poll: {
-      title: poll.title,
+      title: censor(poll.title),
       options: sortByVoteCountDescending(enriched),
       viewer: {
         isOrganizer: role === "organizer",
@@ -177,6 +185,7 @@ export async function getPoll(
         role === "organizer"
           ? { email: poll.organizer_email, sentAt: poll.result_mail_sent_at }
           : null,
+      censorWords,
     },
   };
 }
@@ -537,6 +546,76 @@ export async function setOrganizerEmailAction(
     after(() => sendDueResultMails({ pollId: poll.id }));
   }
 
+  revalidatePath(`/poll/${pollToken}`);
+  return { ok: true };
+}
+
+export interface PollWordState {
+  ok?: true;
+  error?: WordValidationError | "WORD_EXISTS" | "TOO_MANY_WORDS" | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 008/US2: Organisator ergaenzt oder entfernt ein Filterwort fuer seine
+ * Abstimmung (FR-004). mode: "add" | "remove" (dann wordId).
+ */
+export async function setPollWordAction(
+  pollToken: string,
+  _prevState: PollWordState,
+  formData: FormData,
+): Promise<PollWordState> {
+  const mode = String(formData.get("mode") ?? "add");
+  const word = String(formData.get("word") ?? "").trim().replace(/\s+/g, " ");
+
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return { error: "FORBIDDEN" };
+  }
+  const { supabase, poll } = pollState;
+  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
+    return { error: "FORBIDDEN" };
+  }
+
+  if (mode === "remove") {
+    if (!(await consumeRateLimit("write"))) {
+      return { error: "RATE_LIMITED" };
+    }
+    const { error } = await supabase
+      .from("censor_words")
+      .delete()
+      .eq("id", String(formData.get("wordId") ?? ""))
+      .eq("poll_id", poll.id);
+    if (error) {
+      return { error: "UNKNOWN" };
+    }
+    revalidatePath(`/poll/${pollToken}`);
+    return { ok: true };
+  }
+
+  const validationError = validateWord(word);
+  if (validationError) {
+    return { error: validationError };
+  }
+  const { count, error: countError } = await supabase
+    .from("censor_words")
+    .select("id", { count: "exact", head: true })
+    .eq("poll_id", poll.id);
+  if (countError || count === null) {
+    return { error: "UNKNOWN" };
+  }
+  if (count >= MAX_POLL_WORDS) {
+    return { error: "TOO_MANY_WORDS" };
+  }
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const { error } = await supabase
+    .from("censor_words")
+    .insert({ poll_id: poll.id, word, normalized: normalizeWord(word) });
+  if (error) {
+    return { error: error.code === "23505" ? "WORD_EXISTS" : "UNKNOWN" };
+  }
   revalidatePath(`/poll/${pollToken}`);
   return { ok: true };
 }

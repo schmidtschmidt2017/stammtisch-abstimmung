@@ -7,6 +7,7 @@ import { OptionList } from "@/components/option-list";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { OrganizerBox } from "@/components/organizer-box";
 import { PollEndNotice, PollStatusProvider } from "@/components/poll-status";
+import { CensorWordsList } from "@/components/censor-words-list";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 
@@ -71,6 +72,7 @@ export default async function PollPage({
           adminKey={adminKey}
           endsAt={poll.endsAt}
           mail={poll.organizerMail ?? { email: null, sentAt: null }}
+          pollWords={poll.censorWords.poll}
         />
       )}
 
@@ -91,6 +93,8 @@ export default async function PollPage({
           />
         </>
       )}
+
+      <CensorWordsList words={poll.censorWords} />
     </Card>
     </PollStatusProvider>
   );

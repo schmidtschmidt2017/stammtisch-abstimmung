@@ -67,6 +67,11 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## Wortfilter
+
+- Anstößige Wörter werden bei der Anzeige durch gleich viele Sternchen ersetzt (Titel, Vorschläge, Argumente, Namen, Ergebnis-Mail), auch in Wortteilen, Groß-/Kleinschreibung egal, ß/ss und ä/ae gleichwertig ([lib/censor.ts](lib/censor.ts)). Gespeichert bleibt der Originaltext
+- Grundliste für alle Abstimmungen in `censor_words` (`poll_id` null), gepflegt über `/betreiber` – Zugang über den Betreiber-Link `/betreiber/zugang/<OPERATOR_KEY>` (Umgebungsvariable, nie committen). Organisatoren ergänzen eigene Wörter im Organisator-Bereich; jeder sieht die Liste über „Gefilterte Wörter anzeigen“. Details: [specs/008-wortfilter](specs/008-wortfilter/spec.md)
+
 ## Missbrauchsschutz
 
 - **Schloss**: Die Datenbank antwortet nur Anfragen mit dem Kopfeintrag `x-app-db-key` (Umgebungsvariable `APP_DB_KEY`, nur serverseitig; in Vercel als *sensitive* hinterlegt). In der Datenbank steht nur der SHA-256 (`private.app_key`). Ohne den Schlüssel liefert der öffentliche Anon-Key keine Daten und kann nichts schreiben
@@ -92,4 +97,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/005-missbrauchsschutz](specs/005-missbrauchsschutz/spec.md) — Rate-Limiting, gesperrter Datenbankzugang
 - [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md) — Endzeitpunkt, Nur-Lesen nach dem Ende
 - [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md) — Ergebnis-Mail an den Organisator
+- [specs/008-wortfilter](specs/008-wortfilter/spec.md) — Wortfilter mit Grundliste und eigenen Wörtern
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

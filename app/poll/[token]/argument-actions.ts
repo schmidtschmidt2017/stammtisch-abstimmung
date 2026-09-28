@@ -12,6 +12,7 @@ import { getParticipantIdentity } from "@/lib/display-name";
 import { MAX_ARGUMENTS_PER_SIDE_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole, type ViewerRole } from "@/lib/organizer";
 import { isPollEnded } from "@/lib/poll-end";
+import { loadCensor } from "@/lib/censor-words";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -205,12 +206,14 @@ export async function addArgumentAction(
     return { error: error?.code === FOREIGN_KEY_VIOLATION ? "NOT_FOUND" : "UNKNOWN" };
   }
 
+  // 008: auch der Verfasser sieht sein Argument sofort gefiltert.
+  const censor = await loadCensor(context.supabase, context.pollId);
   return {
     argument: {
       id: data.id,
       side,
-      text,
-      createdByName: context.displayName,
+      text: censor(text),
+      createdByName: censor(context.displayName),
       createdAt: data.created_at,
       agreementCount: 0,
       agreedByMe: false,

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { sendEmail } from "@/lib/email";
+import { loadCensor } from "@/lib/censor-words";
 import { buildResultEmail, type ResultOption } from "@/lib/result-mail";
 import { createClient } from "@/lib/supabase/server";
 
@@ -86,11 +87,23 @@ export async function sendDueResultMails({ pollId }: { pollId?: string } = {}) {
   for (const poll of claimed ?? []) {
     let ok = false;
     try {
+      // 008/FR-001: auch die Mail zeigt Filterwoerter nur mit Sternchen.
+      const censor = await loadCensor(supabase, poll.id);
+      const options = (await loadOptions(supabase, poll.id)).map((option) => ({
+        ...option,
+        text: censor(option.text),
+        createdByName: censor(option.createdByName),
+        arguments: option.arguments.map((argument) => ({
+          ...argument,
+          text: censor(argument.text),
+          createdByName: censor(argument.createdByName),
+        })),
+      }));
       const email = buildResultEmail({
-        title: poll.title,
+        title: censor(poll.title),
         endsAt: new Date(poll.ends_at),
         url: pollUrl(poll.token),
-        options: await loadOptions(supabase, poll.id),
+        options,
       });
       ok = (await sendEmail({ to: poll.organizer_email, ...email })).sent;
     } catch (loadError) {
