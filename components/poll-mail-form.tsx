@@ -72,7 +72,7 @@ export function PollMailForm({
           placeholder="name@beispiel.de"
           maxLength={254}
           autoComplete="email"
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" name="mode" value="save" disabled={isPending} className="shrink-0">
           Speichern

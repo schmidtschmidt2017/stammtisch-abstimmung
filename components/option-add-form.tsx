@@ -79,7 +79,7 @@ export function OptionAddForm({
 
   return (
     <div className="mt-4">
-      <form action={formAction} onSubmit={handleSubmit} className="flex gap-2">
+      <form action={formAction} onSubmit={handleSubmit} className="flex flex-wrap gap-2">
         <Input
           name="text"
           value={text}
@@ -87,7 +87,7 @@ export function OptionAddForm({
           placeholder="Eigenen Vorschlag hinzufügen"
           aria-label="Eigener Vorschlag"
           required
-          className="min-w-0"
+          className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" disabled={isPending} className="shrink-0">
           Hinzufügen

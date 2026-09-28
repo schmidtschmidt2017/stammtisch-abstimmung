@@ -35,13 +35,14 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
         Erst danach kannst du Vorschläge machen und abstimmen. Dein Name
         erscheint bei deinen Optionen. Kein Konto nötig.
       </p>
-      <form action={formAction} onSubmit={handleSubmit} className="mt-2 flex gap-2">
+      <form action={formAction} onSubmit={handleSubmit} className="mt-2 flex flex-wrap gap-2">
         <Input
           id="displayName"
           name="displayName"
           placeholder="Dein Name"
           maxLength={MAX_DISPLAY_NAME_LENGTH}
           required
+          className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" disabled={isPending} className="shrink-0">
           Weiter

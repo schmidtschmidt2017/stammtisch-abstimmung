@@ -44,7 +44,7 @@ export function PollEndForm({ pollToken, endsAt }: { pollToken: string; endsAt: 
           // Key: nach dem Speichern die neue Vorbelegung zeigen.
           key={endsAt ?? "kein-ende"}
           defaultValue={endsAt ? utcToBerlinLocalInput(new Date(endsAt)) : ""}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" name="mode" value="set" disabled={isPending} className="shrink-0">
           Speichern

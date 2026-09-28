@@ -35,8 +35,8 @@ export function CopyLinkButton({
   }
 
   return (
-    <div className="mt-3 flex gap-2">
-      <Input readOnly value={url} aria-label={label} className="min-w-0" />
+    <div className="mt-3 flex flex-wrap gap-2">
+      <Input readOnly value={url} aria-label={label} className="min-w-0 flex-1 basis-40" />
       <Button
         type="button"
         variant="outline"

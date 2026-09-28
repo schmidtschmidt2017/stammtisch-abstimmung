@@ -330,7 +330,7 @@ export function ArgumentPanel({
           expanded ? "ring-accent" : "ring-rule",
         )}
       >
-        <span className="min-w-0 flex-1 break-words">
+        <span className="min-w-[9rem] flex-1">
           <span className="font-semibold text-ink">Argumente</span>{" "}
           <span className="text-inkmute">
             · {summary.contra} Contra · {summary.pro} Pro
@@ -394,7 +394,7 @@ export function ArgumentPanel({
                 role="group"
                 aria-label="Contra oder Pro wählen"
                 aria-describedby={limitsApply ? `${panelId}-limits` : undefined}
-                className="flex gap-2"
+                className="flex flex-wrap gap-2"
               >
                 {SIDES.map((option) => (
                   <button
@@ -422,7 +422,7 @@ export function ArgumentPanel({
                   {LIMIT_MESSAGES.argumentsRemaining(remaining)}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Input
                   value={text}
                   onChange={(event) => setText(event.target.value)}
@@ -433,7 +433,7 @@ export function ArgumentPanel({
                   placeholder="Dein Argument"
                   aria-label="Argument"
                   aria-describedby={`${panelId}-count`}
-                  className="min-w-0"
+                  className="min-w-0 flex-1 basis-40"
                 />
                 <Button type="submit" disabled={adding} className="shrink-0">
                   {adding ? "…" : "Hinzufügen"}
@@ -495,8 +495,11 @@ function ArgumentItem({
         <span className="sr-only">{SIDE_LABEL[argument.side]}: </span>
         {argument.text}
       </p>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="min-w-0 break-words text-xs text-inkmute">
+      {/* flex-wrap + Mindestbreite: bei grosser Schrift rutscht der
+          Zustimmen-Knopf unter den Namen, statt ihn Buchstabe fuer
+          Buchstabe zusammenzudruecken oder aus der Karte zu ragen. */}
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <p className="min-w-[6rem] flex-1 break-words text-xs text-inkmute">
           von {argument.createdByName}
           {argument.isMine && (
             <>
@@ -518,7 +521,7 @@ function ArgumentItem({
           disabled={pending}
           aria-pressed={agreed}
           className={cn(
-            "shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
+            "ml-auto max-w-full shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
             agreed
               ? "bg-accent text-on-accent ring-accent"
               : "bg-paper text-ink ring-rule hover:bg-soft",
