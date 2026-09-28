@@ -1,4 +1,4 @@
-﻿---
+---
 
 description: "Task list for feature 006 â€“ Abstimmung beenden"
 ---
