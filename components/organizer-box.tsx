@@ -1,5 +1,6 @@
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollEndForm } from "@/components/poll-end-form";
+import { PollMailForm } from "@/components/poll-mail-form";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
@@ -9,11 +10,14 @@ export function OrganizerBox({
   pollToken,
   adminKey,
   endsAt,
+  mail,
 }: {
   pollToken: string;
   adminKey: string;
   /** 006: aktuelles Ende fuer die Steuerung. */
   endsAt: string | null;
+  /** 007: hinterlegte Adresse und Versandstatus. */
+  mail: { email: string | null; sentAt: string | null };
 }) {
   return (
     <section
@@ -36,6 +40,7 @@ export function OrganizerBox({
         nur den Teilnahme-Link oben.
       </p>
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
+      <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
     </section>
   );
 }

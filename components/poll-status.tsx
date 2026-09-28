@@ -100,8 +100,10 @@ export function PollEndNotice({ serverNow }: { serverNow: number }) {
       >
         <p className="font-bold text-red-700">Diese Abstimmung ist beendet.</p>
         <p className="mt-1">
-          Ende war am <strong>{end}</strong> – jetzt ist{" "}
-          <span className="tabular-nums">{current}</span>.
+          Jetzt: <span className="tabular-nums">{current}</span>
+        </p>
+        <p>
+          Ende war am <strong>{end}</strong>
         </p>
         <p className="mt-1 text-inkmute">
           Alles bleibt sichtbar, eintragen ist nicht mehr möglich.
@@ -112,11 +114,11 @@ export function PollEndNotice({ serverNow }: { serverNow: number }) {
 
   return (
     <div className="mt-4 rounded-md bg-paper p-3 text-sm text-ink ring-1 ring-rule">
-      <p>
-        Endet am <strong>{end}</strong>
-      </p>
-      <p className="mt-0.5 text-inkmute">
+      <p className="text-inkmute">
         Jetzt: <span className="tabular-nums">{current}</span>
+      </p>
+      <p className="mt-0.5">
+        Endet am <strong>{end}</strong>
       </p>
     </div>
   );

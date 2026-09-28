@@ -61,6 +61,12 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Ab dem Ende lehnt der Server jede Eintragung ab (`POLL_ENDED`); die Seite sperrt sich live und zeigt alles ohne Namensabfrage
 - Der Organisator kann das Ende im Organisator-Bereich setzen, verschieben, entfernen oder sofort beenden. Details: [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md)
 
+## Ergebnis-Mail
+
+- Der Organisator kann im Organisator-Bereich optional seine E-Mail-Adresse hinterlegen (`polls.organizer_email`, nur ihm sichtbar)
+- Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
+- Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
+
 ## Missbrauchsschutz
 
 - **Schloss**: Die Datenbank antwortet nur Anfragen mit dem Kopfeintrag `x-app-db-key` (Umgebungsvariable `APP_DB_KEY`, nur serverseitig; in Vercel als *sensitive* hinterlegt). In der Datenbank steht nur der SHA-256 (`private.app_key`). Ohne den Schlüssel liefert der öffentliche Anon-Key keine Daten und kann nichts schreiben
@@ -85,4 +91,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/004-organisator-limits](specs/004-organisator-limits/spec.md) — Admin-Link, Limits für Mitglieder
 - [specs/005-missbrauchsschutz](specs/005-missbrauchsschutz/spec.md) — Rate-Limiting, gesperrter Datenbankzugang
 - [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md) — Endzeitpunkt, Nur-Lesen nach dem Ende
+- [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md) — Ergebnis-Mail an den Organisator
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

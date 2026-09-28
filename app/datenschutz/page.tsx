@@ -144,6 +144,11 @@ export default function DatenschutzPage() {
             Admin-Schlüssels (der Schlüssel selbst wird nicht gespeichert);
           </li>
           <li>
+            als Organisator, wenn du sie freiwillig einträgst: deine
+            E-Mail-Adresse. Wir nutzen sie nur, um dir am Ende der Abstimmung
+            das Ergebnis zu schicken; außer dir sieht sie niemand;
+          </li>
+          <li>
             beim Eintragen: deinen Anzeigenamen und die zufällige Kennung;
           </li>
           <li>
@@ -195,7 +200,8 @@ export default function DatenschutzPage() {
           </li>
           <li>
             <strong>Resend</strong> (USA) – Versand der
-            Benachrichtigungs-E-Mails an den Betreiber.
+            Benachrichtigungs-E-Mails an den Betreiber und der Ergebnis-Mails
+            an Organisatoren.
           </li>
         </ul>
         <p>
@@ -212,7 +218,9 @@ export default function DatenschutzPage() {
           <li>
             Abstimmungen werden {RETENTION_MONTHS} Monate nach ihrer
             Erstellung automatisch gelöscht – mit allen Optionen, Stimmen,
-            Argumenten und Zustimmungen.
+            Argumenten, Zustimmungen und der E-Mail-Adresse des Organisators.
+            Die Adresse kannst du im Organisator-Bereich jederzeit vorher
+            entfernen.
           </li>
           <li>
             Die Cookies laufen nach {COOKIE_MAX_AGE_LABEL} ab, sofern du sie

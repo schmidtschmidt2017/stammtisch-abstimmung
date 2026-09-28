@@ -4,12 +4,9 @@
  * App funktioniert dann unveraendert weiter (lokal, Tests).
  */
 
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
+import { escapeHtml, sendEmail, singleLine } from "@/lib/email";
+
 const DEFAULT_TO = "schmidt@schmidtschmidt.de";
-// Absender-Adresse von Resend, die ohne eigene Domain funktioniert (nur an
-// die E-Mail-Adresse des Resend-Kontos).
-const DEFAULT_FROM = "Stammtisch-Abstimmung <onboarding@resend.dev>";
-const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface JoinNotification {
   displayName: string;
@@ -32,19 +29,6 @@ export function formatJoinTime(date: Date): string {
     timeZone: "Europe/Berlin",
   }).format(date);
   return `${formatted} Uhr`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function singleLine(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
 }
 
 export function buildJoinEmail(notification: JoinNotification): JoinEmail {
@@ -80,40 +64,8 @@ export function buildJoinEmail(notification: JoinNotification): JoinEmail {
 export async function sendJoinNotification(
   notification: JoinNotification,
 ): Promise<{ sent: boolean }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    return { sent: false };
-  }
-
-  const email = buildJoinEmail(notification);
-
-  try {
-    const response = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.NOTIFY_FROM || DEFAULT_FROM,
-        to: [process.env.NOTIFY_EMAIL || DEFAULT_TO],
-        subject: email.subject,
-        text: email.text,
-        html: email.html,
-      }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-
-    if (!response.ok) {
-      console.error(
-        `Benachrichtigung fehlgeschlagen: HTTP ${response.status} ${await response.text()}`,
-      );
-      return { sent: false };
-    }
-
-    return { sent: true };
-  } catch (error) {
-    console.error("Benachrichtigung fehlgeschlagen:", error);
-    return { sent: false };
-  }
+  return sendEmail({
+    to: process.env.NOTIFY_EMAIL || DEFAULT_TO,
+    ...buildJoinEmail(notification),
+  });
 }

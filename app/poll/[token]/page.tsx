@@ -66,7 +66,12 @@ export default async function PollPage({
       <CopyLinkButton pollToken={token} />
 
       {adminKey && (
-        <OrganizerBox pollToken={token} adminKey={adminKey} endsAt={poll.endsAt} />
+        <OrganizerBox
+          pollToken={token}
+          adminKey={adminKey}
+          endsAt={poll.endsAt}
+          mail={poll.organizerMail ?? { email: null, sentAt: null }}
+        />
       )}
 
       {/* 006/FR-005: nach dem Ende alles ohne Namensabfrage ansehen. */}

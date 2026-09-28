@@ -17,6 +17,8 @@ import {
   type EndValidationError,
 } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { isValidEmail } from "@/lib/result-mail";
+import { sendDueResultMails } from "@/lib/result-mail-send";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 
@@ -49,6 +51,8 @@ export interface PollData {
   ended: boolean;
   /** 006: Serverzeit beim Laden (ms) - der Client gleicht seine Uhr daran ab. */
   serverNow: number;
+  /** 007: nur fuer den Organisator, sonst null (FR-003). */
+  organizerMail: { email: string | null; sentAt: string | null } | null;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -84,7 +88,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -169,6 +173,10 @@ export async function getPoll(
       endsAt: poll.ends_at,
       ended: isPollEnded(poll.ends_at, serverNow),
       serverNow,
+      organizerMail:
+        role === "organizer"
+          ? { email: poll.organizer_email, sentAt: poll.result_mail_sent_at }
+          : null,
     },
   };
 }
@@ -466,9 +474,67 @@ export async function setPollEndAction(
     return { error: "RATE_LIMITED" };
   }
 
-  const { error } = await supabase.from("polls").update({ ends_at: endsAt }).eq("id", poll.id);
+  // 007/FR-006: neues Ende = neue Ergebnis-Mail.
+  const { error } = await supabase
+    .from("polls")
+    .update({ ends_at: endsAt, result_mail_sent_at: null, result_mail_attempts: 0 })
+    .eq("id", poll.id);
   if (error) {
     return { error: "UNKNOWN" };
+  }
+
+  // 007/FR-004: bei "Jetzt beenden" sofort, nicht erst beim naechsten Cron-Lauf.
+  if (mode === "now") {
+    after(() => sendDueResultMails({ pollId: poll.id }));
+  }
+
+  revalidatePath(`/poll/${pollToken}`);
+  return { ok: true };
+}
+
+export interface SetOrganizerEmailState {
+  ok?: true;
+  error?: "EMAIL_INVALID" | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 007/US1: Organisator hinterlegt oder entfernt seine Adresse fuer die
+ * Ergebnis-Mail (FR-001/FR-002). mode: "save" | "remove".
+ */
+export async function setOrganizerEmailAction(
+  pollToken: string,
+  _prevState: SetOrganizerEmailState,
+  formData: FormData,
+): Promise<SetOrganizerEmailState> {
+  const mode = String(formData.get("mode") ?? "save");
+  const email = String(formData.get("email") ?? "").trim();
+
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return { error: "FORBIDDEN" };
+  }
+  const { supabase, poll, ended } = pollState;
+  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
+    return { error: "FORBIDDEN" };
+  }
+  if (mode === "save" && !isValidEmail(email)) {
+    return { error: "EMAIL_INVALID" };
+  }
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const { error } = await supabase
+    .from("polls")
+    .update({ organizer_email: mode === "remove" ? null : email })
+    .eq("id", poll.id);
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
+
+  // Schon beendet und noch keine Mail: gleich verschicken.
+  if (mode === "save" && ended) {
+    after(() => sendDueResultMails({ pollId: poll.id }));
   }
 
   revalidatePath(`/poll/${pollToken}`);

@@ -322,19 +322,21 @@ export function ArgumentPanel({
         aria-expanded={expanded}
         aria-controls={panelId}
         className={cn(
-          "flex w-full items-center justify-between gap-2 rounded-md bg-paper px-3 py-2 text-left text-xs ring-1 transition hover:ring-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+          // flex-wrap: auf schmalen Bildschirmen rutscht "Aufklappen" in die
+          // naechste Zeile statt die Zusammenfassung zu ueberdecken (007/US3).
+          "flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-paper px-3 py-2 text-left text-xs ring-1 transition hover:ring-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
           // Immer auf bg-paper: auf bg-soft reicht der Kontrast von
           // text-accent-strong nicht (WCAG AA). Zustand zeigt der Rahmen.
           expanded ? "ring-accent" : "ring-rule",
         )}
       >
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1 break-words">
           <span className="font-semibold text-ink">Argumente</span>{" "}
           <span className="text-inkmute">
             · {summary.contra} Contra · {summary.pro} Pro
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 font-semibold text-accent-strong">
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 font-semibold text-accent-strong">
           {expanded ? "Zuklappen" : "Aufklappen"}
           <ChevronDown
             aria-hidden
