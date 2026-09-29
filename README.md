@@ -67,6 +67,10 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## Automatisch aktualisieren
+
+- Die Abstimmungsseite holt ihren Stand alle 20 Sekunden neu (`components/auto-refresh.tsx`, `router.refresh()`), nur solange sie sichtbar ist, und sofort beim Zurückwechseln in den Tab. Eingaben, aufgeklappte Argumente und ungespeicherte Häkchen bleiben erhalten. Details: [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md)
+
 ## Moderation und Teilen
 
 - Nach dem Ende sieht jeder unter dem Hinweis eine Zusammenfassung aller Vorschläge mit Stimmen (ohne „Gewinner“, Gleichstand = gleicher Platz)
@@ -105,4 +109,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md) — Ergebnis-Mail an den Organisator
 - [specs/008-wortfilter](specs/008-wortfilter/spec.md) — Wortfilter mit Grundliste und eigenen Wörtern
 - [specs/009-teilen-moderation](specs/009-teilen-moderation/spec.md) — Ergebnis teilen, Zusammenfassung, Moderation
+- [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md) — Automatisch aktualisieren
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

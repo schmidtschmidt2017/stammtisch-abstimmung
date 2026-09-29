@@ -435,7 +435,7 @@ export function ArgumentPanel({
             );
           })}
 
-          {ended ? null : allFull ? (
+          {ended ? null : allFull && text === "" ? (
             <p className="rounded-md bg-paper p-2 text-xs text-inkmute ring-1 ring-rule">
               {LIMIT_MESSAGES.argumentsExhausted}
             </p>

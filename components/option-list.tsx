@@ -191,7 +191,7 @@ export function OptionList({
       <form id={VOTES_FORM_ID} onSubmit={handleVotesSubmit} className="space-y-3">
         <p className="text-xs text-inkmute">
           Ranking · absteigend nach Stimmen · {totalVotes} Stimme
-          {totalVotes === 1 ? "" : "n"} gesamt
+          {totalVotes === 1 ? "" : "n"} gesamt · aktualisiert sich automatisch
         </p>
 
         {!ended && (

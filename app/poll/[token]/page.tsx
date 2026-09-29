@@ -8,6 +8,7 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { OrganizerBox } from "@/components/organizer-box";
 import { BlockedNotice, PollEndNotice, PollStatusProvider } from "@/components/poll-status";
 import { PollResultSummary } from "@/components/poll-result-summary";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { CensorWordsList } from "@/components/censor-words-list";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
@@ -46,6 +47,8 @@ export default async function PollPage({
   return (
     <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow} blocked={viewer.blocked}>
     <Card>
+      {/* 010: Stand alle 20 s neu holen, solange sichtbar */}
+      <AutoRefresh />
       {admin === "ungueltig" && !viewer.isOrganizer && (
         <p
           role="alert"

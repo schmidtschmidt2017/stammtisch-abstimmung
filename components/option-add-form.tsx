@@ -70,7 +70,9 @@ export function OptionAddForm({
     return null;
   }
 
-  if (limitsApply && remaining === 0) {
+  // 010: nicht ausblenden, solange noch Text im Feld steht - eine
+  // automatische Aktualisierung darf keinen Entwurf verschlucken.
+  if (limitsApply && remaining === 0 && text === "") {
     return (
       <p className="mt-4 rounded-md bg-soft p-3 text-sm text-inkmute ring-1 ring-rule">
         {LIMIT_MESSAGES.optionsExhausted}
