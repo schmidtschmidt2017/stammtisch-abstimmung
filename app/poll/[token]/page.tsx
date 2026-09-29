@@ -9,7 +9,7 @@ import { OrganizerBox } from "@/components/organizer-box";
 import { BlockedNotice, PollEndNotice, PollStatusProvider } from "@/components/poll-status";
 import { PollResultSummary } from "@/components/poll-result-summary";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { CensorWordsList } from "@/components/censor-words-list";
+import { PollBackground } from "@/components/poll-background";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 
@@ -49,6 +49,10 @@ export default async function PollPage({
     <Card>
       {/* 010: Stand alle 20 s neu holen, solange sichtbar */}
       <AutoRefresh />
+      {/* 011: eigenes Hintergrundbild dieser Abstimmung */}
+      {poll.backgroundVersion && (
+        <PollBackground url={`/poll/${token}/hintergrund?v=${poll.backgroundVersion}`} />
+      )}
       {admin === "ungueltig" && !viewer.isOrganizer && (
         <p
           role="alert"
@@ -71,7 +75,8 @@ export default async function PollPage({
       {poll.ended && <PollResultSummary options={poll.options} />}
       <BlockedNotice />
 
-      <CopyLinkButton pollToken={token} />
+      {/* Teilnahme-Link zum Teilen nur fuer den Organisator (2026-09-29) */}
+      {viewer.isOrganizer && <CopyLinkButton pollToken={token} />}
 
       {adminKey && poll.moderation && (
         <OrganizerBox
@@ -82,6 +87,8 @@ export default async function PollPage({
           pollWords={poll.censorWords.poll}
           moderation={poll.moderation}
           ended={poll.ended}
+          censorWords={poll.censorWords}
+          hasBackground={Boolean(poll.backgroundVersion)}
         />
       )}
 
@@ -104,8 +111,6 @@ export default async function PollPage({
         </>
       )}
 
-      {/* 008 (Nachtrag): Wortliste nur fuer den Organisator */}
-      {viewer.isOrganizer && <CensorWordsList words={poll.censorWords} />}
     </Card>
     </PollStatusProvider>
   );

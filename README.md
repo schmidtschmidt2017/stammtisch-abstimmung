@@ -67,6 +67,10 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## Hintergrundbild
+
+- Der Organisator lädt im Organisator-Bereich optional ein eigenes Hintergrundbild hoch; es gilt für alle in dieser Abstimmung. Der Browser verkleinert es vorher (höchstens 1920 px, JPG ≤ 1 MB), der Server prüft den Dateikopf (JPG/PNG/WebP). Gespeichert in `poll_backgrounds`, ausgeliefert über `/poll/{token}/hintergrund?v=…`. Details: [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md)
+
 ## Automatisch aktualisieren
 
 - Die Abstimmungsseite holt ihren Stand alle 20 Sekunden neu (`components/auto-refresh.tsx`, `router.refresh()`), nur solange sie sichtbar ist, und sofort beim Zurückwechseln in den Tab. Eingaben, aufgeklappte Argumente und ungespeicherte Häkchen bleiben erhalten. Details: [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md)
@@ -110,4 +114,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/008-wortfilter](specs/008-wortfilter/spec.md) — Wortfilter mit Grundliste und eigenen Wörtern
 - [specs/009-teilen-moderation](specs/009-teilen-moderation/spec.md) — Ergebnis teilen, Zusammenfassung, Moderation
 - [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md) — Automatisch aktualisieren
+- [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md) — Eigenes Hintergrundbild
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

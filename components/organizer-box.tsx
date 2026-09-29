@@ -6,6 +6,9 @@ import { setPollWordAction } from "@/app/poll/[token]/actions";
 import type { CensorWordEntry } from "@/lib/censor-words";
 import { ShareSummary } from "@/components/share-summary";
 import { BlockedList } from "@/components/blocked-list";
+import { BackgroundUpload } from "@/components/background-upload";
+import { CensorWordsList } from "@/components/censor-words-list";
+import type { CensorWords } from "@/lib/censor-words";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
@@ -19,6 +22,8 @@ export function OrganizerBox({
   pollWords,
   moderation,
   ended,
+  censorWords,
+  hasBackground,
 }: {
   pollToken: string;
   adminKey: string;
@@ -31,6 +36,10 @@ export function OrganizerBox({
   /** 009: Text zum Teilen, Gesperrte. */
   moderation: { blocks: { id: string; name: string }[]; summaryText: string };
   ended: boolean;
+  /** 008: geltende Liste (Grundliste + eigene), unauffaellig unter dem Editor. */
+  censorWords: CensorWords;
+  /** 011: eigenes Hintergrundbild vorhanden. */
+  hasBackground: boolean;
 }) {
   return (
     <section
@@ -62,8 +71,10 @@ export function OrganizerBox({
           title="Eigene Filterwörter (optional)"
           hint="Zusätzlich zur Grundliste werden diese Wörter in deiner Abstimmung nur mit Sternchen angezeigt. Zum Entfernen auf ein Wort tippen."
         />
+        <CensorWordsList words={censorWords} />
       </div>
       <BlockedList pollToken={pollToken} blocks={moderation.blocks} />
+      <BackgroundUpload pollToken={pollToken} hasBackground={hasBackground} />
     </section>
   );
 }

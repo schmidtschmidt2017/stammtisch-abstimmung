@@ -149,6 +149,12 @@ export default function DatenschutzPage() {
             das Ergebnis zu schicken; außer dir sieht sie niemand;
           </li>
           <li>
+            als Organisator, wenn du es freiwillig hochlädst: ein
+            Hintergrundbild. Es ist für alle mit dem Link sichtbar – lade nur
+            Bilder hoch, die keine Personen zeigen oder für die du die
+            Erlaubnis hast;
+          </li>
+          <li>
             beim Eintragen: deinen Anzeigenamen und die zufällige Kennung;
           </li>
           <li>
@@ -220,7 +226,8 @@ export default function DatenschutzPage() {
             Erstellung automatisch gelöscht – mit allen Optionen, Stimmen,
             Argumenten, Zustimmungen und der E-Mail-Adresse des Organisators.
             Die Adresse kannst du im Organisator-Bereich jederzeit vorher
-            entfernen.
+            entfernen. Ein vom Organisator hochgeladenes Hintergrundbild wird
+            ebenfalls mit der Abstimmung gelöscht.
           </li>
           <li>
             Die Cookies laufen nach {COOKIE_MAX_AGE_LABEL} ab, sofern du sie

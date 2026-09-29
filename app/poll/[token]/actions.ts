@@ -66,6 +66,8 @@ export interface PollData {
   censorWords: CensorWords;
   /** 009: nur fuer den Organisator: Gesperrte und Text zum Teilen. */
   moderation: { blocks: { id: string; name: string }[]; summaryText: string } | null;
+  /** 011: Stand des eigenen Hintergrundbilds (fuer ?v=), null = Standard. */
+  backgroundVersion: string | null;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -206,6 +208,12 @@ export async function getPoll(
   const ended = isPollEnded(poll.ends_at, serverNow);
   const sortedOptions = sortByVoteCountDescending(enriched);
 
+  const { data: background } = await supabase
+    .from("poll_backgrounds")
+    .select("updated_at")
+    .eq("poll_id", poll.id)
+    .maybeSingle();
+
   let moderation: PollData["moderation"] = null;
   if (role === "organizer") {
     const { data: blockRows } = await supabase
@@ -245,6 +253,7 @@ export async function getPoll(
       // 008 (Nachtrag): die Liste sieht nur der Organisator.
       censorWords: role === "organizer" ? censorWords : { global: [], poll: [] },
       moderation,
+      backgroundVersion: background ? String(Date.parse(background.updated_at)) : null,
     },
   };
 }
