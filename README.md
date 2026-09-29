@@ -67,10 +67,16 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## Moderation und Teilen
+
+- Nach dem Ende sieht jeder unter dem Hinweis eine Zusammenfassung aller Vorschläge mit Stimmen (ohne „Gewinner“, Gleichstand = gleicher Platz)
+- Nur der Organisator: Ergebnis bzw. Zwischenstand kopieren oder per WhatsApp teilen, jeden Vorschlag und jedes Argument löschen, Verfasser sperren und wieder freigeben (`poll_blocks`, Kennungen verlassen den Server nie). Gesperrte können lesen, aber nichts eintragen
+- Eigene Beiträge sind leicht hervorgehoben (`bg-mine`) und mit „(du)“ markiert. Details: [specs/009-teilen-moderation](specs/009-teilen-moderation/spec.md)
+
 ## Wortfilter
 
 - Anstößige Wörter werden bei der Anzeige durch gleich viele Sternchen ersetzt (Titel, Vorschläge, Argumente, Namen, Ergebnis-Mail), auch in Wortteilen, Groß-/Kleinschreibung egal, ß/ss und ä/ae gleichwertig ([lib/censor.ts](lib/censor.ts)). Gespeichert bleibt der Originaltext
-- Grundliste für alle Abstimmungen in `censor_words` (`poll_id` null), gepflegt über `/betreiber` – Zugang über den Betreiber-Link `/betreiber/zugang/<OPERATOR_KEY>` (Umgebungsvariable, nie committen). Organisatoren ergänzen eigene Wörter im Organisator-Bereich; jeder sieht die Liste über „Gefilterte Wörter anzeigen“. Details: [specs/008-wortfilter](specs/008-wortfilter/spec.md)
+- Grundliste für alle Abstimmungen in `censor_words` (`poll_id` null), gepflegt über `/betreiber` – Zugang über den Betreiber-Link `/betreiber/zugang/<OPERATOR_KEY>` (Umgebungsvariable, nie committen). Organisatoren ergänzen eigene Wörter im Organisator-Bereich; nur der Organisator sieht die Liste über „Gefilterte Wörter anzeigen“. Details: [specs/008-wortfilter](specs/008-wortfilter/spec.md)
 
 ## Missbrauchsschutz
 
@@ -98,4 +104,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/006-abstimmung-beenden](specs/006-abstimmung-beenden/spec.md) — Endzeitpunkt, Nur-Lesen nach dem Ende
 - [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md) — Ergebnis-Mail an den Organisator
 - [specs/008-wortfilter](specs/008-wortfilter/spec.md) — Wortfilter mit Grundliste und eigenen Wörtern
+- [specs/009-teilen-moderation](specs/009-teilen-moderation/spec.md) — Ergebnis teilen, Zusammenfassung, Moderation
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

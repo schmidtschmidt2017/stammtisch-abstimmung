@@ -10,6 +10,7 @@ const config: Config = {
         paper: "var(--color-paper)",
         soft: "var(--color-soft)",
         rule: "var(--color-rule)",
+        mine: "var(--color-mine)",
         accent: {
           DEFAULT: "var(--color-accent)",
           strong: "var(--color-accent-strong)",

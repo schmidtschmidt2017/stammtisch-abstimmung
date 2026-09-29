@@ -25,7 +25,12 @@ import {
 } from "@/lib/arguments";
 import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
-import { useIsEnded } from "@/components/poll-status";
+import { useIsReadOnly } from "@/components/poll-status";
+import {
+  blockAuthorAction,
+  moderateDeleteArgumentAction,
+} from "@/app/poll/[token]/moderation-actions";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const MESSAGES = {
@@ -35,6 +40,7 @@ const MESSAGES = {
   OPTION_GONE: "Diese Option gibt es nicht mehr. Bitte lade die Seite neu.",
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   POLL_ENDED: POLL_END_MESSAGES.POLL_ENDED,
+  BLOCKED: POLL_END_MESSAGES.BLOCKED,
 } as const;
 
 const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
@@ -65,15 +71,19 @@ export function ArgumentPanel({
   optionId,
   arguments: serverArguments,
   limitsApply,
+  isOrganizer = false,
 }: {
   pollToken: string;
   optionId: string;
   arguments: ArgumentView[];
   limitsApply: boolean;
+  /** 009: Organisator darf jedes Argument loeschen und Verfasser sperren. */
+  isOrganizer?: boolean;
 }) {
   const panelId = useId();
-  // 006: nach dem Ende nur noch lesen - live, ohne Neuladen (FR-006).
-  const ended = useIsEnded();
+  const router = useRouter();
+  // 006/009: nach dem Ende oder bei Sperre nur noch lesen - live (FR-006).
+  const ended = useIsReadOnly();
   const [expanded, setExpanded] = useState(false);
   const [items, setItems] = useState(serverArguments);
   const [lastServerArguments, setLastServerArguments] = useState(serverArguments);
@@ -225,16 +235,23 @@ export function ArgumentPanel({
     setNotice(null);
 
     try {
-      const result = await deleteArgumentAction(pollToken, {
-        argumentId: argument.id,
-      });
+      // 009: fremde Argumente loescht der Organisator ueber die Moderation.
+      const result = argument.isMine
+        ? await deleteArgumentAction(pollToken, { argumentId: argument.id })
+        : await moderateDeleteArgumentAction(pollToken, { argumentId: argument.id });
       if ("error" in result) {
         if (result.error === "NOT_FOUND") {
           removeItem(argument.id);
           rememberOwnChange(argument.id, null);
           setNotice({ text: MESSAGES.GONE, tone: "info" });
         } else {
-          setNotice({ text: MESSAGES[result.error], tone: "error" });
+          setNotice({
+            text:
+              result.error in MESSAGES
+                ? MESSAGES[result.error as keyof typeof MESSAGES]
+                : MESSAGES.UNKNOWN,
+            tone: "error",
+          });
         }
         return;
       }
@@ -245,6 +262,36 @@ export function ArgumentPanel({
         next.delete(argument.side);
         return next;
       });
+    } catch {
+      setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
+    } finally {
+      unlock(argument.id);
+    }
+  }
+
+  /** 009/US4: Verfasser sperren (Organisator). */
+  async function blockAuthor(argument: ArgumentView) {
+    if (!window.confirm("Verfasser dieses Arguments sperren? Die Person kann dann nichts mehr eintragen.")) {
+      return;
+    }
+    if (!lock(argument.id)) {
+      return;
+    }
+    setNotice(null);
+    try {
+      const result = await blockAuthorAction(pollToken, { kind: "argument", id: argument.id });
+      if ("error" in result) {
+        setNotice({
+          text:
+            result.error === "CANNOT_BLOCK"
+              ? "Diesen Verfasser kannst du nicht sperren."
+              : MESSAGES.UNKNOWN,
+          tone: "error",
+        });
+        return;
+      }
+      setNotice({ text: `${argument.createdByName} ist jetzt gesperrt.`, tone: "info" });
+      router.refresh();
     } catch {
       setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
     } finally {
@@ -292,7 +339,8 @@ export function ArgumentPanel({
               : error === "NAME_REQUIRED" ||
                   error === "UNKNOWN" ||
                   error === "RATE_LIMITED" ||
-                  error === "POLL_ENDED"
+                  error === "POLL_ENDED" ||
+                  error === "BLOCKED"
                 ? MESSAGES[error]
                 : ARGUMENT_ERROR_MESSAGES[error];
         // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).
@@ -374,9 +422,12 @@ export function ArgumentPanel({
                     <ArgumentItem
                       key={argument.id}
                       argument={argument}
-                      pending={pendingIds.has(argument.id) || ended}
+                      pending={pendingIds.has(argument.id)}
+                      readOnly={ended}
+                      isOrganizer={isOrganizer}
                       onToggleAgreement={() => void toggleAgreement(argument)}
                       onDelete={() => void deleteArgument(argument)}
+                      onBlock={() => void blockAuthor(argument)}
                     />
                   ))}
                 </ul>
@@ -471,17 +522,32 @@ export function ArgumentPanel({
 function ArgumentItem({
   argument,
   pending,
+  readOnly,
+  isOrganizer,
   onToggleAgreement,
   onDelete,
+  onBlock,
 }: {
   argument: ArgumentView;
   pending: boolean;
+  readOnly: boolean;
+  isOrganizer: boolean;
   onToggleAgreement: () => void;
   onDelete: () => void;
+  onBlock: () => void;
 }) {
   const agreed = argument.agreedByMe;
+  // Eigene Argumente loeschen nur solange offen; der Organisator moderiert
+  // auch nach dem Ende (009).
+  const canDelete = isOrganizer || (argument.isMine && !readOnly);
   return (
-    <li className="rounded bg-paper p-2 ring-1 ring-rule">
+    <li
+      className={cn(
+        "rounded p-2 ring-1 ring-rule",
+        // 009/FR-006: eigenes Argument leicht hervorgehoben
+        argument.isMine ? "bg-mine" : "bg-paper",
+      )}
+    >
       <p className="break-words text-sm text-ink">
         <span
           aria-hidden
@@ -501,7 +567,8 @@ function ArgumentItem({
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <p className="min-w-[6rem] flex-1 break-words text-xs text-inkmute">
           von {argument.createdByName}
-          {argument.isMine && (
+          {argument.isMine && " (du)"}
+          {canDelete && (
             <>
               {" · "}
               <button
@@ -514,11 +581,24 @@ function ArgumentItem({
               </button>
             </>
           )}
+          {isOrganizer && argument.canBlock && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={onBlock}
+                disabled={pending}
+                className="-my-1 px-1 py-1 font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
+              >
+                Sperren
+              </button>
+            </>
+          )}
         </p>
         <button
           type="button"
           onClick={onToggleAgreement}
-          disabled={pending}
+          disabled={pending || readOnly}
           aria-pressed={agreed}
           className={cn(
             "ml-auto max-w-full shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",

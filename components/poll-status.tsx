@@ -14,19 +14,28 @@ import { formatBerlin, isPollEnded } from "@/lib/poll-end";
 interface PollStatus {
   endsAt: string | null;
   ended: boolean;
+  /** 009: vom Organisator gesperrt. */
+  blocked: boolean;
   /** Serverzeit - Geraetezeit in ms. */
   offset: number;
 }
 
-const PollStatusContext = createContext<PollStatus>({ endsAt: null, ended: false, offset: 0 });
+const PollStatusContext = createContext<PollStatus>({
+  endsAt: null,
+  ended: false,
+  blocked: false,
+  offset: 0,
+});
 
 export function PollStatusProvider({
   endsAt,
   serverNow,
+  blocked = false,
   children,
 }: {
   endsAt: string | null;
   serverNow: number;
+  blocked?: boolean;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -56,7 +65,7 @@ export function PollStatusProvider({
   }, [endsAt, ended, offset, router]);
 
   return (
-    <PollStatusContext.Provider value={{ endsAt, ended, offset }}>
+    <PollStatusContext.Provider value={{ endsAt, ended, blocked, offset }}>
       {children}
     </PollStatusContext.Provider>
   );
@@ -65,6 +74,26 @@ export function PollStatusProvider({
 /** true, sobald das Ende erreicht ist (live). */
 export function useIsEnded(): boolean {
   return useContext(PollStatusContext).ended;
+}
+
+/** 009: nur lesen - beendet (live) oder vom Organisator gesperrt. */
+export function useIsReadOnly(): boolean {
+  const { ended, blocked } = useContext(PollStatusContext);
+  return ended || blocked;
+}
+
+/** 009/US4: Hinweis fuer Gesperrte. */
+export function BlockedNotice() {
+  const { blocked } = useContext(PollStatusContext);
+  if (!blocked) {
+    return null;
+  }
+  return (
+    <p role="status" className="mt-4 rounded-md bg-paper p-3 text-sm font-medium text-red-700 ring-2 ring-red-700">
+      Du wurdest vom Organisator für diese Abstimmung gesperrt. Du kannst alles ansehen, aber
+      nichts mehr eintragen.
+    </p>
+  );
 }
 
 /** Aktuelle Zeit (Serverzeit), sekuendlich aktualisiert. */

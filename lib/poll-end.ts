@@ -131,4 +131,6 @@ export const POLL_END_MESSAGES = {
   END_IN_PAST: "Das Ende muss in der Zukunft liegen.",
   END_TOO_FAR: "Das Ende darf höchstens 6 Monate in der Zukunft liegen.",
   POLL_ENDED: "Diese Abstimmung ist beendet – es kann nichts mehr eingetragen werden.",
+  // 009: vom Organisator gesperrt
+  BLOCKED: "Du wurdest vom Organisator für diese Abstimmung gesperrt. Du kannst alles ansehen, aber nichts mehr eintragen.",
 } as const;

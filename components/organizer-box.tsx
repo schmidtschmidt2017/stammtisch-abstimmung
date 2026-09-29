@@ -4,6 +4,8 @@ import { PollMailForm } from "@/components/poll-mail-form";
 import { CensorWordEditor } from "@/components/censor-word-editor";
 import { setPollWordAction } from "@/app/poll/[token]/actions";
 import type { CensorWordEntry } from "@/lib/censor-words";
+import { ShareSummary } from "@/components/share-summary";
+import { BlockedList } from "@/components/blocked-list";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
@@ -15,6 +17,8 @@ export function OrganizerBox({
   endsAt,
   mail,
   pollWords,
+  moderation,
+  ended,
 }: {
   pollToken: string;
   adminKey: string;
@@ -24,6 +28,9 @@ export function OrganizerBox({
   mail: { email: string | null; sentAt: string | null };
   /** 008: eigene Filterwoerter dieser Abstimmung. */
   pollWords: CensorWordEntry[];
+  /** 009: Text zum Teilen, Gesperrte. */
+  moderation: { blocks: { id: string; name: string }[]; summaryText: string };
+  ended: boolean;
 }) {
   return (
     <section
@@ -45,6 +52,7 @@ export function OrganizerBox({
         Mit diesem Link bist du auf jedem Gerät Organisator. Teile ihn nicht –
         nur den Teilnahme-Link oben.
       </p>
+      <ShareSummary text={moderation.summaryText} ended={ended} />
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
       <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
       <div className="mt-4 border-t border-rule pt-3">
@@ -55,6 +63,7 @@ export function OrganizerBox({
           hint="Zusätzlich zur Grundliste werden diese Wörter in deiner Abstimmung nur mit Sternchen angezeigt. Zum Entfernen auf ein Wort tippen."
         />
       </div>
+      <BlockedList pollToken={pollToken} blocks={moderation.blocks} />
     </section>
   );
 }

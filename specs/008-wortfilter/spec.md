@@ -17,7 +17,7 @@ Gilt für alle Abstimmungen (001–007).
 1. **Zwei Ebenen**: eine Grundliste (Deutsch + Englisch) für alle Abstimmungen, gepflegt vom **Betreiber** über eine geschützte Betreiber-Seite; zusätzlich kann jeder **Organisator** für seine Abstimmung eigene Wörter ergänzen.
 2. Zensiert wird **überall**: Titel, Vorschläge, Argumente, Anzeigenamen – auf der Seite und in der Ergebnis-Mail (007).
 3. Erkennung **auch in Wortteilen**, ohne Rücksicht auf Groß-/Kleinschreibung; "ß" = "ss", "ä/ö/ü" = "ae/oe/ue".
-4. **Jeder** mit dem Link kann über "Gefilterte Wörter anzeigen" die geltende Liste einsehen.
+4. ~~Jeder mit dem Link kann die Liste einsehen~~ – **geändert am 2026-09-29: nur der Organisator** sieht die Liste über "Gefilterte Wörter anzeigen"; Teilnehmer bekommen sie weder angezeigt noch ausgeliefert.
 
 **Gesetzte Standards**:
 
@@ -73,7 +73,7 @@ Gilt für alle Abstimmungen (001–007).
 - **FR-002**: Die Erkennung MUSS Groß-/Kleinschreibung ignorieren, Wortteile treffen und ß/ss sowie ä/ae, ö/oe, ü/ue gleich behandeln
 - **FR-003**: Es MUSS eine Grundliste für alle Abstimmungen geben; nur der Betreiber DARF sie ändern
 - **FR-004**: Der Organisator MUSS eigene Wörter für seine Abstimmung ergänzen und entfernen können (2–40 Zeichen, höchstens 50, keine Dubletten); nur er
-- **FR-005**: Jeder mit dem Link MUSS die geltende Liste einsehen können
+- **FR-005**: Nur der Organisator DARF die geltende Liste einsehen (geändert 2026-09-29); Teilnehmern wird sie nicht ausgeliefert
 - **FR-006**: Originaltexte bleiben gespeichert; Änderungen der Liste wirken sofort auf alle Anzeigen
 - **FR-007**: Die Betreiber-Seite MUSS über einen geheimen Zugang geschützt sein
 

@@ -8,6 +8,8 @@
   --color-paper: oklch(100% 0 0);
   --color-soft: oklch(97% 0.018 119);
   --color-rule: oklch(90% 0.045 119);
+  /* 009: leicht angehobener Hintergrund fuer eigene Beitraege */
+  --color-mine: oklch(93.5% 0.05 116);
   --color-accent: oklch(66% 0.11 111);
   --color-accent-strong: oklch(55% 0.11 111);
   --color-on-accent: oklch(100% 0 0);

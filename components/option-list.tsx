@@ -1,12 +1,15 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 
 import { saveVotesAction, type PollOption, type SaveVotesState } from "@/app/poll/[token]/actions";
 import { ArgumentPanel } from "@/components/argument-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useIsEnded } from "@/components/poll-status";
+import { useIsReadOnly } from "@/components/poll-status";
+import { blockAuthorAction, deleteOptionAction } from "@/app/poll/[token]/moderation-actions";
+import { cn } from "@/lib/utils";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
 
@@ -29,15 +32,50 @@ export function OptionList({
   pollToken,
   options,
   limitsApply,
+  isOrganizer = false,
 }: {
   pollToken: string;
   options: PollOption[];
   limitsApply: boolean;
+  /** 009: Loeschen und Sperren anbieten. */
+  isOrganizer?: boolean;
 }) {
+  const router = useRouter();
+  const [moderationNotice, setModerationNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function moderate(optionId: string, kind: "delete" | "block") {
+    const question =
+      kind === "delete"
+        ? "Diesen Vorschlag wirklich löschen? Seine Stimmen und Argumente gehen dabei verloren."
+        : "Verfasser dieses Vorschlags sperren? Die Person kann dann nichts mehr eintragen.";
+    if (!window.confirm(question)) {
+      return;
+    }
+    setBusyId(optionId);
+    setModerationNotice(null);
+    try {
+      const result =
+        kind === "delete"
+          ? await deleteOptionAction(pollToken, { optionId })
+          : await blockAuthorAction(pollToken, { kind: "option", id: optionId });
+      if ("error" in result) {
+        setModerationNotice(
+          result.error === "CANNOT_BLOCK"
+            ? "Diesen Verfasser kannst du nicht sperren."
+            : "Das hat nicht geklappt. Bitte versuche es erneut.",
+        );
+      }
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const action = saveVotesAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
   // 006: nach dem Ende keine Stimmen mehr - live gesperrt (FR-006).
-  const ended = useIsEnded();
+  const ended = useIsReadOnly();
 
   // Kein <form action>: React 19 ruft danach form.reset() auf. Das setzt die
   // versteckten Radix-Inputs (form="votes-form") zurueck, nicht aber die
@@ -65,7 +103,11 @@ export function OptionList({
           // Argumentbereich bleiben erhalten (002/FR-002).
           <div
             key={option.id}
-            className="rounded-md bg-soft p-3 ring-1 ring-rule transition has-[>label:hover]:ring-accent"
+            className={cn(
+              "rounded-md p-3 ring-1 ring-rule transition has-[>label:hover]:ring-accent",
+              // 009/FR-006: eigener Vorschlag leicht hervorgehoben
+              option.isMine ? "bg-mine" : "bg-soft",
+            )}
           >
             <label className="block cursor-pointer">
               <div className="flex items-start justify-between gap-3">
@@ -77,6 +119,7 @@ export function OptionList({
                   </span>
                   <span className="block text-xs text-inkmute">
                     von {option.createdByName}
+                    {option.isMine && " (du)"}
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -105,15 +148,45 @@ export function OptionList({
               </div>
             </label>
 
+            {isOrganizer && (
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => void moderate(option.id, "delete")}
+                  disabled={busyId === option.id}
+                  className="font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
+                >
+                  Vorschlag löschen
+                </button>
+                {option.canBlock && (
+                  <button
+                    type="button"
+                    onClick={() => void moderate(option.id, "block")}
+                    disabled={busyId === option.id}
+                    className="font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
+                  >
+                    Verfasser sperren
+                  </button>
+                )}
+              </div>
+            )}
+
             <ArgumentPanel
               pollToken={pollToken}
               optionId={option.id}
               arguments={option.arguments}
               limitsApply={limitsApply}
+              isOrganizer={isOrganizer}
             />
           </div>
         );
       })}
+
+      {moderationNotice && (
+        <p role="alert" className="text-sm font-medium text-red-600">
+          {moderationNotice}
+        </p>
+      )}
 
       <form id={VOTES_FORM_ID} onSubmit={handleVotesSubmit} className="space-y-3">
         <p className="text-xs text-inkmute">
@@ -127,6 +200,11 @@ export function OptionList({
           </Button>
         )}
 
+        {state.error === "BLOCKED" && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {POLL_END_MESSAGES.BLOCKED}
+          </p>
+        )}
         {state.error === "POLL_ENDED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
             {POLL_END_MESSAGES.POLL_ENDED}

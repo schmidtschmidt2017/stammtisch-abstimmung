@@ -6,7 +6,8 @@ import { OptionAddForm } from "@/components/option-add-form";
 import { OptionList } from "@/components/option-list";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { OrganizerBox } from "@/components/organizer-box";
-import { PollEndNotice, PollStatusProvider } from "@/components/poll-status";
+import { BlockedNotice, PollEndNotice, PollStatusProvider } from "@/components/poll-status";
+import { PollResultSummary } from "@/components/poll-result-summary";
 import { CensorWordsList } from "@/components/censor-words-list";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
@@ -43,7 +44,7 @@ export default async function PollPage({
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
 
   return (
-    <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow}>
+    <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow} blocked={viewer.blocked}>
     <Card>
       {admin === "ungueltig" && !viewer.isOrganizer && (
         <p
@@ -63,16 +64,21 @@ export default async function PollPage({
       <h1 className="mt-1 break-words text-2xl font-bold text-ink">{poll.title}</h1>
 
       <PollEndNotice serverNow={poll.serverNow} />
+      {/* 009/US1: Zusammenfassung fuer alle nach dem Ende */}
+      {poll.ended && <PollResultSummary options={poll.options} />}
+      <BlockedNotice />
 
       <CopyLinkButton pollToken={token} />
 
-      {adminKey && (
+      {adminKey && poll.moderation && (
         <OrganizerBox
           pollToken={token}
           adminKey={adminKey}
           endsAt={poll.endsAt}
           mail={poll.organizerMail ?? { email: null, sentAt: null }}
           pollWords={poll.censorWords.poll}
+          moderation={poll.moderation}
+          ended={poll.ended}
         />
       )}
 
@@ -85,6 +91,7 @@ export default async function PollPage({
             pollToken={token}
             options={poll.options}
             limitsApply={viewer.limitsApply}
+            isOrganizer={viewer.isOrganizer}
           />
           <OptionAddForm
             pollToken={token}
@@ -94,7 +101,8 @@ export default async function PollPage({
         </>
       )}
 
-      <CensorWordsList words={poll.censorWords} />
+      {/* 008 (Nachtrag): Wortliste nur fuer den Organisator */}
+      {viewer.isOrganizer && <CensorWordsList words={poll.censorWords} />}
     </Card>
     </PollStatusProvider>
   );

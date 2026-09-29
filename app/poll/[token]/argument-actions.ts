@@ -24,7 +24,13 @@ import { createClient } from "@/lib/supabase/server";
  * Client anhand der Rueckgabewerte.
  */
 
-type CommonError = "NAME_REQUIRED" | "NOT_FOUND" | "POLL_ENDED" | "RATE_LIMITED" | "UNKNOWN";
+type CommonError =
+  | "NAME_REQUIRED"
+  | "NOT_FOUND"
+  | "POLL_ENDED"
+  | "BLOCKED"
+  | "RATE_LIMITED"
+  | "UNKNOWN";
 
 export type AddArgumentResult =
   | { argument: ArgumentView }
@@ -80,6 +86,17 @@ async function resolveContext(
   // 006/FR-004: nach dem Ende weder schreiben noch zustimmen noch loeschen.
   if (isPollEnded(poll.ends_at, Date.now())) {
     return { error: "POLL_ENDED" };
+  }
+
+  // 009/FR-005: Gesperrte duerfen nichts mehr eintragen.
+  const { data: block } = await supabase
+    .from("poll_blocks")
+    .select("id")
+    .eq("poll_id", poll.id)
+    .eq("client_id", clientId)
+    .maybeSingle();
+  if (block) {
+    return { error: "BLOCKED" };
   }
 
   const role = await resolveViewerRole(pollToken, poll.admin_key_hash);

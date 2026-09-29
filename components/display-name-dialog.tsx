@@ -53,6 +53,11 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
           Bitte gib einen Namen ein.
         </p>
       )}
+      {state.error === "BLOCKED" && (
+        <p role="alert" className="mt-1 text-sm font-medium text-red-600">
+          {POLL_END_MESSAGES.BLOCKED}
+        </p>
+      )}
       {state.error === "POLL_ENDED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
           {POLL_END_MESSAGES.POLL_ENDED}

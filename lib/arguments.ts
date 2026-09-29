@@ -17,6 +17,8 @@ export interface ArgumentView {
   agreedByMe: boolean;
   /** Darf der aktuelle Teilnehmer das Argument loeschen (FR-010)? */
   isMine: boolean;
+  /** 009: Organisator darf den Verfasser sperren (Kennung bekannt, nicht er selbst). */
+  canBlock?: boolean;
 }
 
 export type ArgumentValidationError =

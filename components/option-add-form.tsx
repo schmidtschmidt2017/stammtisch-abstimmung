@@ -5,7 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { addOptionAction, type AddOptionState } from "@/app/poll/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useIsEnded } from "@/components/poll-status";
+import { useIsReadOnly } from "@/components/poll-status";
 import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingOptions } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
 
@@ -17,6 +17,7 @@ const ERROR_MESSAGES: Record<NonNullable<AddOptionState["error"]>, string> = {
   OPTION_LIMIT_REACHED: LIMIT_MESSAGES.optionLimitReached,
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   POLL_ENDED: POLL_END_MESSAGES.POLL_ENDED,
+  BLOCKED: POLL_END_MESSAGES.BLOCKED,
   UNKNOWN: "Vorschlag konnte nicht gespeichert werden. Bitte versuche es erneut.",
 };
 
@@ -64,7 +65,7 @@ export function OptionAddForm({
 
   const remaining = remainingOptions(ownOptionCount);
   // 006: nach dem Ende keine neuen Vorschlaege - live ausgeblendet.
-  const ended = useIsEnded();
+  const ended = useIsReadOnly();
   if (ended) {
     return null;
   }

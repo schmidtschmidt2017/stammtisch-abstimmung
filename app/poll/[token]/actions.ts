@@ -23,6 +23,7 @@ import { censorFor, loadCensorWords, type CensorWords } from "@/lib/censor-words
 import { sendDueResultMails } from "@/lib/result-mail-send";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
+import { buildSummaryText } from "@/lib/summary";
 
 export interface PollOption {
   id: string;
@@ -32,6 +33,10 @@ export interface PollOption {
   votedByMe: boolean;
   /** 002: Pro-/Contra-Argumente, sortiert nach FR-004. */
   arguments: ArgumentView[];
+  /** 009: eigener Vorschlag dieses Browsers (Hervorhebung). */
+  isMine: boolean;
+  /** 009: Organisator darf den Verfasser sperren. */
+  canBlock: boolean;
 }
 
 /** 004: Rolle des aktuellen Browsers in dieser Abstimmung. */
@@ -41,6 +46,8 @@ export interface PollViewer {
   limitsApply: boolean;
   /** Eigene Vorschlaege dieser Teilnehmer-Identitaet (FR-009). */
   ownOptionCount: number;
+  /** 009: vom Organisator gesperrt - darf nur noch lesen. */
+  blocked: boolean;
 }
 
 export interface PollData {
@@ -55,8 +62,10 @@ export interface PollData {
   serverNow: number;
   /** 007: nur fuer den Organisator, sonst null (FR-003). */
   organizerMail: { email: string | null; sentAt: string | null } | null;
-  /** 008: geltende Filterwoerter (fuer "Gefilterte Woerter anzeigen"). */
+  /** 008: geltende Filterwoerter - nur fuer den Organisator, sonst leer. */
   censorWords: CensorWords;
+  /** 009: nur fuer den Organisator: Gesperrte und Text zum Teilen. */
+  moderation: { blocks: { id: string; name: string }[]; summaryText: string } | null;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -78,6 +87,22 @@ async function loadPollForWrite(pollToken: string) {
     return null;
   }
   return { supabase, poll, ended: isPollEnded(poll.ends_at, Date.now()) };
+}
+
+/** 009/FR-005: vom Organisator gesperrt? */
+async function isBlocked(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  pollId: string,
+  clientId: string | null,
+): Promise<boolean> {
+  if (!clientId) return false;
+  const { data } = await supabase
+    .from("poll_blocks")
+    .select("id")
+    .eq("poll_id", pollId)
+    .eq("client_id", clientId)
+    .maybeSingle();
+  return Boolean(data);
 }
 
 /**
@@ -145,6 +170,10 @@ export async function getPoll(
         ? agreements.some((agreement) => agreement.client_id === clientId)
         : false,
       isMine: clientId ? row.created_by_client_id === clientId : false,
+      canBlock:
+        role === "organizer" &&
+        Boolean(row.created_by_client_id) &&
+        row.created_by_client_id !== clientId,
     };
     const list = argumentsByOption.get(row.option_id) ?? [];
     list.push(view);
@@ -162,6 +191,11 @@ export async function getPoll(
         ? optionVotes.some((v) => v.client_id === clientId)
         : false,
       arguments: sortArguments(argumentsByOption.get(option.id) ?? []),
+      isMine: Boolean(clientId) && option.created_by_client_id === clientId,
+      canBlock:
+        role === "organizer" &&
+        Boolean(option.created_by_client_id) &&
+        option.created_by_client_id !== clientId,
     };
   });
 
@@ -169,29 +203,54 @@ export async function getPoll(
     ? (options ?? []).filter((option) => option.created_by_client_id === clientId).length
     : 0;
 
+  const ended = isPollEnded(poll.ends_at, serverNow);
+  const sortedOptions = sortByVoteCountDescending(enriched);
+
+  let moderation: PollData["moderation"] = null;
+  if (role === "organizer") {
+    const { data: blockRows } = await supabase
+      .from("poll_blocks")
+      .select("id, display_name, created_at")
+      .eq("poll_id", poll.id)
+      .order("created_at", { ascending: true });
+    moderation = {
+      blocks: (blockRows ?? []).map((row) => ({ id: row.id, name: censor(row.display_name) })),
+      summaryText: buildSummaryText({
+        title: censor(poll.title),
+        options: sortedOptions,
+        url: await buildPollUrl(pollToken),
+        ended,
+        at: ended && poll.ends_at ? new Date(poll.ends_at) : new Date(serverNow),
+      }),
+    };
+  }
+
   return {
     poll: {
       title: censor(poll.title),
-      options: sortByVoteCountDescending(enriched),
+      options: sortedOptions,
       viewer: {
         isOrganizer: role === "organizer",
         limitsApply: role === "member",
         ownOptionCount,
+        blocked: await isBlocked(supabase, poll.id, clientId),
       },
       endsAt: poll.ends_at,
-      ended: isPollEnded(poll.ends_at, serverNow),
+      ended,
       serverNow,
       organizerMail:
         role === "organizer"
           ? { email: poll.organizer_email, sentAt: poll.result_mail_sent_at }
           : null,
-      censorWords,
+      // 008 (Nachtrag): die Liste sieht nur der Organisator.
+      censorWords: role === "organizer" ? censorWords : { global: [], poll: [] },
+      moderation,
     },
   };
 }
 
 export interface SetDisplayNameState {
-  error?: "NAME_REQUIRED" | "POLL_ENDED" | "RATE_LIMITED";
+  error?: "NAME_REQUIRED" | "POLL_ENDED" | "BLOCKED" | "RATE_LIMITED";
 }
 
 /**
@@ -233,6 +292,12 @@ export async function setDisplayNameAction(
   const pollState = await loadPollForWrite(pollToken);
   if (pollState?.ended) {
     return { error: "POLL_ENDED" };
+  }
+  if (
+    pollState &&
+    (await isBlocked(pollState.supabase, pollState.poll.id, (await getParticipantIdentity(pollToken)).clientId))
+  ) {
+    return { error: "BLOCKED" };
   }
 
   // 005/FR-006: zaehlt als Eintrag (loest ausserdem eine E-Mail aus).
@@ -283,6 +348,7 @@ export interface AddOptionState {
     | "NAME_REQUIRED"
     | "OPTION_LIMIT_REACHED"
     | "POLL_ENDED"
+    | "BLOCKED"
     | "RATE_LIMITED"
     | "UNKNOWN";
 }
@@ -316,6 +382,9 @@ export async function addOptionAction(
     return { error: "POLL_ENDED" };
   }
   const { supabase, poll } = pollState;
+  if (await isBlocked(supabase, poll.id, identity.clientId)) {
+    return { error: "BLOCKED" };
+  }
 
   if (!(await consumeRateLimit("write"))) {
     return { error: "RATE_LIMITED" };
@@ -353,7 +422,7 @@ export async function addOptionAction(
 }
 
 export interface SaveVotesState {
-  error?: "NAME_REQUIRED" | "POLL_ENDED" | "RATE_LIMITED" | "UNKNOWN";
+  error?: "NAME_REQUIRED" | "POLL_ENDED" | "BLOCKED" | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -380,6 +449,9 @@ export async function saveVotesAction(
     return { error: "POLL_ENDED" };
   }
   const { supabase, poll } = pollState;
+  if (await isBlocked(supabase, poll.id, identity.clientId)) {
+    return { error: "BLOCKED" };
+  }
 
   // 005/FR-006: ein Speichern zaehlt als ein Eintrag.
   if (!(await consumeRateLimit("write"))) {
