@@ -10,6 +10,7 @@ import { PrivacyLink } from "@/components/privacy-link";
 import { RETENTION_MONTHS } from "@/lib/legal";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { DEFAULT_SITE_TITLE, MAX_SITE_TITLE_LENGTH, SITE_TITLE_MESSAGES } from "@/lib/branding";
 
 const ERROR_MESSAGES: Record<
   NonNullable<CreatePollState["error"]>,
@@ -21,6 +22,7 @@ const ERROR_MESSAGES: Record<
   END_INVALID: POLL_END_MESSAGES.END_INVALID,
   END_IN_PAST: POLL_END_MESSAGES.END_IN_PAST,
   END_TOO_FAR: POLL_END_MESSAGES.END_TOO_FAR,
+  SITE_TITLE_TOO_LONG: SITE_TITLE_MESSAGES.SITE_TITLE_TOO_LONG,
   UNKNOWN: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
 };
 
@@ -66,6 +68,20 @@ export function PollForm() {
       </div>
 
       <div className="space-y-1.5">
+        <Label htmlFor="siteTitle">Überschrift der Seite (optional)</Label>
+        <Input
+          id="siteTitle"
+          name="siteTitle"
+          placeholder={DEFAULT_SITE_TITLE}
+          maxLength={MAX_SITE_TITLE_LENGTH}
+        />
+        <p className="text-xs text-inkmute">
+          Steht oben in der Kopfzeile und im Browser-Tab. Leer lassen = „{DEFAULT_SITE_TITLE}“.
+          Das Logo kannst du danach im Organisator-Bereich austauschen.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
         <Label htmlFor="endsAt">Ende der Abstimmung (optional)</Label>
         <Input id="endsAt" name="endsAt" type="datetime-local" className="min-w-0" />
         <p className="text-xs text-inkmute">
@@ -103,7 +119,7 @@ export function PollForm() {
 
       {/* 003/FR-015: Information bei der Erhebung (Art. 13 DSGVO) */}
       <p className="text-xs text-inkmute">
-        Titel, Optionen und dein Name werden gespeichert und sind für alle mit
+        Titel, Überschrift, Optionen und dein Name werden gespeichert und sind für alle mit
         dem Link sichtbar. Die Abstimmung wird nach {RETENTION_MONTHS} Monaten
         automatisch gelöscht. <PrivacyLink />
       </p>

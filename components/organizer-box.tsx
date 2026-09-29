@@ -6,7 +6,8 @@ import { setPollWordAction } from "@/app/poll/[token]/actions";
 import type { CensorWordEntry } from "@/lib/censor-words";
 import { ShareSummary } from "@/components/share-summary";
 import { BlockedList } from "@/components/blocked-list";
-import { BackgroundUpload } from "@/components/background-upload";
+import { ImageUpload } from "@/components/image-upload";
+import { SiteTitleForm } from "@/components/site-title-form";
 import { CensorWordsList } from "@/components/censor-words-list";
 import type { CensorWords } from "@/lib/censor-words";
 
@@ -24,6 +25,8 @@ export function OrganizerBox({
   ended,
   censorWords,
   hasBackground,
+  siteTitle,
+  hasLogo,
 }: {
   pollToken: string;
   adminKey: string;
@@ -40,6 +43,9 @@ export function OrganizerBox({
   censorWords: CensorWords;
   /** 011: eigenes Hintergrundbild vorhanden. */
   hasBackground: boolean;
+  /** 012: eigene Ueberschrift (null = Standard) und eigenes Logo vorhanden. */
+  siteTitle: string | null;
+  hasLogo: boolean;
 }) {
   return (
     <section
@@ -74,7 +80,9 @@ export function OrganizerBox({
         <CensorWordsList words={censorWords} />
       </div>
       <BlockedList pollToken={pollToken} blocks={moderation.blocks} />
-      <BackgroundUpload pollToken={pollToken} hasBackground={hasBackground} />
+      <SiteTitleForm pollToken={pollToken} siteTitle={siteTitle} />
+      <ImageUpload pollToken={pollToken} kind="logo" hasImage={hasLogo} />
+      <ImageUpload pollToken={pollToken} kind="hintergrund" hasImage={hasBackground} />
     </section>
   );
 }

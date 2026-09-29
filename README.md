@@ -67,6 +67,10 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## Eigene Kopfzeile
+
+- Kopfzeile: Überschrift mittig, Logo rechts. Der Organisator legt beim Erstellen optional eine eigene Überschrift fest (zugleich Titel im Browser-Tab, ≤ 60 Zeichen, leer = „Stammtisch-Abstimmung“) und kann sie im Organisator-Bereich ändern; dort tauscht er auch das Logo aus (Browser verkleinert auf 512 px, PNG). Gespeichert in `polls.site_title` und `poll_logos`, ausgeliefert über `/poll/{token}/logo?v=…`. Die Kopfzeile kommt aus `app/(standard)/layout.tsx` bzw. `app/poll/[token]/layout.tsx`. Details: [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md)
+
 ## Hintergrundbild
 
 - Der Organisator lädt im Organisator-Bereich optional ein eigenes Hintergrundbild hoch; es gilt für alle in dieser Abstimmung. Der Browser verkleinert es vorher (höchstens 1920 px, JPG ≤ 1 MB), der Server prüft den Dateikopf (JPG/PNG/WebP). Gespeichert in `poll_backgrounds`, ausgeliefert über `/poll/{token}/hintergrund?v=…`. Details: [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md)
@@ -97,7 +101,7 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Seiten `/impressum` und `/datenschutz`; Betreiberangaben zentral in [lib/legal.ts](lib/legal.ts) – bei Änderungen dort anpassen und die Datenschutzerklärung prüfen
 - Abstimmungen werden **6 Monate nach Erstellung automatisch gelöscht** (pg_cron-Job `delete-expired-polls`, täglich 03:15 UTC, siehe [supabase/migrations/0006_retention.sql](supabase/migrations/0006_retention.sql))
 - Serverseitige Verarbeitung in **Frankfurt** (`vercel.json` → `fra1`), Datenbank in London (`eu-west-2`)
-- Neue Datenverarbeitungen (Cookies, Dienste, E-Mails) immer auch in `app/datenschutz/page.tsx` nachtragen
+- Neue Datenverarbeitungen (Cookies, Dienste, E-Mails) immer auch in `app/(standard)/datenschutz/page.tsx` nachtragen
 - Mit Vercel, Supabase und Resend müssen die Verträge zur Auftragsverarbeitung (DPA) abgeschlossen bzw. akzeptiert sein
 - Details: [specs/003-rechtliches](specs/003-rechtliches/spec.md)
 
@@ -115,4 +119,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/009-teilen-moderation](specs/009-teilen-moderation/spec.md) — Ergebnis teilen, Zusammenfassung, Moderation
 - [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md) — Automatisch aktualisieren
 - [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md) — Eigenes Hintergrundbild
+- [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md) — Eigene Überschrift, Tab-Titel und Logo
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

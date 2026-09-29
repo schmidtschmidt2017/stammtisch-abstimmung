@@ -24,6 +24,7 @@ import { sendDueResultMails } from "@/lib/result-mail-send";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
+import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 
 export interface PollOption {
   id: string;
@@ -628,6 +629,47 @@ export async function setOrganizerEmailAction(
   }
 
   revalidatePath(`/poll/${pollToken}`);
+  return { ok: true };
+}
+
+export interface SetSiteTitleState {
+  ok?: true;
+  error?: SiteTitleError | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 012/US2: Organisator aendert Ueberschrift und Tab-Titel. Leer oder
+ * mode "reset" = zurueck zum Standard (FR-003).
+ */
+export async function setSiteTitleAction(
+  pollToken: string,
+  _prevState: SetSiteTitleState,
+  formData: FormData,
+): Promise<SetSiteTitleState> {
+  const mode = String(formData.get("mode") ?? "save");
+  const checked = normalizeSiteTitle(mode === "reset" ? "" : String(formData.get("siteTitle") ?? ""));
+  if ("error" in checked) {
+    return { error: checked.error };
+  }
+
+  const pollState = await loadPollForWrite(pollToken);
+  if (!pollState) {
+    return { error: "FORBIDDEN" };
+  }
+  const { supabase, poll } = pollState;
+  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
+    return { error: "FORBIDDEN" };
+  }
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const { error } = await supabase.from("polls").update({ site_title: checked.value }).eq("id", poll.id);
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
+
+  revalidatePath(`/poll/${pollToken}`, "layout");
   return { ok: true };
 }
 

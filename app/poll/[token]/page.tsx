@@ -12,6 +12,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { PollBackground } from "@/components/poll-background";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
+import { getPollBranding } from "@/lib/poll-branding";
 
 import { getPoll } from "./actions";
 
@@ -43,6 +44,8 @@ export default async function PollPage({
   // Den Klartext-Schluessel gibt es nur fuer einen erkannten Organisator
   // (004/FR-008) - getPoll hat ihn eben gegen den Hash geprueft.
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
+  // 012: schon fuer die Kopfzeile geladen (cache), hier fuer die Steuerung.
+  const branding = await getPollBranding(token);
 
   return (
     <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow} blocked={viewer.blocked}>
@@ -89,6 +92,8 @@ export default async function PollPage({
           ended={poll.ended}
           censorWords={poll.censorWords}
           hasBackground={Boolean(poll.backgroundVersion)}
+          siteTitle={branding.customTitle}
+          hasLogo={Boolean(branding.logoVersion)}
         />
       )}
 

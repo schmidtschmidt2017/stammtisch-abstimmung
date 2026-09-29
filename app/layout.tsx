@@ -34,22 +34,9 @@ export default function RootLayout({
           <div className="absolute inset-0 bg-black/10" />
         </div>
 
-        <header className="relative z-10 bg-accent py-4 shadow-md">
-          <div className="mx-auto flex max-w-2xl flex-row items-center gap-3 px-4 text-on-accent">
-            <span className="text-lg font-bold">Stammtisch-Abstimmung</span>
-            <Image
-              src="/images/logo.jpg"
-              alt="Veganer Stammtisch Augsburg"
-              width={64}
-              height={64}
-              className="size-16 rounded-md object-cover"
-            />
-          </div>
-        </header>
-
-        <main className="relative z-10 mx-auto max-w-2xl px-4 py-8">
-          {children}
-        </main>
+        {/* Kopfzeile und Inhalt kommen aus (standard)/layout bzw.
+            poll/[token]/layout (012: eigene Kopfzeile je Abstimmung). */}
+        {children}
 
         <LegalFooter />
       </body>

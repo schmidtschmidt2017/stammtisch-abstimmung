@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { generateAdminKey, hashAdminKey } from "@/lib/admin-key";
+import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 import { persistAdminKey } from "@/lib/organizer";
 import { berlinLocalToUtc, validateEnd, type EndValidationError } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -15,6 +16,7 @@ export interface CreatePollState {
     | "TITLE_REQUIRED"
     | "OPTIONS_REQUIRED"
     | EndValidationError
+    | SiteTitleError
     | "RATE_LIMITED"
     | "UNKNOWN";
 }
@@ -46,6 +48,12 @@ export async function createPoll(
     return { error: "OPTIONS_REQUIRED" };
   }
 
+  // 012/FR-001: optionale Ueberschrift (leer = Standard).
+  const siteTitle = normalizeSiteTitle(String(formData.get("siteTitle") ?? ""));
+  if ("error" in siteTitle) {
+    return { error: siteTitle.error };
+  }
+
   // 006/FR-001/FR-002: optionales Ende in deutscher Zeit.
   const endsAtInput = String(formData.get("endsAt") ?? "").trim();
   let endsAt: string | null = null;
@@ -69,7 +77,7 @@ export async function createPoll(
 
   const { data: poll, error: pollError } = await supabase
     .from("polls")
-    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey), ends_at: endsAt })
+    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey), ends_at: endsAt, site_title: siteTitle.value })
     .select("id, token")
     .single();
 
