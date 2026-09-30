@@ -1,0 +1,26 @@
+# Qualitaets-Schranke: Lint, Unit-Tests und Build bei jedem Pull Request
+# und jedem Push auf main. Schlaegt ein Schritt fehl, ist der Lauf rot.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
