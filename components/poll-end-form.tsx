@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { setPollEndAction, type SetPollEndState } from "@/app/poll/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { formatBerlin, POLL_END_MESSAGES, utcToBerlinLocalInput } from "@/lib/poll-end";
 
@@ -15,6 +16,7 @@ const ERROR_MESSAGES: Record<NonNullable<SetPollEndState["error"]>, string> = {
   END_IN_PAST: POLL_END_MESSAGES.END_IN_PAST,
   END_TOO_FAR: POLL_END_MESSAGES.END_TOO_FAR,
   FORBIDDEN: "Nur der Organisator kann das Ende ändern.",
+  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
 };

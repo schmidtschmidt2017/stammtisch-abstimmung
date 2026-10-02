@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_BACKGROUND_BYTES, MAX_BACKGROUND_EDGE } from "@/lib/background";
 import { MAX_LOGO_EDGE } from "@/lib/branding";
+import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 
 const MESSAGES: Record<string, string> = {
@@ -13,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   TOO_LARGE: "Das Bild ist auch verkleinert noch zu groß. Bitte ein anderes wählen.",
   EMPTY: "Bitte wähle ein Bild.",
   FORBIDDEN: "Nur der Organisator kann das Bild ändern.",
+  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   UNKNOWN: "Hochladen fehlgeschlagen. Bitte versuche es erneut.",
 };

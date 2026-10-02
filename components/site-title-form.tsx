@@ -6,6 +6,7 @@ import { setSiteTitleAction, type SetSiteTitleState } from "@/app/poll/[token]/a
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_SITE_TITLE, MAX_SITE_TITLE_LENGTH, SITE_TITLE_MESSAGES } from "@/lib/branding";
+import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 
 const initialState: SetSiteTitleState = {};
@@ -13,6 +14,7 @@ const initialState: SetSiteTitleState = {};
 const ERROR_MESSAGES: Record<NonNullable<SetSiteTitleState["error"]>, string> = {
   ...SITE_TITLE_MESSAGES,
   FORBIDDEN: "Nur der Organisator kann die Überschrift ändern.",
+  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
   RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
   UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
 };

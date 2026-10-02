@@ -11,7 +11,7 @@ import {
 import { getParticipantIdentity } from "@/lib/display-name";
 import { MAX_ARGUMENTS_PER_SIDE_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole, type ViewerRole } from "@/lib/organizer";
-import { isPollEnded } from "@/lib/poll-end";
+import { checkWriteAccess } from "@/lib/poll-access";
 import { loadCensor } from "@/lib/censor-words";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -83,20 +83,11 @@ async function resolveContext(
   if (!poll) {
     return { error: "NOT_FOUND" };
   }
-  // 006/FR-004: nach dem Ende weder schreiben noch zustimmen noch loeschen.
-  if (isPollEnded(poll.ends_at, Date.now())) {
-    return { error: "POLL_ENDED" };
-  }
-
-  // 009/FR-005: Gesperrte duerfen nichts mehr eintragen.
-  const { data: block } = await supabase
-    .from("poll_blocks")
-    .select("id")
-    .eq("poll_id", poll.id)
-    .eq("client_id", clientId)
-    .maybeSingle();
-  if (block) {
-    return { error: "BLOCKED" };
+  // 006/FR-004 + 009/FR-005: nach dem Ende oder gesperrt weder schreiben
+  // noch zustimmen noch loeschen - dieselbe Regel wie fuer Vorschlaege.
+  const denied = await checkWriteAccess(supabase, poll, clientId);
+  if (denied) {
+    return { error: denied };
   }
 
   const role = await resolveViewerRole(pollToken, poll.admin_key_hash);

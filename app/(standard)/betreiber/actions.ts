@@ -2,15 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 
-import { normalizeWord, validateWord, type WordValidationError } from "@/lib/censor";
+import type { WordEditorState } from "@/components/censor-word-editor";
+import { normalizeWord, validateWord } from "@/lib/censor";
 import { isOperator } from "@/lib/operator";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
-export interface GlobalWordState {
-  ok?: true;
-  error?: WordValidationError | "WORD_EXISTS" | "TOO_MANY_WORDS" | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
-}
+/** Gleicher Status wie die Wort-Eingabe (components/censor-word-editor.tsx). */
+export type GlobalWordState = WordEditorState;
 
 /**
  * 008/US3: Betreiber pflegt die Grundliste (poll_id null) - wirkt in allen

@@ -10,6 +10,7 @@ import { getParticipantIdentity, persistDisplayName } from "@/lib/display-name";
 import { sendJoinNotification } from "@/lib/notify";
 import { MAX_OPTIONS_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole } from "@/lib/organizer";
+import { checkWriteAccess, isBlocked, requireOrganizer } from "@/lib/poll-access";
 import {
   berlinLocalToUtc,
   isPollEnded,
@@ -25,6 +26,7 @@ import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
+import type { OrganizerDenial } from "@/lib/access-rules";
 
 export interface PollOption {
   id: string;
@@ -90,22 +92,6 @@ async function loadPollForWrite(pollToken: string) {
     return null;
   }
   return { supabase, poll, ended: isPollEnded(poll.ends_at, Date.now()) };
-}
-
-/** 009/FR-005: vom Organisator gesperrt? */
-async function isBlocked(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  pollId: string,
-  clientId: string | null,
-): Promise<boolean> {
-  if (!clientId) return false;
-  const { data } = await supabase
-    .from("poll_blocks")
-    .select("id")
-    .eq("poll_id", pollId)
-    .eq("client_id", clientId)
-    .maybeSingle();
-  return Boolean(data);
 }
 
 /**
@@ -300,14 +286,12 @@ export async function setDisplayNameAction(
 
   // 006: nach dem Ende wird nichts mehr eingetragen - auch kein Name.
   const pollState = await loadPollForWrite(pollToken);
-  if (pollState?.ended) {
-    return { error: "POLL_ENDED" };
-  }
-  if (
-    pollState &&
-    (await isBlocked(pollState.supabase, pollState.poll.id, (await getParticipantIdentity(pollToken)).clientId))
-  ) {
-    return { error: "BLOCKED" };
+  if (pollState) {
+    const { clientId } = await getParticipantIdentity(pollToken);
+    const denied = await checkWriteAccess(pollState.supabase, pollState.poll, clientId);
+    if (denied) {
+      return { error: denied };
+    }
   }
 
   // 005/FR-006: zaehlt als Eintrag (loest ausserdem eine E-Mail aus).
@@ -388,12 +372,10 @@ export async function addOptionAction(
   if (!pollState) {
     return { error: "TEXT_REQUIRED" };
   }
-  if (pollState.ended) {
-    return { error: "POLL_ENDED" };
-  }
   const { supabase, poll } = pollState;
-  if (await isBlocked(supabase, poll.id, identity.clientId)) {
-    return { error: "BLOCKED" };
+  const denied = await checkWriteAccess(supabase, poll, identity.clientId);
+  if (denied) {
+    return { error: denied };
   }
 
   if (!(await consumeRateLimit("write"))) {
@@ -455,12 +437,10 @@ export async function saveVotesAction(
   if (!pollState) {
     return {};
   }
-  if (pollState.ended) {
-    return { error: "POLL_ENDED" };
-  }
   const { supabase, poll } = pollState;
-  if (await isBlocked(supabase, poll.id, identity.clientId)) {
-    return { error: "BLOCKED" };
+  const denied = await checkWriteAccess(supabase, poll, identity.clientId);
+  if (denied) {
+    return { error: denied };
   }
 
   // 005/FR-006: ein Speichern zaehlt als ein Eintrag.
@@ -521,7 +501,7 @@ export async function saveVotesAction(
 
 export interface SetPollEndState {
   ok?: true;
-  error?: EndValidationError | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+  error?: EndValidationError | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -535,15 +515,11 @@ export async function setPollEndAction(
   formData: FormData,
 ): Promise<SetPollEndState> {
   const mode = String(formData.get("mode") ?? "");
-  const pollState = await loadPollForWrite(pollToken);
-  if (!pollState) {
-    return { error: "FORBIDDEN" };
+  const access = await requireOrganizer(pollToken, "setPollEnd");
+  if (!access.ok) {
+    return { error: access.error };
   }
-  const { supabase, poll } = pollState;
-
-  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
-    return { error: "FORBIDDEN" };
-  }
+  const { supabase, poll } = access;
 
   let endsAt: string | null;
   if (mode === "now") {
@@ -585,7 +561,7 @@ export async function setPollEndAction(
 
 export interface SetOrganizerEmailState {
   ok?: true;
-  error?: "EMAIL_INVALID" | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+  error?: "EMAIL_INVALID" | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -600,14 +576,11 @@ export async function setOrganizerEmailAction(
   const mode = String(formData.get("mode") ?? "save");
   const email = String(formData.get("email") ?? "").trim();
 
-  const pollState = await loadPollForWrite(pollToken);
-  if (!pollState) {
-    return { error: "FORBIDDEN" };
+  const access = await requireOrganizer(pollToken, "setOrganizerEmail");
+  if (!access.ok) {
+    return { error: access.error };
   }
-  const { supabase, poll, ended } = pollState;
-  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
-    return { error: "FORBIDDEN" };
-  }
+  const { supabase, poll, ended } = access;
   if (mode === "save" && !isValidEmail(email)) {
     return { error: "EMAIL_INVALID" };
   }
@@ -634,7 +607,7 @@ export async function setOrganizerEmailAction(
 
 export interface SetSiteTitleState {
   ok?: true;
-  error?: SiteTitleError | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+  error?: SiteTitleError | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -652,14 +625,11 @@ export async function setSiteTitleAction(
     return { error: checked.error };
   }
 
-  const pollState = await loadPollForWrite(pollToken);
-  if (!pollState) {
-    return { error: "FORBIDDEN" };
+  const access = await requireOrganizer(pollToken, "setSiteTitle");
+  if (!access.ok) {
+    return { error: access.error };
   }
-  const { supabase, poll } = pollState;
-  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
-    return { error: "FORBIDDEN" };
-  }
+  const { supabase, poll } = access;
   if (!(await consumeRateLimit("write"))) {
     return { error: "RATE_LIMITED" };
   }
@@ -675,7 +645,7 @@ export async function setSiteTitleAction(
 
 export interface PollWordState {
   ok?: true;
-  error?: WordValidationError | "WORD_EXISTS" | "TOO_MANY_WORDS" | "FORBIDDEN" | "RATE_LIMITED" | "UNKNOWN";
+  error?: WordValidationError | "WORD_EXISTS" | "TOO_MANY_WORDS" | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
 }
 
 /**
@@ -690,14 +660,11 @@ export async function setPollWordAction(
   const mode = String(formData.get("mode") ?? "add");
   const word = String(formData.get("word") ?? "").trim().replace(/\s+/g, " ");
 
-  const pollState = await loadPollForWrite(pollToken);
-  if (!pollState) {
-    return { error: "FORBIDDEN" };
+  const access = await requireOrganizer(pollToken, "setPollWord");
+  if (!access.ok) {
+    return { error: access.error };
   }
-  const { supabase, poll } = pollState;
-  if ((await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
-    return { error: "FORBIDDEN" };
-  }
+  const { supabase, poll } = access;
 
   if (mode === "remove") {
     if (!(await consumeRateLimit("write"))) {

@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { validateBackground } from "@/lib/background";
-import { resolveViewerRole } from "@/lib/organizer";
+import { requireOrganizer } from "@/lib/poll-access";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,20 +50,21 @@ export function createPollImageRoutes(table: PollImageTable) {
     });
   }
 
-  async function requireOrganizer(token: string) {
-    const { supabase, poll } = await loadPoll(token);
-    if (!poll || (await resolveViewerRole(token, poll.admin_key_hash)) !== "organizer") {
-      return null;
-    }
-    return { supabase, pollId: poll.id as string };
-  }
-
   const errorResponse = (error: string, status: number) => NextResponse.json({ error }, { status });
+
+  /** Nur der Organisator; NOT_FOUND = 404, FORBIDDEN = 403. */
+  async function organizerContext(token: string, action: string) {
+    const access = await requireOrganizer(token, action);
+    if (!access.ok) {
+      return { response: errorResponse(access.error, access.error === "NOT_FOUND" ? 404 : 403) };
+    }
+    return { supabase: access.supabase, pollId: access.poll.id };
+  }
 
   async function POST(request: NextRequest, { params }: Params) {
     const { token } = await params;
-    const context = await requireOrganizer(token);
-    if (!context) return errorResponse("FORBIDDEN", 403);
+    const context = await organizerContext(token, `${table}.upload`);
+    if ("response" in context) return context.response;
     if (!(await consumeRateLimit("write"))) return errorResponse("RATE_LIMITED", 429);
 
     let bytes: Uint8Array;
@@ -94,8 +95,8 @@ export function createPollImageRoutes(table: PollImageTable) {
 
   async function DELETE(_request: NextRequest, { params }: Params) {
     const { token } = await params;
-    const context = await requireOrganizer(token);
-    if (!context) return errorResponse("FORBIDDEN", 403);
+    const context = await organizerContext(token, `${table}.delete`);
+    if ("response" in context) return context.response;
     if (!(await consumeRateLimit("write"))) return errorResponse("RATE_LIMITED", 429);
 
     const { error } = await context.supabase.from(table).delete().eq("poll_id", context.pollId);

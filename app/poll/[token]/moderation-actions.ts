@@ -3,9 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { getParticipantIdentity } from "@/lib/display-name";
-import { resolveViewerRole } from "@/lib/organizer";
+import { requireOrganizer } from "@/lib/poll-access";
 import { consumeRateLimit } from "@/lib/rate-limit";
-import { createClient } from "@/lib/supabase/server";
 
 /*
  * Moderation durch den Organisator (specs/009-teilen-moderation, FR-003/
@@ -20,17 +19,9 @@ export type ModerationResult =
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function organizerContext(pollToken: string) {
-  const supabase = await createClient();
-  const { data: poll } = await supabase
-    .from("polls")
-    .select("id, admin_key_hash")
-    .eq("token", pollToken)
-    .maybeSingle();
-  if (!poll || (await resolveViewerRole(pollToken, poll.admin_key_hash)) !== "organizer") {
-    return null;
-  }
-  return { supabase, pollId: poll.id as string };
+async function organizerContext(pollToken: string, action: string) {
+  const access = await requireOrganizer(pollToken, action);
+  return access.ok ? { ok: true as const, supabase: access.supabase, pollId: access.poll.id } : access;
 }
 
 /** Vorschlag samt Stimmen und Argumenten loeschen (Cascade). */
@@ -38,8 +29,8 @@ export async function deleteOptionAction(
   pollToken: string,
   input: { optionId: string },
 ): Promise<ModerationResult> {
-  const context = await organizerContext(pollToken);
-  if (!context) return { error: "FORBIDDEN" };
+  const context = await organizerContext(pollToken, "deleteOption");
+  if (!context.ok) return { error: context.error };
   if (!UUID_PATTERN.test(String(input.optionId))) return { error: "NOT_FOUND" };
   if (!(await consumeRateLimit("write"))) return { error: "RATE_LIMITED" };
 
@@ -61,8 +52,8 @@ export async function moderateDeleteArgumentAction(
   pollToken: string,
   input: { argumentId: string },
 ): Promise<ModerationResult> {
-  const context = await organizerContext(pollToken);
-  if (!context) return { error: "FORBIDDEN" };
+  const context = await organizerContext(pollToken, "moderateDeleteArgument");
+  if (!context.ok) return { error: context.error };
   if (!UUID_PATTERN.test(String(input.argumentId))) return { error: "NOT_FOUND" };
   if (!(await consumeRateLimit("write"))) return { error: "RATE_LIMITED" };
 
@@ -88,8 +79,8 @@ export async function blockAuthorAction(
   pollToken: string,
   input: { kind: "option" | "argument"; id: string },
 ): Promise<ModerationResult> {
-  const context = await organizerContext(pollToken);
-  if (!context) return { error: "FORBIDDEN" };
+  const context = await organizerContext(pollToken, "blockAuthor");
+  if (!context.ok) return { error: context.error };
   if (!UUID_PATTERN.test(String(input.id))) return { error: "NOT_FOUND" };
 
   const author =
@@ -137,8 +128,8 @@ export async function unblockAction(
   pollToken: string,
   input: { blockId: string },
 ): Promise<ModerationResult> {
-  const context = await organizerContext(pollToken);
-  if (!context) return { error: "FORBIDDEN" };
+  const context = await organizerContext(pollToken, "unblock");
+  if (!context.ok) return { error: context.error };
   if (!UUID_PATTERN.test(String(input.blockId))) return { error: "NOT_FOUND" };
   if (!(await consumeRateLimit("write"))) return { error: "RATE_LIMITED" };
 
