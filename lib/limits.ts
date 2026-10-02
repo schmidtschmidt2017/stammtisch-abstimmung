@@ -50,7 +50,7 @@ export const LIMIT_MESSAGES = {
  * (RATE_LIMIT_POLLS_PER_HOUR, RATE_LIMIT_WRITE_PER_MINUTE); in Vercel nicht
  * gesetzt.
  */
-export type RateLimitBucket = "poll_create" | "write";
+export type RateLimitBucket = "poll_create" | "write" | "ai_summary";
 
 function limitFromEnv(value: string | undefined, fallback: number): number {
   const override = Number(value);
@@ -66,10 +66,13 @@ export const RATE_LIMITS: Record<RateLimitBucket, { limit: number; windowSeconds
     limit: limitFromEnv(process.env.RATE_LIMIT_WRITE_PER_MINUTE, 30),
     windowSeconds: 60,
   },
+  // 013: KI-Zusammenfassungen kosten pro Aufruf - hoechstens 3 je 10 Minuten.
+  ai_summary: { limit: 3, windowSeconds: 600 },
 };
 
 export const RATE_LIMIT_MESSAGES = {
   poll_create:
     "Du hast in der letzten Stunde schon 5 Abstimmungen erstellt. Bitte versuche es später noch einmal.",
   write: "Zu viele Aktionen in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.",
+  ai_summary: "Du hast gerade schon mehrere Zusammenfassungen geholt. Bitte warte ein paar Minuten.",
 } as const;

@@ -67,6 +67,10 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Nach dem Ende verschickt die App genau eine Mail mit Ranking und Argumenten: `pg_cron` ruft alle 2 Minuten `private.trigger_result_mails()` auf, das nur bei fälligen Abstimmungen per `pg_net` `POST /api/cron/result-mails` mit `Authorization: Bearer $RESULT_MAIL_CRON_SECRET` aufruft (Geheimnis und URL im Supabase-Vault). "Jetzt beenden" verschickt sofort
 - Absender: `NOTIFY_FROM` (bestätigte Resend-Domain nötig, sonst stellt Resend nur an die Adresse des Resend-Kontos zu). Details: [specs/007-ergebnis-mail](specs/007-ergebnis-mail/spec.md)
 
+## KI-Zusammenfassung (n8n)
+
+- Button „Zusammenfassen lassen“ auf jeder Abstimmung, für alle Teilnehmer. Die Server Action `app/poll/[token]/ai-summary-actions.ts` schickt Titel, Vorschläge mit Verfasser und Stimmen sowie Contra-/Pro-Argumente (gefiltert, ohne Kennungen) mit Header `X-Summary-Key` an einen n8n-Webhook. Dort ordnet Claude die Abstimmung ein (klarer Favorit / knapp / umstritten / zu wenig Beteiligung), ein Switch wählt die passende Zusammenfassung, die Antwort `{category, summary}` erscheint nur beim Klickenden. Bremse: 3 je 10 Minuten. Variablen: `N8N_SUMMARY_URL`, `N8N_SUMMARY_SECRET`. Workflow-Export zum Import: [specs/013-ki-zusammenfassung/n8n-workflow.json](specs/013-ki-zusammenfassung/n8n-workflow.json). Details: [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md)
+
 ## Eigene Kopfzeile
 
 - Kopfzeile: Überschrift mittig, Logo rechts. Der Organisator legt beim Erstellen optional eine eigene Überschrift fest (zugleich Titel im Browser-Tab, ≤ 60 Zeichen, leer = „Stammtisch-Abstimmung“) und kann sie im Organisator-Bereich ändern; dort tauscht er auch das Logo aus (Browser verkleinert auf 512 px, PNG). Gespeichert in `polls.site_title` und `poll_logos`, ausgeliefert über `/poll/{token}/logo?v=…`. Die Kopfzeile kommt aus `app/(standard)/layout.tsx` bzw. `app/poll/[token]/layout.tsx`. Details: [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md)
@@ -120,4 +124,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/010-auto-aktualisieren](specs/010-auto-aktualisieren/spec.md) — Automatisch aktualisieren
 - [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md) — Eigenes Hintergrundbild
 - [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md) — Eigene Überschrift, Tab-Titel und Logo
+- [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md) — KI-Zusammenfassung über n8n
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

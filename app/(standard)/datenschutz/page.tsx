@@ -177,7 +177,7 @@ export default function DatenschutzPage() {
         </p>
       </Section>
 
-      <Section title="6. E-Mail-Benachrichtigung an den Betreiber">
+      <Section title="6. Benachrichtigung an den Betreiber und KI-Zusammenfassung">
         <p>
           Wenn sich jemand mit einem Namen in eine Abstimmung einträgt, erhält
           der Betreiber eine E-Mail mit dem Namen, der Uhrzeit, dem Titel der
@@ -185,6 +185,18 @@ export default function DatenschutzPage() {
           einer Abstimmung teilnimmt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
           DSGVO. Für den Versand nutzen wir einen E-Mail-Dienst (siehe
           Abschnitt 7).
+        </p>
+        <p>
+          <strong>KI-Zusammenfassung:</strong> Wenn du auf einer Abstimmung
+          „Zusammenfassen lassen“ klickst, schicken wir Titel, Optionen,
+          Stimmenzahlen und Contra-/Pro-Argumente dieser Abstimmung – jeweils
+          mit dem Anzeigenamen der Person, die sie geschrieben hat – an unseren
+          Automatisierungsdienst n8n. Dort schreibt ein KI-Modell von Anthropic
+          (Claude) daraus eine Zusammenfassung, die nur dir angezeigt und
+          nirgends gespeichert wird. Kennungen, Stimmen einzelner Personen oder
+          deine IP-Adresse werden dabei nicht weitergegeben. Rechtsgrundlage ist
+          Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem schnellen
+          Überblick über die Abstimmung).
         </p>
       </Section>
 
@@ -208,6 +220,14 @@ export default function DatenschutzPage() {
             <strong>Resend</strong> (USA) – Versand der
             Benachrichtigungs-E-Mails an den Betreiber und der Ergebnis-Mails
             an Organisatoren.
+          </li>
+          <li>
+            <strong>n8n GmbH</strong> (Deutschland) – Automatisierung der
+            KI-Zusammenfassung (n8n Cloud).
+          </li>
+          <li>
+            <strong>Anthropic PBC</strong> (USA) – KI-Modell Claude für die
+            KI-Zusammenfassung.
           </li>
         </ul>
         <p>

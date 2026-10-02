@@ -10,6 +10,7 @@ import { BlockedNotice, PollEndNotice, PollStatusProvider } from "@/components/p
 import { PollResultSummary } from "@/components/poll-result-summary";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { PollBackground } from "@/components/poll-background";
+import { AiSummaryButton } from "@/components/ai-summary-button";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 import { getPollBranding } from "@/lib/poll-branding";
@@ -102,6 +103,8 @@ export default async function PollPage({
         <DisplayNameDialog pollToken={token} />
       ) : (
         <>
+          {/* 013: KI-Zusammenfassung ueber n8n, fuer alle Teilnehmer */}
+          <AiSummaryButton pollToken={token} />
           <OptionList
             pollToken={token}
             options={poll.options}
