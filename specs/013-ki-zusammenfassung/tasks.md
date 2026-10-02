@@ -13,4 +13,4 @@ description: "Task list for feature 013 – KI-Zusammenfassung über n8n"
 - [X] T006 `components/ai-summary-button.tsx` auf der Abstimmungsseite
 - [X] T007 Datenschutz (n8n, Anthropic), README, `.env.local.example`, Workflow-Export
 - [X] T008 Tests, Lint, Build, Browser-Test gegen den echten Webhook
-- [ ] T009 Vercel: `N8N_SUMMARY_URL`, `N8N_SUMMARY_SECRET` setzen; Commit, Push, Online-Check
+- [X] T009 Vercel: `N8N_SUMMARY_URL`, `N8N_SUMMARY_SECRET` setzen; Commit, Push, Online-Check
