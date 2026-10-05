@@ -1,6 +1,11 @@
 -- 013: neue Bremse "ai_summary" fuer KI-Zusammenfassungen
 -- (specs/013-ki-zusammenfassung). Gleiche Funktion wie in 0008, nur die
--- Liste der erlaubten Buckets ist erweitert.
+-- Liste der erlaubten Buckets ist erweitert - in der Funktion UND in der
+-- Pruefregel der Tabelle (sonst scheitert jedes Insert mit ai_summary).
+
+alter table private.rate_limit_hits drop constraint if exists rate_limit_hits_bucket_valid;
+alter table private.rate_limit_hits add constraint rate_limit_hits_bucket_valid
+  check (bucket in ('poll_create', 'write', 'ai_summary'));
 
 create or replace function public.consume_rate_limit(
   p_bucket text,

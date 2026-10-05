@@ -125,4 +125,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md) — Eigenes Hintergrundbild
 - [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md) — Eigene Überschrift, Tab-Titel und Logo
 - [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md) — KI-Zusammenfassung über n8n
+- [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md) — geplant: OpenAI-Fallback mit eigenem Key des Organisators
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

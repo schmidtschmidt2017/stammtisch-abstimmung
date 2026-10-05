@@ -25,6 +25,8 @@
 6. Kennzeichnung: „Von einer KI (Claude) über n8n erstellt – kann Fehler enthalten. Nur für dich sichtbar.“
 7. Datenschutzerklärung nennt n8n und Anthropic.
 
+> **Weiterentwicklung geplant:** Automatischer OpenAI-Fallback mit eigenem Key des Organisators, wenn n8n nicht erreichbar ist – siehe [specs/014-ki-openai-fallback](../014-ki-openai-fallback/spec.md). Dort ändern sich n8n-Timeout (25 s), Kennzeichnung (ohne Anbieter) und Datenschutztexte.
+
 ## User Scenarios & Testing *(mandatory)*
 
 1. **Given** eine Abstimmung mit Stimmen, **When** ein Teilnehmer „Zusammenfassen lassen“ klickt, **Then** sieht er „KI schreibt…“ und nach etwa 10 s die Einordnung und einen deutschen Text, der die Vorschläge nennt
