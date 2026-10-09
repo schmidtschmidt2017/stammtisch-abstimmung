@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "specs/015-rag-hilfe-chat/contracts/question-set.schema.json",
+  "title": "Fragenliste für den Hilfe-Prüfbefehl (Test it / Golden Set)",
+  "description": "Format von tests/hilfe/test-it.json und tests/hilfe/golden-set.json. Zusatzregeln, die JSON Schema nicht ausdrückt (Anzahl je Liste, chunkId existiert, beide Dokumente im Golden Set), prüft tests/unit/help-question-sets.test.ts.",
+  "type": "object",
+  "required": ["name", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 500 },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "expect"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+          "question": { "type": "string", "minLength": 3, "maxLength": 500 },
+          "expect": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["chunkId", "answerContains"],
+                "additionalProperties": false,
+                "properties": {
+                  "chunkId": { "type": "string", "pattern": "^(handbuch|datenschutz)-[a-z0-9]+(-[a-z0-9]+)*$" },
+                  "answerContains": {
+                    "description": "Mindestens einer dieser Texte muss in der Antwort vorkommen (ohne Groß-/Kleinschreibung).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["refusal"],
+                "additionalProperties": false,
+                "properties": { "refusal": { "const": true } }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
