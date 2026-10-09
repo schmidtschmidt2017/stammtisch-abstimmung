@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 
 import { headers } from "next/headers";
 
-import { RATE_LIMITS, type RateLimitBucket } from "@/lib/limits";
+import { RATE_LIMITS, STRICT_RATE_LIMITS, type RateLimitBucket, type StrictRateLimit } from "@/lib/limits";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -29,6 +29,11 @@ export function clientIp(source: HeaderSource): string {
 /** HMAC-SHA256 der IP mit dem App-Schluessel: 64 Hex-Zeichen (FR-012). */
 export function clientSubject(ip: string, key: string): string {
   return createHmac("sha256", key).update(ip, "utf8").digest("hex");
+}
+
+/** 014: Zaehler je Abstimmung - enthaelt nie IP oder Teilnehmer-Kennung. */
+export function pollSubject(pollId: string, key: string): string {
+  return createHmac("sha256", key).update(`poll:${pollId}`, "utf8").digest("hex");
 }
 
 /**
@@ -62,5 +67,41 @@ export async function consumeRateLimit(bucket: RateLimitBucket): Promise<boolean
   } catch (error) {
     console.error("Bremse: Zaehlung fehlgeschlagen - Aktion zugelassen", error);
     return true;
+  }
+}
+
+/**
+ * 014/FR-028: Strenge Bremse fuer Aufrufe, die den Organisator Geld kosten.
+ * Anders als consumeRateLimit fail-closed: Faellt die Zaehlung aus oder fehlt
+ * der Schluessel, wird die Aktion NICHT erlaubt ("error").
+ */
+export async function consumeStrictRateLimit(
+  kind: StrictRateLimit,
+  target: { pollId: string } | "ip",
+): Promise<"allowed" | "limited" | "error"> {
+  const key = process.env.APP_DB_KEY;
+  if (!key) {
+    console.error("[rate-limit] strenge Bremse ohne APP_DB_KEY - abgelehnt", { kind });
+    return "error";
+  }
+  const { bucket, limit, windowSeconds } = STRICT_RATE_LIMITS[kind];
+  try {
+    const subject = target === "ip" ? clientSubject(clientIp(await headers()), key) : pollSubject(target.pollId, key);
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("consume_rate_limit", {
+      p_bucket: bucket,
+      p_subject: subject,
+      p_limit: limit,
+      p_window_seconds: windowSeconds,
+    });
+    if (error || typeof data !== "boolean") {
+      // 22023 / 23514 = Bucket unbekannt -> Migration 0018 fehlt (FR-035).
+      console.error("[ai-summary] KONFIGURATIONSFEHLER", { reason: "strict rate limit failed", kind, code: error?.code });
+      return "error";
+    }
+    return data ? "allowed" : "limited";
+  } catch (error) {
+    console.error("[rate-limit] strenge Bremse fehlgeschlagen - abgelehnt", { kind, name: (error as Error).name });
+    return "error";
   }
 }

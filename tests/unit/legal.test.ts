@@ -1,4 +1,4 @@
-import { OPERATOR, RETENTION_MONTHS, SUPERVISORY_AUTHORITY } from "@/lib/legal";
+import { AI_PROVIDER_NOTICE, LEGAL_STAND, OPERATOR, RETENTION_MONTHS, SUPERVISORY_AUTHORITY } from "@/lib/legal";
 
 describe("Betreiberangaben (003/FR-003, FR-005)", () => {
   it("enthaelt vollstaendige Anbieterkennzeichnung", () => {
@@ -15,5 +15,16 @@ describe("Betreiberangaben (003/FR-003, FR-005)", () => {
 
   it("loescht Abstimmungen nach 6 Monaten (FR-017)", () => {
     expect(RETENTION_MONTHS).toBe(6);
+  });
+});
+
+describe("014: KI-Hinweis bei der Erhebung (Art. 13 DSGVO)", () => {
+  it("nennt KI-Zusammenfassung und beide moeglichen Anbieter", () => {
+    expect(AI_PROVIDER_NOTICE).toContain("KI-Zusammenfassung");
+    expect(AI_PROVIDER_NOTICE).toContain("Anthropic");
+    expect(AI_PROVIDER_NOTICE).toContain("OpenAI");
+  });
+  it("Stand der Erklaerung ist aktualisiert", () => {
+    expect(LEGAL_STAND).toBe("Oktober 2026");
   });
 });

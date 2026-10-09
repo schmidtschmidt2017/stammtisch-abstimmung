@@ -1,4 +1,11 @@
-import { buildSummaryRequest, parseSummaryResponse, MAX_SUMMARY_LENGTH } from "@/lib/ai-summary";
+import {
+  AI_SUMMARY_DISCLAIMER,
+  AI_SUMMARY_MESSAGES,
+  AI_SUMMARY_WAIT_HINT,
+  buildSummaryRequest,
+  MAX_SUMMARY_LENGTH,
+  parseSummaryResponse,
+} from "@/lib/ai-summary";
 import { RATE_LIMITS } from "@/lib/limits";
 
 const argument = (side: "pro" | "contra", text: string, author: string, agrees: number) => ({
@@ -74,5 +81,27 @@ describe("parseSummaryResponse", () => {
 describe("Bremse fuer KI-Zusammenfassungen", () => {
   it("hoechstens 3 je 10 Minuten", () => {
     expect(RATE_LIMITS.ai_summary).toEqual({ limit: 3, windowSeconds: 600 });
+  });
+});
+
+describe("014: Teilnehmer sehen keinen Anbieter (FR-033)", () => {
+  it("Meldungen fuer Teilnehmer, Kennzeichnung und Wartehinweis nennen weder n8n noch Claude noch OpenAI", () => {
+    const participantTexts = [
+      AI_SUMMARY_MESSAGES.NOT_FOUND,
+      AI_SUMMARY_MESSAGES.RATE_LIMITED,
+      AI_SUMMARY_MESSAGES.POLL_LIMIT,
+      AI_SUMMARY_MESSAGES.UNAVAILABLE,
+      AI_SUMMARY_DISCLAIMER,
+      AI_SUMMARY_WAIT_HINT,
+    ];
+    for (const text of participantTexts) {
+      expect(text).not.toMatch(/n8n|Claude|OpenAI/i);
+    }
+  });
+
+  it("Hinweise nur fuer den Organisator nennen sein OpenAI-Konto", () => {
+    expect(AI_SUMMARY_MESSAGES.AI_KEY_INVALID).toContain("OpenAI-Schlüssel");
+    expect(AI_SUMMARY_MESSAGES.AI_KEY_NO_QUOTA).toContain("„Testen“");
+    expect(AI_SUMMARY_MESSAGES.AI_KEY_MODEL_MISSING).toContain("OpenAI-Konto");
   });
 });

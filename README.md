@@ -71,6 +71,16 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 
 - Button „Zusammenfassen lassen“ auf jeder Abstimmung, für alle Teilnehmer. Die Server Action `app/poll/[token]/ai-summary-actions.ts` schickt Titel, Vorschläge mit Verfasser und Stimmen sowie Contra-/Pro-Argumente (gefiltert, ohne Kennungen) mit Header `X-Summary-Key` an einen n8n-Webhook. Dort ordnet Claude die Abstimmung ein (klarer Favorit / knapp / umstritten / zu wenig Beteiligung), ein Switch wählt die passende Zusammenfassung, die Antwort `{category, summary}` erscheint nur beim Klickenden. Bremse: 3 je 10 Minuten. Variablen: `N8N_SUMMARY_URL`, `N8N_SUMMARY_SECRET`. Workflow-Export zum Import: [specs/013-ki-zusammenfassung/n8n-workflow.json](specs/013-ki-zusammenfassung/n8n-workflow.json). Details: [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md)
 
+## OpenAI-Fallback der KI-Zusammenfassung
+
+- Ist n8n nicht verfügbar (fehlende Variablen, Netzwerkfehler, keine Antwort nach 25 s, HTTP-Fehler, kaputte Antwort), fragt der Server direkt OpenAI (`/v1/responses`) – mit dem **eigenen Key des Organisators**, den er im Organisator-Bereich hinterlegt. Antwortet n8n mit 2xx (auch „konnte nicht einordnen“), gibt es keinen Fallback. Ohne Key: „gerade nicht verfügbar“. Die Seite zeigt nicht, wer geantwortet hat.
+- Der Key wird mit AES-256-GCM verschlüsselt in `poll_ai_keys` gespeichert; der Master-Key `AI_KEY_ENCRYPTION_KEYS` liegt nur in Vercel (Production). Angezeigt werden nur die letzten 4 Zeichen und der Status.
+- Kostenschutz (fail-closed): höchstens 20 OpenAI-Durchläufe je Abstimmung in 24 h (auch fehlgeschlagene), Key-Prüfungen 5 je IP/Stunde und 5 je Abstimmung/Tag, Eingabe auf 40 000 Zeichen begrenzt. Gesperrte Teilnehmer lösen keinen Fallback aus. Grobe Kosten: weit unter 1 Cent je Zusammenfassung (Preise des Modells in `OPENAI_MODEL`, Standard `gpt-6-luna`, vorher prüfen).
+- **n8n abschalten (Ersatz für einen Circuit Breaker):** `N8N_SUMMARY_URL` in Vercel entfernen **und neu deployen** – danach geht jede Anfrage ohne Wartezeit an OpenAI bzw. zeigt ohne Key sofort „nicht verfügbar“. Rückweg: Variable wieder setzen und neu deployen.
+- **Rotation des Master-Keys:** `AI_KEY_ENCRYPTION_KEYS="2:<neu>,1:<alt>"` setzen und deployen; alte Zeilen werden beim nächsten Einsatz neu verschlüsselt. Nach 6 Monaten `1:` entfernen.
+- **Notfall (Master-Key geleakt):** im Supabase-SQL-Editor zuerst `update public.polls set ai_key_revoked_notice = true where id in (select poll_id from public.poll_ai_keys);`, dann `delete from public.poll_ai_keys;` (Reihenfolge wichtig), Master-Key rotieren. Organisatoren sehen im Organisator-Bereich den Hinweis, ihren Key bei OpenAI zu widerrufen; er verschwindet mit dem nächsten gespeicherten Key.
+- Logs: je Anfrage eine Zeile `[ai-summary] result` (ohne Key), dauerhafte Fehler als `[ai-summary] KONFIGURATIONSFEHLER`. Details: [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md)
+
 ## Eigene Kopfzeile
 
 - Kopfzeile: Überschrift mittig, Logo rechts. Der Organisator legt beim Erstellen optional eine eigene Überschrift fest (zugleich Titel im Browser-Tab, ≤ 60 Zeichen, leer = „Stammtisch-Abstimmung“) und kann sie im Organisator-Bereich ändern; dort tauscht er auch das Logo aus (Browser verkleinert auf 512 px, PNG). Gespeichert in `polls.site_title` und `poll_logos`, ausgeliefert über `/poll/{token}/logo?v=…`. Die Kopfzeile kommt aus `app/(standard)/layout.tsx` bzw. `app/poll/[token]/layout.tsx`. Details: [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md)
@@ -125,5 +135,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md) — Eigenes Hintergrundbild
 - [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md) — Eigene Überschrift, Tab-Titel und Logo
 - [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md) — KI-Zusammenfassung über n8n
-- [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md) — geplant: OpenAI-Fallback mit eigenem Key des Organisators
+- [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md) — OpenAI-Fallback mit eigenem Key des Organisators
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

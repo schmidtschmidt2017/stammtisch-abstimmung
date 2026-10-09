@@ -11,6 +11,8 @@ import { sendJoinNotification } from "@/lib/notify";
 import { MAX_OPTIONS_PER_MEMBER } from "@/lib/limits";
 import { resolveViewerRole } from "@/lib/organizer";
 import { checkWriteAccess, isBlocked, requireOrganizer } from "@/lib/poll-access";
+import { getAiKeyRevokedNotice, getAiKeyView } from "@/lib/ai-key-store";
+import type { AiKeyView } from "@/lib/ai-key-flow";
 import {
   berlinLocalToUtc,
   isPollEnded,
@@ -69,6 +71,10 @@ export interface PollData {
   censorWords: CensorWords;
   /** 009: nur fuer den Organisator: Gesperrte und Text zum Teilen. */
   moderation: { blocks: { id: string; name: string }[]; summaryText: string } | null;
+  /** 014: OpenAI-Key nur als Hinweis/Status, nur fuer den Organisator. */
+  aiKey: AiKeyView | null;
+  /** 014: Notfall-Hinweis "Schluessel aus Sicherheitsgruenden entfernt" (nur Organisator). */
+  aiKeyRevokedNotice: boolean;
   /** 011: Stand des eigenen Hintergrundbilds (fuer ?v=), null = Standard. */
   backgroundVersion: string | null;
 }
@@ -240,6 +246,8 @@ export async function getPoll(
       // 008 (Nachtrag): die Liste sieht nur der Organisator.
       censorWords: role === "organizer" ? censorWords : { global: [], poll: [] },
       moderation,
+      aiKey: role === "organizer" ? await getAiKeyView(poll.id) : null,
+      aiKeyRevokedNotice: role === "organizer" ? await getAiKeyRevokedNotice(poll.id) : false,
       backgroundVersion: background ? String(Date.parse(background.updated_at)) : null,
     },
   };

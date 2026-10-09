@@ -83,10 +83,28 @@ export function parseSummaryResponse(body: unknown): AiSummary | null {
   };
 }
 
-export type AiSummaryError = "NOT_FOUND" | "RATE_LIMITED" | "UNAVAILABLE";
+export type AiSummaryError =
+  | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "POLL_LIMIT"
+  | "UNAVAILABLE"
+  // 014: nur fuer den Organisator selbst (FR-032).
+  | "AI_KEY_INVALID"
+  | "AI_KEY_NO_QUOTA"
+  | "AI_KEY_MODEL_MISSING";
 
 export const AI_SUMMARY_MESSAGES: Record<AiSummaryError, string> = {
   NOT_FOUND: "Diese Abstimmung gibt es nicht mehr.",
   RATE_LIMITED: RATE_LIMIT_MESSAGES.ai_summary,
+  POLL_LIMIT: RATE_LIMIT_MESSAGES.ai_summary_poll,
   UNAVAILABLE: "Die KI-Zusammenfassung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.",
+  AI_KEY_INVALID: "Dein OpenAI-Schlüssel wurde abgelehnt – bitte ersetze ihn im Organisator-Bereich.",
+  AI_KEY_NO_QUOTA:
+    "Dein OpenAI-Guthaben oder Ausgabenlimit ist erschöpft. Lade es auf und klicke danach im Organisator-Bereich auf „Testen“.",
+  AI_KEY_MODEL_MISSING: "Das benötigte KI-Modell ist für dein OpenAI-Konto nicht freigeschaltet.",
 };
+
+/** 014/FR-008: ohne Anbieter - die Seite verraet nicht, wer geantwortet hat. */
+export const AI_SUMMARY_DISCLAIMER = "Von einer KI erstellt – kann Fehler enthalten. Nur für dich sichtbar.";
+export const AI_SUMMARY_WAIT_HINT =
+  "Die KI liest alle Vorschläge und Argumente – das dauert meist etwa 10 Sekunden, manchmal bis zu einer Minute.";

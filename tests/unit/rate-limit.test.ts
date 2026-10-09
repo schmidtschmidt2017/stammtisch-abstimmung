@@ -1,7 +1,9 @@
 jest.mock("next/headers", () => ({ headers: jest.fn(), cookies: jest.fn() }));
+jest.mock("@/lib/supabase/server", () => ({ createClient: jest.fn() }));
 
-import { RATE_LIMITS, RATE_LIMIT_MESSAGES } from "@/lib/limits";
-import { clientIp, clientSubject } from "@/lib/rate-limit";
+import { RATE_LIMITS, RATE_LIMIT_MESSAGES, STRICT_RATE_LIMITS, strictLimitFromEnv } from "@/lib/limits";
+import { clientIp, clientSubject, consumeStrictRateLimit, pollSubject } from "@/lib/rate-limit";
+import { createClient } from "@/lib/supabase/server";
 
 function source(values: Record<string, string>) {
   return { get: (name: string) => values[name] ?? null };
@@ -51,5 +53,69 @@ describe("RATE_LIMITS (005/FR-005, FR-006)", () => {
   it("hat eine Meldung je Bremse", () => {
     expect(RATE_LIMIT_MESSAGES.poll_create).toContain("5 Abstimmungen");
     expect(RATE_LIMIT_MESSAGES.write).toContain("Zu viele Aktionen");
+  });
+});
+
+describe("Strenge Bremsen fuer den OpenAI-Fallback (014)", () => {
+  it("20 Zusammenfassungen je Abstimmung in 24 h, Key-Pruefungen 5 je IP/Stunde und 5 je Abstimmung/Tag", () => {
+    expect(STRICT_RATE_LIMITS.ai_summary_poll).toEqual({ bucket: "ai_summary_poll", limit: 20, windowSeconds: 86400 });
+    expect(STRICT_RATE_LIMITS.ai_key_check_ip).toEqual({ bucket: "ai_key_check_ip", limit: 5, windowSeconds: 3600 });
+    expect(STRICT_RATE_LIMITS.ai_key_check_poll).toEqual({ bucket: "ai_key_check", limit: 5, windowSeconds: 86400 });
+  });
+
+  it("IP-Fingerabdruecke liegen nie in einem 24-h-Bucket (005/FR-012: nach spaetestens 2 h geloescht)", () => {
+    const dayBuckets = ["ai_summary_poll", "ai_key_check"];
+    expect(dayBuckets).not.toContain(STRICT_RATE_LIMITS.ai_key_check_ip.bucket);
+    expect(STRICT_RATE_LIMITS.ai_key_check_ip.bucket).not.toBe(STRICT_RATE_LIMITS.ai_key_check_poll.bucket);
+  });
+
+  it("Override nur ausserhalb von Production und hoechstens 20", () => {
+    expect(strictLimitFromEnv("2", "development")).toBe(2);
+    expect(strictLimitFromEnv("500", "development")).toBe(20);
+    expect(strictLimitFromEnv("2", "production")).toBe(20);
+    expect(strictLimitFromEnv(undefined, "development")).toBe(20);
+  });
+
+  it("pollSubject: 64 Hex, haengt nicht von der IP ab, anders als clientSubject", () => {
+    const subject = pollSubject("11111111-2222-4333-8444-555555555555", "k");
+    expect(subject).toMatch(/^[0-9a-f]{64}$/);
+    expect(subject).not.toBe(clientSubject("11111111-2222-4333-8444-555555555555", "k"));
+    expect(pollSubject("11111111-2222-4333-8444-555555555555", "k")).toBe(subject);
+  });
+
+  describe("consumeStrictRateLimit ist fail-closed", () => {
+    const original = process.env.APP_DB_KEY;
+    afterEach(() => {
+      process.env.APP_DB_KEY = original;
+      jest.mocked(createClient).mockReset();
+    });
+
+    it("ohne APP_DB_KEY: error, ohne Datenbankaufruf", async () => {
+      delete process.env.APP_DB_KEY;
+      const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+      await expect(consumeStrictRateLimit("ai_summary_poll", { pollId: "p" })).resolves.toBe("error");
+      expect(createClient).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("Datenbankfehler: error; true/false: allowed/limited", async () => {
+      process.env.APP_DB_KEY = "k";
+      const rpc = jest.fn();
+      jest.mocked(createClient).mockResolvedValue({ rpc } as never);
+      const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+      rpc.mockResolvedValueOnce({ data: null, error: { code: "23514" } });
+      await expect(consumeStrictRateLimit("ai_summary_poll", { pollId: "p" })).resolves.toBe("error");
+      rpc.mockResolvedValueOnce({ data: true, error: null });
+      await expect(consumeStrictRateLimit("ai_summary_poll", { pollId: "p" })).resolves.toBe("allowed");
+      rpc.mockResolvedValueOnce({ data: false, error: null });
+      await expect(consumeStrictRateLimit("ai_summary_poll", { pollId: "p" })).resolves.toBe("limited");
+      expect(rpc).toHaveBeenLastCalledWith("consume_rate_limit", {
+        p_bucket: "ai_summary_poll",
+        p_subject: pollSubject("p", "k"),
+        p_limit: 20,
+        p_window_seconds: 86400,
+      });
+      spy.mockRestore();
+    });
   });
 });

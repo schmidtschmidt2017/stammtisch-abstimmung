@@ -1,0 +1,33 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/*
+ * 014 (Review): Client-Komponenten duerfen kein node:crypto in den Browser
+ * ziehen. Prueft die Kette components/ai-key-form.tsx -> lib/* rekursiv auf
+ * Laufzeit-Importe von node:crypto oder den Krypto-/Server-Modulen.
+ */
+const FORBIDDEN = [/from "node:crypto"/, /from "@\/lib\/ai-key-crypto"/, /from "@\/lib\/ai-key-store"/, /from "@\/lib\/openai-summary"/];
+
+function runtimeImports(file: string): string[] {
+  const source = readFileSync(join(process.cwd(), file), "utf8");
+  return [...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+"(@\/lib\/[^"]+)";/gm)].map((m) => m[1]);
+}
+
+function scan(file: string, seen = new Set<string>()): string[] {
+  if (seen.has(file)) return [];
+  seen.add(file);
+  const source = readFileSync(join(process.cwd(), file), "utf8");
+  const problems = FORBIDDEN.filter((pattern) =>
+    source.split("\n").some((line) => pattern.test(line) && !/^import\s+type\b/.test(line.trim())),
+  ).map((pattern) => `${file}: ${pattern}`);
+  for (const target of runtimeImports(file)) {
+    problems.push(...scan(`${target.replace("@/", "")}.ts`, seen));
+  }
+  return problems;
+}
+
+describe("Client-Bundle ohne node:crypto (014)", () => {
+  it("components/ai-key-form.tsx zieht keine Krypto- oder Servermodule", () => {
+    expect(scan("components/ai-key-form.tsx")).toEqual([]);
+  });
+});

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
+import { AI_PROVIDER_NOTICE } from "@/lib/legal";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
@@ -72,7 +73,7 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
       <p className="mt-2 text-xs text-inkmute">
         Dein Name wird gespeichert und ist für alle mit dem Link sichtbar. Der
         Betreiber erhält eine E-Mail mit deinem Namen und der Uhrzeit. Ein
-        Spitzname ist möglich.{" "}
+        Spitzname ist möglich. {AI_PROVIDER_NOTICE}{" "}
         <PrivacyLink />
       </p>
     </div>

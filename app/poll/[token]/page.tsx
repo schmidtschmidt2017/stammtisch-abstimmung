@@ -17,6 +17,9 @@ import { getPollBranding } from "@/lib/poll-branding";
 
 import { getPoll } from "./actions";
 
+/** 014/FR-009: KI-Zusammenfassung mit n8n + OpenAI-Fallback braucht bis zu 50 s. */
+export const maxDuration = 60;
+
 export default async function PollPage({
   params,
   searchParams,
@@ -93,6 +96,8 @@ export default async function PollPage({
           ended={poll.ended}
           censorWords={poll.censorWords}
           hasBackground={Boolean(poll.backgroundVersion)}
+          aiKey={poll.aiKey}
+          aiKeyRevokedNotice={poll.aiKeyRevokedNotice}
           siteTitle={branding.customTitle}
           hasLogo={Boolean(branding.logoVersion)}
         />

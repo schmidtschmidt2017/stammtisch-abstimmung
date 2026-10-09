@@ -83,7 +83,9 @@ export default function DatenschutzPage() {
           derselben IP-Adresse kommen. Dafür speichern wir nicht die IP-Adresse
           selbst, sondern nur einen daraus berechneten, nicht umkehrbaren
           Fingerabdruck mit dem Zeitpunkt der Aktion. Diese Einträge werden
-          spätestens nach 2 Stunden gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1
+          spätestens nach 2 Stunden gelöscht. Zähler für KI-Zusammenfassungen
+          und Schlüssel-Prüfungen je Abstimmung enthalten keine IP-Adresse und
+          werden nach 24 Stunden gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1
           lit. f DSGVO (berechtigtes Interesse an einem funktionsfähigen,
           missbrauchsfreien Angebot).
         </p>
@@ -155,6 +157,14 @@ export default function DatenschutzPage() {
             Personen zeigen oder für die du die Erlaubnis hast;
           </li>
           <li>
+            als Organisator, wenn du ihn freiwillig hinterlegst: deinen
+            OpenAI-Schlüssel (verschlüsselt), seine letzten vier Zeichen, seinen
+            Prüfstatus und Zeitpunkte. Wir nutzen ihn nur, um bei einem Ausfall
+            unseres KI-Dienstes Zusammenfassungen für deine Abstimmung zu
+            erstellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO
+            (Bereitstellung der von dir gewünschten Funktion);
+          </li>
+          <li>
             beim Eintragen: deinen Anzeigenamen und die zufällige Kennung;
           </li>
           <li>
@@ -198,6 +208,21 @@ export default function DatenschutzPage() {
           Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem schnellen
           Überblick über die Abstimmung).
         </p>
+        <p>
+          Ist unser KI-Dienst (n8n) nicht erreichbar und hat der Organisator
+          der Abstimmung einen eigenen OpenAI-Schlüssel hinterlegt, schickt
+          unser Server dieselben Daten (Titel, Vorschläge, Stimmenzahlen,
+          Contra- und Pro-Argumente jeweils mit Anzeigenamen; keine Kennungen,
+          keine IP-Adresse) direkt an OpenAI. Die Anfrage läuft über das
+          OpenAI-Konto des Organisators. Wir weisen OpenAI technisch an, die
+          Anfrage nicht dauerhaft zu speichern. Wie lange OpenAI die Daten zur
+          Missbrauchserkennung aufbewahrt und ob sie für andere Zwecke genutzt
+          werden, richtet sich nach den Bedingungen von OpenAI und den
+          Einstellungen im Konto des Organisators. Welcher der beiden Wege
+          genutzt wurde, zeigt die Seite nicht an. Die Zusammenfassung wird nur
+          dir angezeigt und von uns nicht gespeichert. Rechtsgrundlage ist
+          Art. 6 Abs. 1 lit. f DSGVO.
+        </p>
       </Section>
 
       <Section title="7. Empfänger und Übermittlung in Drittländer">
@@ -235,7 +260,18 @@ export default function DatenschutzPage() {
           zugegriffen werden, erfolgt dies auf Grundlage des EU-U.S. Data
           Privacy Framework, soweit der Anbieter danach zertifiziert ist, und
           im Übrigen auf Grundlage der EU-Standardvertragsklauseln (Art. 46
-          DSGVO). Eine Weitergabe an sonstige Dritte findet nicht statt.
+          DSGVO).
+        </p>
+        <p>
+          <strong>Sonstige Empfänger:</strong> Hat der Organisator einer
+          Abstimmung einen eigenen OpenAI-Schlüssel hinterlegt und ist unser
+          KI-Dienst nicht erreichbar, übermitteln wir die in Abschnitt 6
+          genannten Daten an OpenAI (OpenAI Ireland Ltd., Irland, bzw. OpenAI
+          OpCo, LLC, USA). OpenAI verarbeitet sie dann im Auftrag des
+          Organisators auf Grundlage von dessen Vertrag mit OpenAI, nicht in
+          unserem Auftrag. Die Verarbeitung kann in den USA stattfinden (EU-U.S.
+          Data Privacy Framework bzw. Standardvertragsklauseln von OpenAI).
+          Eine Weitergabe an sonstige Dritte findet nicht statt.
         </p>
       </Section>
 
@@ -259,7 +295,14 @@ export default function DatenschutzPage() {
           </li>
           <li>
             Die Einträge zum Schutz vor Missbrauch (Fingerabdruck der
-            IP-Adresse) werden spätestens nach 2 Stunden gelöscht.
+            IP-Adresse) werden spätestens nach 2 Stunden gelöscht, die Zähler
+            je Abstimmung für KI-Zusammenfassungen und Schlüssel-Prüfungen nach
+            24 Stunden.
+          </li>
+          <li>
+            Ein hinterlegter OpenAI-Schlüssel wird gelöscht, wenn der
+            Organisator ihn entfernt, spätestens mit der Abstimmung. Sicherungs-
+            kopien der Datenbank legt unser Datenbank-Tarif nicht an.
           </li>
         </ul>
       </Section>

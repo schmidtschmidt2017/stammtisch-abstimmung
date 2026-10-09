@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-05
 
-**Status**: Draft (geplant, noch nicht umgesetzt)
+**Status**: Umgesetzt 2026-10-05 (Migration 0018 und Online-Test mit echtem Key stehen aus)
 
 **Input**: User description: "Die KI-Zusammenfassung läuft derzeit über ein externes n8n. Falls dieses nicht erreichbar sein sollte, was in Zukunft anzunehmen ist, soll über eine KI-API die Zusammenfassung gemacht werden. Es soll automatisch erkannt werden: Wenn die n8n-KI nicht verfügbar ist, soll eine KI-API diese Zusammenfassung liefern. Am besten mit OpenAI, da ich da schon einen Key habe. Jeder, der als Organisator eine Abstimmung initiiert, soll seinen eigenen KI-Key verwenden. Der KI-Key soll dabei irgendwo und irgendwie sicher gespeichert werden."
 
@@ -353,7 +353,7 @@ alter table public.poll_ai_keys enable row level security;
 ### Rotation und Notfall
 
 1. Rotation: `AI_KEY_ENCRYPTION_KEYS='2:<neu>,1:<alt>'` setzen und neu deployen. Neue und ersetzte Keys bekommen Version 2.
-2. **Lazy Re-Encrypt (MUSS):** Ist eine Zeile mit `key_version < current` erfolgreich entschlüsselt, wird sie neu verschlüsselt und gespeichert (gleicher Status).
+2. **Lazy Re-Encrypt (MUSS):** Ist eine Zeile mit `key_version < current` erfolgreich entschlüsselt, wird sie neu verschlüsselt und gespeichert. Ein geänderter Status wird **im selben Update** geschrieben – je Anfrage gibt es genau einen Schreibvorgang auf die Key-Zeile, sonst überholen sich zwei Updates auf denselben IV (Code-Review).
 3. Spätestens nach 6 Monaten gibt es keine v1-Zeile mehr (Löschung der Abstimmungen). Dann `1:` entfernen.
 4. **Verdacht auf ein Leck des Master-Keys:**
    - `delete from public.poll_ai_keys`, dann rotieren.
@@ -537,7 +537,7 @@ type AiSummaryError = 'NOT_FOUND' | 'RATE_LIMITED' | 'POLL_LIMIT' | 'UNAVAILABLE
 5. **remove**: `delete from poll_ai_keys where poll_id = poll.id`.
 6. `revalidatePath(`/poll/${pollToken}`)`.
    - Rückgabe bei Erfolg **nur** `{ok: true, notice}` mit `notice` ∈ `SAVED_VALID | SAVED_UNCHECKED | SAVED_MODEL_MISSING | TEST_VALID | TEST_UNCHECKED | TEST_MODEL_MISSING | REMOVED`.
-   - Bei Fehlern `{error}` mit `error` ∈ `CONSENT_MISSING | KEY_FORMAT | KEY_ADMIN | KEY_REJECTED | OrganizerDenial | RATE_LIMITED | STORAGE_UNAVAILABLE | UNKNOWN`.
+   - Bei Fehlern `{error}` mit `error` ∈ `CONSENT_MISSING | KEY_FORMAT | KEY_ADMIN | KEY_REJECTED | NO_KEY | CHECK_LIMITED | OrganizerDenial | RATE_LIMITED | STORAGE_UNAVAILABLE | UNKNOWN`. `CHECK_LIMITED` = Prüf-Bremse erreicht, `NO_KEY` = „Testen“ ohne hinterlegten Key.
 
 ### Meldungen
 
@@ -566,7 +566,7 @@ Für Teilnehmer gibt es nichts Neues: keinen Key, keinen Anbieter, keine Kosten.
 - **Bucket `ai_summary_poll`:** `{limit: 20, windowSeconds: 86400}`.
   - Override mit `RATE_LIMIT_AI_SUMMARY_POLL_PER_DAY`, aber nur außerhalb von Production und höchstens 20.
   - Subject: `pollSubject(pollId, APP_DB_KEY) = HMAC-SHA256('poll:' + pollId)` als 64 Hex. Es enthält **nie** IP- oder clientId-Daten.
-- **Bucket `ai_key_check`:** 5 je IP in 3600 s (IP-Subject) **und** 5 je Abstimmung in 86 400 s (`pollSubject`).
+- **Key-Prüfungen:** Bucket `ai_key_check_ip` mit 5 je IP in 3600 s (IP-Subject, fällt unter die 1-Stunden-Löschung, 005/FR-012) **und** Bucket `ai_key_check` mit 5 je Abstimmung in 86 400 s (`pollSubject`). *Geändert nach Code-Review: Ein gemeinsamer Bucket hätte IP-Fingerabdrücke 24 h gespeichert.*
 - **Gleitendes 24-Stunden-Fenster statt Kalendertag.** Gründe:
   - `consume_rate_limit` kann das schon (Fenster bis 86 400 s).
   - Es braucht keine Zeitzonen- oder Sommerzeit-Logik.
@@ -581,7 +581,7 @@ Für Teilnehmer gibt es nichts Neues: keinen Key, keinen Anbieter, keine Kosten.
   - × 20 je 24 h ergibt etwa 430 000 Tokens je Abstimmung und Tag. Mit `gpt-6-luna` sind das grob **unter 0,10 €**, im Normalfall weit unter 1 Cent.
   - Die Preise vor der Umsetzung prüfen und in die README schreiben.
 - **Migration `0018`** (zusätzlich zur Tabelle):
-  1. Die Prüfregel `rate_limit_hits_bucket_valid` und die Whitelist in `consume_rate_limit` um `'ai_summary_poll'` und `'ai_key_check'` erweitern.
+  1. Die Prüfregel `rate_limit_hits_bucket_valid` und die Whitelist in `consume_rate_limit` um `'ai_summary_poll'`, `'ai_key_check'` und `'ai_key_check_ip'` erweitern (enthält auch die Korrektur der Prüfregel aus 0017).
   2. `private.purge_rate_limit_hits()` so ändern, dass Einträge der 24-h-Buckets erst nach 24 h gelöscht werden:
      ```sql
      where (bucket not in ('ai_summary_poll', 'ai_key_check') and created_at < now() - interval '1 hour')
@@ -598,7 +598,7 @@ Ergänzungen in `app/(standard)/datenschutz/page.tsx`:
 - **Abschnitt 6** (KI-Zusammenfassung), neuer Absatz: „Ist unser KI-Dienst (n8n) nicht erreichbar und hat der Organisator der Abstimmung einen eigenen OpenAI-Schlüssel hinterlegt, schickt unser Server dieselben Daten (Titel, Vorschläge, Stimmenzahlen, Contra- und Pro-Argumente jeweils mit Anzeigenamen; keine Kennungen, keine IP-Adresse) direkt an OpenAI. Die Anfrage läuft über das OpenAI-Konto des Organisators. Wir weisen OpenAI technisch an, die Anfrage nicht dauerhaft zu speichern. Wie lange OpenAI die Daten zur Missbrauchserkennung aufbewahrt und ob sie für andere Zwecke genutzt werden, richtet sich nach den Bedingungen von OpenAI und den Einstellungen im Konto des Organisators. Welcher der beiden Wege genutzt wurde, zeigt die Seite nicht an. Die Zusammenfassung wird nur dir angezeigt und von uns nicht gespeichert. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.“
 - **Abschnitt 7**, neuer Unterpunkt „Sonstige Empfänger“ (OpenAI **nicht** in der Liste der Auftragsverarbeiter): „Hat der Organisator einer Abstimmung einen eigenen OpenAI-Schlüssel hinterlegt und ist unser KI-Dienst nicht erreichbar, übermitteln wir die in Abschnitt 6 genannten Daten an OpenAI (OpenAI Ireland Ltd., Irland, bzw. OpenAI OpCo, LLC, USA). OpenAI verarbeitet sie dann im Auftrag des Organisators auf Grundlage von dessen Vertrag mit OpenAI, nicht in unserem Auftrag. Die Verarbeitung kann in den USA stattfinden (EU-U.S. Data Privacy Framework bzw. Standardvertragsklauseln von OpenAI).“
 - **Abschnitt 3 und 8:** „spätestens nach 2 Stunden“ gilt nur für die IP-Fingerabdrücke. Neu kommt dazu: „Zähler für KI-Zusammenfassungen und Schlüssel-Prüfungen je Abstimmung (ohne IP-Adresse oder Personenbezug) werden nach 24 Stunden gelöscht.“
-- **Abschnitt 8**, neuer Punkt zum Key: „Der Schlüssel wird gelöscht, wenn der Organisator ihn entfernt, spätestens mit der Abstimmung. In Sicherungskopien der Datenbank kann er verschlüsselt noch bis zu <BACKUP_TAGE> Tage vorhanden sein.“ Den Wert laut Supabase-Tarif prüfen und als Konstante in `lib/legal.ts` ablegen.
+- **Abschnitt 8**, neuer Punkt zum Key: „Ein hinterlegter OpenAI-Schlüssel wird gelöscht, wenn der Organisator ihn entfernt, spätestens mit der Abstimmung. Sicherungskopien der Datenbank legt unser Datenbank-Tarif nicht an.“ (Supabase Free-Tarif: keine täglichen Backups, geprüft 2026-10-05.)
 - **Namensdialog** (`components/display-name-dialog.tsx`), Satz ergänzen. Der Text kommt als Konstante in `lib/legal.ts`: „Für die KI-Zusammenfassung können Vorschläge und Argumente mit deinem Namen an KI-Anbieter (Anthropic über n8n oder OpenAI) geschickt werden.“
 - `LEGAL_STAND` auf „Oktober 2026“ setzen.
 - Verweis auf 014 in Spec 013 (Standards 6 und 7) und in der README.
@@ -659,7 +659,7 @@ Ergänzungen in `app/(standard)/datenschutz/page.tsx`:
 
 1. **Modell und Preise:** `gpt-6-luna` als Standard und die Preise stammen aus der Recherche der OpenAI-Doku (Oktober 2026). In der Preistabelle prüfen. Das Modell bleibt über `OPENAI_MODEL` austauschbar.
 2. **`temperature` bei Reasoning-Modellen:** Prüfen, ob das Modell mit `reasoning.effort: 'none'` die Werte 0 bzw. 0,4 annimmt. Wenn nicht: weglassen und als Abweichung von n8n vermerken.
-3. **Vercel-Laufzeit:** Prüfen, ob der Tarif `maxDuration = 60` erlaubt (Fluid Compute).
+3. ~~**Vercel-Laufzeit**~~ – geklärt: 60 s liegen in jedem Vercel-Tarif im erlaubten Bereich.
 4. **Rechtliche Prüfung** des fertigen Datenschutztextes vor der Veröffentlichung. Die Rollen: Betreiber ist Verantwortlicher für die Übermittlung, Organisator ist Verantwortlicher gegenüber OpenAI.
-5. **Backup-Aufbewahrung** bei Supabase (`<BACKUP_TAGE>`) für Abschnitt 8 nachsehen.
+5. ~~**Backup-Aufbewahrung**~~ – geklärt: Free-Tarif ohne Backups.
 6. **Migrationen 0017 (korrigiert) und 0018** brauchen die Freigabe bzw. Einspielen im Supabase-SQL-Editor.

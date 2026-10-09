@@ -1,6 +1,8 @@
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollEndForm } from "@/components/poll-end-form";
 import { PollMailForm } from "@/components/poll-mail-form";
+import { AiKeyForm } from "@/components/ai-key-form";
+import type { AiKeyView } from "@/lib/ai-key-flow";
 import { CensorWordEditor } from "@/components/censor-word-editor";
 import { setPollWordAction } from "@/app/poll/[token]/actions";
 import type { CensorWordEntry } from "@/lib/censor-words";
@@ -27,6 +29,8 @@ export function OrganizerBox({
   hasBackground,
   siteTitle,
   hasLogo,
+  aiKey,
+  aiKeyRevokedNotice,
 }: {
   pollToken: string;
   adminKey: string;
@@ -46,6 +50,9 @@ export function OrganizerBox({
   /** 012: eigene Ueberschrift (null = Standard) und eigenes Logo vorhanden. */
   siteTitle: string | null;
   hasLogo: boolean;
+  /** 014: Hinweis und Status des OpenAI-Keys, null = keiner. */
+  aiKey: AiKeyView | null;
+  aiKeyRevokedNotice: boolean;
 }) {
   return (
     <section
@@ -70,6 +77,7 @@ export function OrganizerBox({
       <ShareSummary text={moderation.summaryText} ended={ended} />
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
       <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
+      <AiKeyForm pollToken={pollToken} aiKey={aiKey} revokedNotice={aiKeyRevokedNotice} />
       <div className="mt-4 border-t border-rule pt-3">
         <CensorWordEditor
           action={setPollWordAction.bind(null, pollToken)}

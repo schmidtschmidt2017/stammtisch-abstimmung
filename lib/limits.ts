@@ -75,4 +75,34 @@ export const RATE_LIMIT_MESSAGES = {
     "Du hast in der letzten Stunde schon 5 Abstimmungen erstellt. Bitte versuche es später noch einmal.",
   write: "Zu viele Aktionen in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.",
   ai_summary: "Du hast gerade schon mehrere Zusammenfassungen geholt. Bitte warte ein paar Minuten.",
+  ai_summary_poll:
+    "Für diese Abstimmung ist die Zahl der KI-Zusammenfassungen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
+  ai_key_check: "Zu viele Prüfungen in kurzer Zeit. Bitte versuche es später noch einmal.",
 } as const;
+
+/**
+ * 014: Override der Tagesgrenze nur fuer lokale Tests - nie in Production und
+ * nie hoeher als 20, damit der Kostenschutz des Organisators nicht
+ * versehentlich aufgehoben wird.
+ */
+export function strictLimitFromEnv(value: string | undefined, nodeEnv: string | undefined): number {
+  if (nodeEnv === "production") return 20;
+  return Math.min(limitFromEnv(value, 20), 20);
+}
+
+/**
+ * 014: Strenge Bremsen fuer den OpenAI-Fallback - fail-closed
+ * (lib/rate-limit.ts consumeStrictRateLimit). Beide 24-h-Buckets haelt
+ * private.purge_rate_limit_hits() 24 Stunden lang (Migration 0018).
+ */
+export const STRICT_RATE_LIMITS = {
+  ai_summary_poll: {
+    bucket: "ai_summary_poll",
+    limit: strictLimitFromEnv(process.env.RATE_LIMIT_AI_SUMMARY_POLL_PER_DAY, process.env.NODE_ENV),
+    windowSeconds: 86400,
+  },
+  // Eigener Bucket: IP-Fingerabdruecke faellt unter die 1-Stunden-Loeschung (005/FR-012).
+  ai_key_check_ip: { bucket: "ai_key_check_ip", limit: 5, windowSeconds: 3600 },
+  ai_key_check_poll: { bucket: "ai_key_check", limit: 5, windowSeconds: 86400 },
+} as const;
+export type StrictRateLimit = keyof typeof STRICT_RATE_LIMITS;

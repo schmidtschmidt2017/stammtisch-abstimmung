@@ -24,4 +24,8 @@ export const SUPERVISORY_AUTHORITY = {
   url: "https://www.lda.bayern.de",
 } as const;
 
-export const LEGAL_STAND = "September 2026";
+export const LEGAL_STAND = "Oktober 2026";
+
+/** 013/014: Hinweis bei der Erhebung des Namens (Namensdialog). */
+export const AI_PROVIDER_NOTICE =
+  "Für die KI-Zusammenfassung können Vorschläge und Argumente mit deinem Namen an KI-Anbieter (Anthropic über n8n oder OpenAI) geschickt werden.";

@@ -4,7 +4,13 @@ import { useState, useTransition } from "react";
 
 import { requestAiSummaryAction } from "@/app/poll/[token]/ai-summary-actions";
 import { Button } from "@/components/ui/button";
-import { AI_SUMMARY_MESSAGES, SUMMARY_CATEGORY_LABELS, type AiSummary } from "@/lib/ai-summary";
+import {
+  AI_SUMMARY_DISCLAIMER,
+  AI_SUMMARY_MESSAGES,
+  AI_SUMMARY_WAIT_HINT,
+  SUMMARY_CATEGORY_LABELS,
+  type AiSummary,
+} from "@/lib/ai-summary";
 
 /**
  * 013: Button "KI-Zusammenfassung" fuer alle Teilnehmer. Der Text erscheint
@@ -18,11 +24,17 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
   function request() {
     setError(null);
     startTransition(async () => {
-      const result = await requestAiSummaryAction(pollToken);
-      if (result.ok) {
-        setSummary(result.summary);
-      } else {
-        setError(AI_SUMMARY_MESSAGES[result.error]);
+      // 014/FR-012: auch ein Abbruch der Funktion (Timeout, Netz) darf die
+      // Seite nicht in die Fehlerseite schicken.
+      try {
+        const result = await requestAiSummaryAction(pollToken);
+        if (result.ok) {
+          setSummary(result.summary);
+        } else {
+          setError(AI_SUMMARY_MESSAGES[result.error]);
+        }
+      } catch {
+        setError(AI_SUMMARY_MESSAGES.UNAVAILABLE);
       }
     });
   }
@@ -51,7 +63,7 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
       )}
       {isPending && (
         <p role="status" className="mt-2 text-sm text-inkmute">
-          Die KI liest alle Vorschläge und Argumente – das dauert etwa 10 Sekunden.
+          {AI_SUMMARY_WAIT_HINT}
         </p>
       )}
       {error && (
@@ -66,7 +78,7 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
           </p>
           <p className="mt-2 whitespace-pre-line break-words text-sm text-ink">{summary.summary}</p>
           <p className="mt-2 text-xs text-inkmute">
-            Von einer KI (Claude) über n8n erstellt – kann Fehler enthalten. Nur für dich sichtbar.
+            {AI_SUMMARY_DISCLAIMER}
           </p>
         </div>
       )}
