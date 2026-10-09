@@ -10,6 +10,8 @@ const eslintConfig = [
       "build/**",
       "supabase/.branches/**",
       "supabase/.temp/**",
+      // Fremdes Uebungs-Repo, das lokal im Projektordner liegt - nicht Teil der App.
+      "agentic-engineering-training-python/**",
     ],
   },
 ];

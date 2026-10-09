@@ -12,3 +12,5 @@ supabase/.branches/
 supabase/.temp/
 *.tsbuildinfo
 .vscode/
+# Fremdes Uebungs-Repo, das lokal im Projektordner liegt - nicht Teil der App.
+/agentic-engineering-training-python/
