@@ -11,7 +11,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **Tests**: Pflicht nach `.claude/rules/project-quality.md` und FR-037. Jeder Unit-Test (`tests/unit/`, Jest, ohne Netzwerk) wird zuerst **rot** gesehen, danach folgt der Code. Zusätzlich gibt es Live-Prüfungen mit `npm run hilfe:pruefen` (lokal, nicht in CI) und Browser-Checks wie in 014.
 
-**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build sind fertig. Offen ist alles, was die Datenbank braucht: T005 (Migration 0019 anwenden – die Anwendung über die Supabase-Verbindung wurde von der Rechteverwaltung abgelehnt) und danach die Live-Prüfungen T022, T037, T042, T048, T052 sowie T056, T057 und T059. Hinweis zu US2: Die Ablehnungsfälle (T040) sind zusammen mit US1 entstanden; die Tests T038/T039 waren deshalb nicht zuerst rot.
+**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build fertig. Migration 0019 angewendet (vom Nutzer im SQL-Editor, Index-Schlüssel eingetragen). Index aufgebaut: 27 Abschnitte, 2. Lauf 0 Embeddings, ohne HELP_INDEX_KEY Exit 1. „Test it“ 6/6, Schuhgröße 10/10 abgelehnt, Golden Set 10/10 mit Suche 8/8; Schwelle auf 0,40 kalibriert. Offen: Browser-Check T037/T042 (das Speichern des Keys im Test-Browser schlug fehl, Ursache noch offen; neue Testabstimmungen sind durch die Bremse 5/Stunde gesperrt), Gegenprobe in T052 (Löschen eines Abschnitts lehnt die Supabase-Verbindung ab), T056, T057, T059. Hinweis zu US2: Die Ablehnungsfälle (T040) entstanden zusammen mit US1; die Tests T038/T039 waren deshalb nicht zuerst rot.
 
 **Organization**: Nach den User Stories der Spec.
 - **US3 (Index) steht vor US1/US2**, weil es ohne Index nichts zu beantworten gibt. Alle drei sind P1.
@@ -69,7 +69,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - Prüfregel `rate_limit_hits_bucket_valid` und die Whitelist in `public.consume_rate_limit` um `help_question` und `help_question_poll` erweitern
     - `private.purge_rate_limit_hits()` hält `help_question_poll` 24 h
     - die Funktionskörper sonst unverändert gegenüber 0018 übernehmen
-- [ ] T005 Migration supabase/migrations/0019_help_chunks.sql anwenden und einrichten (durch den Nutzer im Supabase-SQL-Editor oder nach ausdrücklicher Freigabe per Supabase-MCP):
+- [X] T005 Migration supabase/migrations/0019_help_chunks.sql anwenden und einrichten (durch den Nutzer im Supabase-SQL-Editor oder nach ausdrücklicher Freigabe per Supabase-MCP):
   - Migration 0019 anwenden.
   - Prüfungen aus contracts/database.md „Prüfungen nach dem Anwenden“ ausführen (Erweiterung 0.8.2, RLS an, 1 Policy, Prüfregel mit `help_question_poll`, Advisor).
   - Danach den SHA-256 von `HELP_INDEX_KEY` in `private.help_index_key` eintragen (quickstart.md „Einrichtung“).
@@ -178,7 +178,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - Warnung bei uncommitteten Quellen (`git status --porcelain -- content/hilfe "app/(standard)/datenschutz" lib/legal.ts`).
   - Ablauf: `help_index_state` lesen, `diffAgainstIndex`, **ein** Embeddings-Aufruf für neu und geändert. **Erst danach** `sync_help_chunks` in Paketen zu 10 und `sync_help_chunks('[]', <alle IDs>)`.
   - Bericht und Exit-Codes 0/1/2/3.
-- [ ] T022 [US3] Lokal prüfen (quickstart.md Szenarien 2 und 3; braucht T003 und T005):
+- [X] T022 [US3] Lokal prüfen (quickstart.md Szenarien 2 und 3; braucht T003 und T005):
   - `--dry-run`
   - 1. Lauf: alles neu
   - 2. Lauf: 0 Embeddings (SC-005)
@@ -369,7 +369,7 @@ Dazu kommt Schutz vor Prompt-Injection.
   - `runHelpChain` mit `HELP_OPENAI_API_KEY` und dem Skript-DB-Client mit `x-app-db-key`; keine Zählung je Abstimmung.
   - Ausgabe je Frage: Treffer mit Werten, Antwort, Quellen, Ergebnis. Dazu Kalibrier-Ausgabe (kleinste Ähnlichkeit der erwarteten Treffer, größte bei Ablehnungsfragen).
   - Exit 0/1/2. Hängt von T046 und T032 ab.
-- [ ] T048 [US4] Nachweis ausführen (quickstart.md Szenario 4; braucht T022 und T003):
+- [X] T048 [US4] Nachweis ausführen (quickstart.md Szenario 4; braucht T022 und T003):
   - `npm run hilfe:pruefen` ergibt 6/6 (SC-001).
   - `-- --only schuhgroesse --repeat 10` ergibt 10/10 (SC-002).
   - `HELP_MIN_SIMILARITY` kalibrieren, in lib/help/chain.ts setzen und in specs/015-rag-hilfe-chat/research.md Punkt 7 nachtragen.

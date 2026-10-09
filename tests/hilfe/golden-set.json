@@ -88,7 +88,7 @@
       "id": "datenstandort",
       "question": "Wo werden die Daten der Abstimmungen gespeichert?",
       "expect": {
-        "chunkId": "datenschutz-7-empfaenger-und-uebermittlung-in-drittlaender",
+        "chunkId": "handbuch-datenschutz-und-loeschfristen",
         "answerContains": [
           "London"
         ]

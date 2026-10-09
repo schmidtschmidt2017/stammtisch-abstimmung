@@ -13,8 +13,8 @@ import type { KeyEffect, OpenAiFailure } from "@/lib/openai-core";
  */
 
 export const HELP_TOP_K = 4;
-/** Startwert; kalibriert mit npm run hilfe:pruefen (research.md 7). */
-export const HELP_MIN_SIMILARITY = 0.3;
+/** Kalibriert 2026-10-09 mit npm run hilfe:pruefen: erwartete Treffer >= 0.527, Ablehnungsfragen <= 0.345 (research.md 7). */
+export const HELP_MIN_SIMILARITY = 0.4;
 export const HELP_EMBED_TIMEOUT_MS = 6_000;
 export const HELP_SEARCH_TIMEOUT_MS = 4_000;
 export const HELP_ANSWER_TIMEOUT_MS = 12_000;

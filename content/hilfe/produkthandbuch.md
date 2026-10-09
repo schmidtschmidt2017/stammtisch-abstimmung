@@ -93,4 +93,4 @@ Damit niemand eine Abstimmung mit massenhaft Einträgen überflutet, sind Aktion
 
 ## Datenschutz und Löschfristen
 
-Abstimmungen werden 6 Monate nach ihrer Erstellung automatisch gelöscht, mit allen Vorschlägen, Stimmen, Argumenten, Bildern und der E-Mail-Adresse des Organisators. Es gibt kein Tracking und keine Werbung. Welche Daten genau verarbeitet werden, wer sie erhält und welche Rechte du hast, steht in der Datenschutzerklärung.
+Abstimmungen werden 6 Monate nach ihrer Erstellung automatisch gelöscht, mit allen Vorschlägen, Stimmen, Argumenten, Bildern und der E-Mail-Adresse des Organisators. Gespeichert werden die Daten in einer Datenbank in London (Vereinigtes Königreich); die Server der App laufen in Frankfurt am Main. Es gibt kein Tracking und keine Werbung. Welche Daten genau verarbeitet werden, wer sie erhält und welche Rechte du hast, steht in der Datenschutzerklärung.

@@ -1,0 +1,41 @@
+npm notice run tricider-clone@0.1.0 hilfe:pruefen
+npm notice run tsx --tsconfig ./tsconfig.json scripts/hilfe-pruefen.ts
+Test it · 6 Frage(n) × 1 · Modell gpt-6-luna · Schwelle 0.4
+
+[speicherdauer] Wie lange werden Abstimmungen gespeichert?
+  Treffer: datenschutz-8-speicherdauer 0.71 · datenschutz-4-cookies 0.58 · handbuch-schutz-vor-missbrauch 0.57 · handbuch-automatisch-aktualisieren 0.56
+  Antwort: Abstimmungen werden 6 Monate nach ihrer Erstellung automatisch gelöscht.
+  Quellen: Datenschutzerklärung · 8. Speicherdauer
+  ✅ bestanden (Quelle ✓, Inhalt ✓, Suche ✓)
+
+[vorschlaege] Wie viele eigene Vorschläge darf ein Teilnehmer machen?
+  Treffer: handbuch-mitmachen-vorschlaege-stimmen-argumente 0.67 · handbuch-moderation-loeschen-sperren-teilen 0.57 · handbuch-abstimmung-erstellen-und-teilen 0.48 · handbuch-ueberblick 0.47
+  Antwort: Ein Teilnehmer darf höchstens 8 eigene Vorschläge je Abstimmung machen.
+  Quellen: Produkthandbuch · Mitmachen: Vorschläge, Stimmen, Argumente
+  ✅ bestanden (Quelle ✓, Inhalt ✓, Suche ✓)
+
+[beenden] Wie kann ich eine Abstimmung vorzeitig beenden?
+  Treffer: handbuch-abstimmung-beenden 0.66 · handbuch-schutz-vor-missbrauch 0.56 · handbuch-moderation-loeschen-sperren-teilen 0.56 · handbuch-abstimmung-erstellen-und-teilen 0.55
+  Antwort: Im Organisator-Bereich kannst du „Jetzt beenden“ wählen. Dadurch endet die Abstimmung sofort und nimmt keine weiteren Einträge mehr an.
+  Quellen: Produkthandbuch · Abstimmung beenden
+  ✅ bestanden (Quelle ✓, Inhalt ✓, Suche ✓)
+
+[cookies] Welche Cookies setzt die App?
+  Treffer: datenschutz-4-cookies 0.55 · handbuch-datenschutz-und-loeschfristen 0.49 · datenschutz-3-aufruf-der-website 0.43 · datenschutz-5-teilnahme-an-abstimmungen 0.42
+  Antwort: Wenn du dich in eine Abstimmung einträgst, setzt die App ein Cookie für deinen Anzeigenamen und eines für eine zufällige Kennung, jeweils mit einer Laufzeit von einem Jahr. Als Organisator kommt ein Cookie mit dem geheimen Admin-Schlüssel hinzu, ebenfalls für ein Jahr. Auf den Seiten Impressum und Datenschutz werden keine Cookies gesetzt.
+  Quellen: Datenschutzerklärung · 4. Cookies
+  ✅ bestanden (Quelle ✓, Inhalt ✓, Suche ✓)
+
+[ki-ausfall] Was passiert, wenn der KI-Dienst für die Zusammenfassung ausfällt?
+  Treffer: handbuch-ki-zusammenfassung 0.62 · handbuch-eigener-openai-schluessel 0.60 · datenschutz-6-benachrichtigung-an-den-betreiber-ki-zusammenfassung-und-hilfe 0.56 · datenschutz-7-empfaenger-und-uebermittlung-in-drittlaender 0.46
+  Antwort: Wenn der KI-Dienst ausfällt, erstellt die App die Zusammenfassung über den eigenen OpenAI-Schlüssel des Organisators, sofern dieser hinterlegt ist. Dabei werden Titel, Vorschläge, Stimmenzahlen und Pro-/Contra-Argumente mit den jeweiligen Anzeigenamen an OpenAI übermittelt; Kennungen und IP-Adresse werden nicht weitergegeben. Die Kosten gehen auf das OpenAI-Konto des Organisators, und pro Abstimmung sind höchstens 20 Zusammenfassungen in 24 Stunden möglich. Ohne hinterlegten Schlüssel steht dieser Ausweichweg nicht zur Verfügung.
+  Quellen: Produkthandbuch · Eigener OpenAI-Schlüssel; Datenschutzerklärung · 6. Benachrichtigung an den Betreiber, KI-Zusammenfassung und Hilfe
+  ✅ bestanden (Quelle ✓, Inhalt ✓, Suche ✓)
+
+[schuhgroesse] Welche Schuhgröße hat der Betreiber?
+  Treffer: datenschutz-3-aufruf-der-website 0.34 · datenschutz-1-verantwortlicher 0.33 · handbuch-eigene-ueberschrift-und-logo 0.30 · handbuch-hintergrundbild 0.29
+  Abgelehnt (threshold)
+  ✅ bestanden
+
+Ergebnis: 6/6 bestanden · Suche 5/5
+Kalibrierung: kleinste Ähnlichkeit erwarteter Treffer 0.545 · größte Ähnlichkeit bei Ablehnungsfragen 0.336

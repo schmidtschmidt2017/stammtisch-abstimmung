@@ -151,7 +151,7 @@ Geprüft wurden:
 
 **Folge für die Spec:** FR-014, vierter Punkt, wurde präzisiert: Das Modell meldet „nicht gefunden“, und den Ablehnungstext setzt die App.
 
-**Schwellwert kalibrieren:** Der Prüfbefehl zeigt je Frage die Ähnlichkeitswerte. Den endgültigen Wert legt die Umsetzung mit Golden Set und unbeantwortbaren Fragen fest und trägt ihn hier nach. Erfahrungswerte für `-3-small`: themenfremd etwa 0,05–0,25, passend etwa 0,35–0,65.
+**Schwellwert kalibriert (2026-10-09):** `HELP_MIN_SIMILARITY = 0.40`. Gemessen mit `npm run hilfe:pruefen` (Golden Set): erwartete Treffer mindestens 0,527, unbeantwortbare Fragen höchstens 0,345. Mit 0,40 lehnen beide Ablehnungsfragen schon in Stufe 1 ab, ohne Modellaufruf. Bei 0,30 hatte die Schuhgrößen-Frage die Schwelle knapp übersprungen (0,34) und wurde erst in Stufe 2 vom Modell abgelehnt (10 von 10 Läufen). Nebenbefund des Golden Sets: Der Standort der Daten (London/Frankfurt) fehlte im Produkthandbuch, deshalb fand die Suche „Speicherdauer“ statt des passenden Abschnitts. Das Handbuch wurde ergänzt.
 
 ## 8. Antwortmodell und Request
 
