@@ -50,7 +50,7 @@ export const LIMIT_MESSAGES = {
  * (RATE_LIMIT_POLLS_PER_HOUR, RATE_LIMIT_WRITE_PER_MINUTE); in Vercel nicht
  * gesetzt.
  */
-export type RateLimitBucket = "poll_create" | "write" | "ai_summary";
+export type RateLimitBucket = "poll_create" | "write" | "ai_summary" | "help_question";
 
 function limitFromEnv(value: string | undefined, fallback: number): number {
   const override = Number(value);
@@ -68,6 +68,8 @@ export const RATE_LIMITS: Record<RateLimitBucket, { limit: number; windowSeconds
   },
   // 013: KI-Zusammenfassungen kosten pro Aufruf - hoechstens 3 je 10 Minuten.
   ai_summary: { limit: 3, windowSeconds: 600 },
+  // 015: Hilfe-Fragen je IP (fail-open wie ai_summary); die Kosten deckelt help_question_poll.
+  help_question: { limit: 5, windowSeconds: 600 },
 };
 
 export const RATE_LIMIT_MESSAGES = {
@@ -78,6 +80,9 @@ export const RATE_LIMIT_MESSAGES = {
   ai_summary_poll:
     "Für diese Abstimmung ist die Zahl der KI-Zusammenfassungen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
   ai_key_check: "Zu viele Prüfungen in kurzer Zeit. Bitte versuche es später noch einmal.",
+  help_question: "Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.",
+  help_question_poll:
+    "Für diese Abstimmung ist die Zahl der Hilfe-Fragen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
 } as const;
 
 /**
@@ -104,5 +109,7 @@ export const STRICT_RATE_LIMITS = {
   // Eigener Bucket: IP-Fingerabdruecke faellt unter die 1-Stunden-Loeschung (005/FR-012).
   ai_key_check_ip: { bucket: "ai_key_check_ip", limit: 5, windowSeconds: 3600 },
   ai_key_check_poll: { bucket: "ai_key_check", limit: 5, windowSeconds: 86400 },
+  // 015/FR-028: Hilfe-Fragen je Abstimmung, fest 20 in 24 h (gleitend).
+  help_question_poll: { bucket: "help_question_poll", limit: 20, windowSeconds: 86400 },
 } as const;
 export type StrictRateLimit = keyof typeof STRICT_RATE_LIMITS;

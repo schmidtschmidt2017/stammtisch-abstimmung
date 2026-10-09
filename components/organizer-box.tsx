@@ -2,6 +2,7 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollEndForm } from "@/components/poll-end-form";
 import { PollMailForm } from "@/components/poll-mail-form";
 import { AiKeyForm } from "@/components/ai-key-form";
+import { HelpBox } from "@/components/help-box";
 import type { AiKeyView } from "@/lib/ai-key-flow";
 import { CensorWordEditor } from "@/components/censor-word-editor";
 import { setPollWordAction } from "@/app/poll/[token]/actions";
@@ -78,6 +79,7 @@ export function OrganizerBox({
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
       <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
       <AiKeyForm pollToken={pollToken} aiKey={aiKey} revokedNotice={aiKeyRevokedNotice} />
+      <HelpBox pollToken={pollToken} hasKey={aiKey !== null} />
       <div className="mt-4 border-t border-rule pt-3">
         <CensorWordEditor
           action={setPollWordAction.bind(null, pollToken)}

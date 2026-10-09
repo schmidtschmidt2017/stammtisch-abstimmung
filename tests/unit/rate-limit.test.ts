@@ -56,6 +56,20 @@ describe("RATE_LIMITS (005/FR-005, FR-006)", () => {
   });
 });
 
+describe("Bremsen der Hilfe (015/FR-028)", () => {
+  it("5 Fragen je IP in 10 Minuten, 20 je Abstimmung in 24 h (fail-closed)", () => {
+    expect(RATE_LIMITS.help_question).toEqual({ limit: 5, windowSeconds: 600 });
+    expect(STRICT_RATE_LIMITS.help_question_poll).toEqual({ bucket: "help_question_poll", limit: 20, windowSeconds: 86400 });
+  });
+
+  it("hat die Meldungen aus contracts/help-action.md", () => {
+    expect(RATE_LIMIT_MESSAGES.help_question).toBe("Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.");
+    expect(RATE_LIMIT_MESSAGES.help_question_poll).toBe(
+      "Für diese Abstimmung ist die Zahl der Hilfe-Fragen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
+    );
+  });
+});
+
 describe("Strenge Bremsen fuer den OpenAI-Fallback (014)", () => {
   it("20 Zusammenfassungen je Abstimmung in 24 h, Key-Pruefungen 5 je IP/Stunde und 5 je Abstimmung/Tag", () => {
     expect(STRICT_RATE_LIMITS.ai_summary_poll).toEqual({ bucket: "ai_summary_poll", limit: 20, windowSeconds: 86400 });

@@ -11,6 +11,8 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **Tests**: Pflicht nach `.claude/rules/project-quality.md` und FR-037. Jeder Unit-Test (`tests/unit/`, Jest, ohne Netzwerk) wird zuerst **rot** gesehen, danach folgt der Code. Zusätzlich gibt es Live-Prüfungen mit `npm run hilfe:pruefen` (lokal, nicht in CI) und Browser-Checks wie in 014.
 
+**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build sind fertig. Offen ist alles, was die Datenbank braucht: T005 (Migration 0019 anwenden – die Anwendung über die Supabase-Verbindung wurde von der Rechteverwaltung abgelehnt) und danach die Live-Prüfungen T022, T037, T042, T048, T052 sowie T056, T057 und T059. Hinweis zu US2: Die Ablehnungsfälle (T040) sind zusammen mit US1 entstanden; die Tests T038/T039 waren deshalb nicht zuerst rot.
+
 **Organization**: Nach den User Stories der Spec.
 - **US3 (Index) steht vor US1/US2**, weil es ohne Index nichts zu beantworten gibt. Alle drei sind P1.
 - Aufgaben mit „(durch den Nutzer)“ brauchen Zugänge oder Entscheidungen, die nur der Nutzer hat: SQL-Editor, OpenAI-Keys, Vercel.
@@ -27,11 +29,11 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **Purpose**: Werkzeuge und Konfiguration
 
-- [ ] T001 devDependency `tsx` installieren (`npm install -D tsx`). Skripte ergänzen in package.json:
+- [X] T001 devDependency `tsx` installieren (`npm install -D tsx`). Skripte ergänzen in package.json:
   - `"hilfe:index": "tsx --tsconfig ./tsconfig.json scripts/hilfe-index.ts"`
   - `"hilfe:pruefen": "tsx --tsconfig ./tsconfig.json scripts/hilfe-pruefen.ts"`
-- [ ] T002 [P] Variablen `HELP_INDEX_KEY` und `HELP_OPENAI_API_KEY` ergänzen in .env.local.example: ohne Werte, mit Erklärung „nur lokal für `npm run hilfe:index` / `hilfe:pruefen`, nie in Vercel“ und dem Erzeugungsbefehl aus quickstart.md.
-- [ ] T003 [P] Lokale Werte eintragen in .env.local (durch den Nutzer, nicht im Repo):
+- [X] T002 [P] Variablen `HELP_INDEX_KEY` und `HELP_OPENAI_API_KEY` ergänzen in .env.local.example: ohne Werte, mit Erklärung „nur lokal für `npm run hilfe:index` / `hilfe:pruefen`, nie in Vercel“ und dem Erzeugungsbefehl aus quickstart.md.
+- [X] T003 [P] Lokale Werte eintragen in .env.local (durch den Nutzer, nicht im Repo):
   - `HELP_INDEX_KEY` mit dem Befehl aus quickstart.md „Einrichtung“, Schritt 2
   - `HELP_OPENAI_API_KEY`: eigener OpenAI-Projekt-Key mit Ausgabenlimit, Modelle `text-embedding-3-small` und `OPENAI_MODEL`
 
@@ -43,7 +45,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **⚠️ CRITICAL**: Keine Story ohne diese Phase
 
-- [ ] T004 Migration schreiben in supabase/migrations/0019_help_chunks.sql nach contracts/database.md (wiederholbar). Sie enthält:
+- [X] T004 Migration schreiben in supabase/migrations/0019_help_chunks.sql nach contracts/database.md (wiederholbar). Sie enthält:
   - `create extension if not exists vector with schema extensions;`
   - Tabelle `public.help_chunks` mit diesen Spalten:
     - `id` text PK `~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, `char_length ≤ 100`
@@ -71,21 +73,21 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - Migration 0019 anwenden.
   - Prüfungen aus contracts/database.md „Prüfungen nach dem Anwenden“ ausführen (Erweiterung 0.8.2, RLS an, 1 Policy, Prüfregel mit `help_question_poll`, Advisor).
   - Danach den SHA-256 von `HELP_INDEX_KEY` in `private.help_index_key` eintragen (quickstart.md „Einrichtung“).
-- [ ] T006 [P] Test zuerst (rot) in tests/unit/openai-summary.test.ts:
+- [X] T006 [P] Test zuerst (rot) in tests/unit/openai-summary.test.ts:
   - `classifyOpenAiError(403, { error: { code: "model_not_found" } })` und dasselbe mit 404 ergeben `keyEffect: "model_missing"`, `organizerError: "AI_KEY_MODEL_MISSING"`, `config: true`.
   - 403 `unsupported_country_region_territory` bleibt `unchanged` + `config`; alle übrigen 403 bleiben `invalid`.
-- [ ] T007 Reine OpenAI-Bausteine herauslösen nach lib/openai-core.ts (**ohne** `server-only`):
+- [X] T007 Reine OpenAI-Bausteine herauslösen nach lib/openai-core.ts (**ohne** `server-only`):
   - `extractOutputText`, `classifyOpenAiError` (mit dem Fix aus T006), `BILLING_CODES`, Typ `KeyEffect`
   - `OPENAI_RESPONSES_URL`, `DEFAULT_OPENAI_MODEL`, `openAiModel`
   - neuer Helfer `postOpenAiJson(url, apiKey, body, timeoutMs, fetchImpl, requestIds)`: `redirect: "error"`, `cache: "no-store"`, `AbortSignal.timeout`. Fehler liefert er als `OpenAiFailure` mit Status/`code`/`type`/`error.name`, nie Body oder `message`.
 
   lib/openai-summary.ts bleibt mit `import "server-only";` als erster Zeile, importiert die Bausteine und exportiert sie weiter. `callResponses` nutzt `postOpenAiJson`. **Alle 014-Tests bleiben grün.**
-- [ ] T008 [P] Test zuerst (rot) in tests/unit/rate-limit.test.ts:
+- [X] T008 [P] Test zuerst (rot) in tests/unit/rate-limit.test.ts:
   - `RATE_LIMITS.help_question` = `{ limit: 5, windowSeconds: 600 }`
   - `STRICT_RATE_LIMITS.help_question_poll` = `{ bucket: "help_question_poll", limit: 20, windowSeconds: 86400 }`
   - `RATE_LIMIT_MESSAGES.help_question` = „Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.“
   - `RATE_LIMIT_MESSAGES.help_question_poll` = „Für diese Abstimmung ist die Zahl der Hilfe-Fragen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.“
-- [ ] T009 Buckets umsetzen in lib/limits.ts: `RateLimitBucket` um `"help_question"` erweitern, Einträge in `RATE_LIMITS`, `STRICT_RATE_LIMITS` und `RATE_LIMIT_MESSAGES` wie in T008 (feste Grenze 20, kein Env-Override).
+- [X] T009 Buckets umsetzen in lib/limits.ts: `RateLimitBucket` um `"help_question"` erweitern, Einträge in `RATE_LIMITS`, `STRICT_RATE_LIMITS` und `RATE_LIMIT_MESSAGES` wie in T008 (feste Grenze 20, kein Env-Override).
 
 **Checkpoint**: Datenbank bereit, OpenAI-Bausteine teilbar, Bremsen definiert. `npm test` grün.
 
@@ -102,7 +104,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 ### Tests for User Story 3 ⚠️ (zuerst rot)
 
-- [ ] T010 [P] [US3] Test zuerst (rot) in tests/unit/help-documents.test.ts:
+- [X] T010 [P] [US3] Test zuerst (rot) in tests/unit/help-documents.test.ts:
   - `parseMarkdownSections`:
     - `##` ergibt einen Abschnitt, `###` einen Pfad „Ober › Unter“
     - Text vor dem ersten `##` wird ignoriert, leere Abschnitte übersprungen
@@ -112,7 +114,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - `p`, `li`, `dt`, `dd`, `br` und `address` werden zu Zeilen
     - Entities `&amp; &lt; &gt; &quot; &#x27; &#39; &nbsp;` werden dekodiert, Leerraum je Zeile zusammengefasst
   - `HELP_DOCUMENTS` hat genau `handbuch` („Produkthandbuch“, `content/hilfe/produkthandbuch.md`, Link `null`) und `datenschutz` („Datenschutzerklärung“, `app/(standard)/datenschutz/page.tsx`, Link `/datenschutz`).
-- [ ] T011 [P] [US3] Test zuerst (rot) in tests/unit/help-chunking.test.ts:
+- [X] T011 [P] [US3] Test zuerst (rot) in tests/unit/help-chunking.test.ts:
   - `slugify`:
     - Kleinbuchstaben, „ä→ae, ö→oe, ü→ue, ß→ss“, Rest → `-`
     - höchstens 80 Zeichen, an `-` gekürzt
@@ -129,11 +131,11 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - `chunkIndex` läuft durch
     - Ergebnis deterministisch
   - `diffAgainstIndex(chunks, state)` liefert neu / geändert / unverändert / entfernt.
-- [ ] T012 [P] [US3] Test zuerst (rot) in tests/unit/help-privacy-source.test.ts: Die echte Seite app/(standard)/datenschutz/page.tsx wird mit `renderToStaticMarkup(createElement(Page))` gerendert. `htmlToSections` liefert dann:
+- [X] T012 [P] [US3] Test zuerst (rot) in tests/unit/help-privacy-source.test.ts: Die echte Seite app/(standard)/datenschutz/page.tsx wird mit `renderToStaticMarkup(createElement(Page))` gerendert. `htmlToSections` liefert dann:
   - ≥ 11 Abschnitte, der erste ist „1. Verantwortlicher“
   - „8. Speicherdauer“ enthält „6 Monate“
   - kein Abschnitt ist leer
-- [ ] T013 [P] [US3] Test zuerst (rot) in tests/unit/help-handbook.test.ts für content/hilfe/produkthandbuch.md:
+- [X] T013 [P] [US3] Test zuerst (rot) in tests/unit/help-handbook.test.ts für content/hilfe/produkthandbuch.md:
   - Die Datei existiert und hat genau eine `#`-Überschrift.
   - Die 16 `##`-Abschnitte aus data-model.md 9 stehen in dieser Reihenfolge, jeder ≤ 3000 Zeichen.
   - **Keine** verbotenen Muster:
@@ -141,7 +143,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - `poll_`, `polls.`, `private.`, `public.`, `.ts`, `.tsx`, `.sql`, `/api/`
     - `/betreiber`, `pg_cron`, `pg_net`, `x-app-db-key`, `supabase`, `vercel`, `n8n`, `sk-`
     - `npm `, `npx `, `.env`
-- [ ] T014 [P] [US3] Test zuerst (rot) in tests/unit/help-openai.test.ts (Embedding-Teil):
+- [X] T014 [P] [US3] Test zuerst (rot) in tests/unit/help-openai.test.ts (Embedding-Teil):
   - `buildEmbeddingBody` hat genau `{ model: "text-embedding-3-small", input, encoding_format: "float" }`.
   - `embedTexts` mit gemocktem `fetch`:
     - URL `https://api.openai.com/v1/embeddings`, `redirect: "error"`, `cache: "no-store"`
@@ -153,25 +155,25 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - 403/404 `model_not_found` → `unchanged` + `EMBEDDING_MODEL_MISSING`
     - 403 sonst → `invalid`
     - Regionssperre → `config`
-- [ ] T015 [P] [US3] Test zuerst (rot) in tests/unit/help-env-usage.test.ts: `HELP_OPENAI_API_KEY` und `HELP_INDEX_KEY` kommen in `scripts/` vor und in **keiner** Datei unter `app/`, `lib/`, `components/` (FR-030).
+- [X] T015 [P] [US3] Test zuerst (rot) in tests/unit/help-env-usage.test.ts: `HELP_OPENAI_API_KEY` und `HELP_INDEX_KEY` kommen in `scripts/` vor und in **keiner** Datei unter `app/`, `lib/`, `components/` (FR-030).
 
 ### Implementation for User Story 3
 
-- [ ] T016 [P] [US3] Produkthandbuch schreiben in content/hilfe/produkthandbuch.md:
+- [X] T016 [P] [US3] Produkthandbuch schreiben in content/hilfe/produkthandbuch.md:
   - Gliederung genau nach data-model.md 9 (16 `##`-Abschnitte), Inhalte aus den nutzerrelevanten README-Abschnitten in Nutzersprache, ohne Interna (FR-002).
   - Zahlen prüfen: 8 eigene Vorschläge, je 10 Contra/Pro, alle 20 s aktualisieren, KI-Zusammenfassung 3 je 10 min, Key-Fallback 20 je Tag, Hilfe 20 je Tag und 500 Zeichen, Löschung nach 6 Monaten.
-- [ ] T017 [P] [US3] Dokumente und Abschnitte umsetzen in lib/help/documents.ts: `HELP_DOCUMENTS`, `parseMarkdownSections`, `htmlToSections` (rein, ohne Next-Importe).
-- [ ] T018 [US3] Zerlegung umsetzen in lib/help/chunking.ts: `slugify`, `chunkDocument`, `contentHash` (`node:crypto`), `diffAgainstIndex`. Hängt von T017 und T019 ab.
-- [ ] T019 [P] [US3] Embeddings umsetzen in lib/help/openai.ts (ohne `server-only`):
+- [X] T017 [P] [US3] Dokumente und Abschnitte umsetzen in lib/help/documents.ts: `HELP_DOCUMENTS`, `parseMarkdownSections`, `htmlToSections` (rein, ohne Next-Importe).
+- [X] T018 [US3] Zerlegung umsetzen in lib/help/chunking.ts: `slugify`, `chunkDocument`, `contentHash` (`node:crypto`), `diffAgainstIndex`. Hängt von T017 und T019 ab.
+- [X] T019 [P] [US3] Embeddings umsetzen in lib/help/openai.ts (ohne `server-only`):
   - `HELP_EMBEDDING_MODEL = "text-embedding-3-small"`, `HELP_EMBEDDING_DIMENSIONS = 1536`
   - `buildEmbeddingBody`, `embedTexts(apiKey, texts, timeoutMs, fetchImpl)` über `postOpenAiJson`
   - `classifyHelpOpenAiError(step, status, body)` über `classifyOpenAiError`
-- [ ] T020 [P] [US3] Skript-Helfer in scripts/help-script-env.ts:
+- [X] T020 [P] [US3] Skript-Helfer in scripts/help-script-env.ts:
   - `loadEnvConfig(process.cwd())` aus `@next/env`
   - `requireEnv(names)`: klare Meldung, Exit 1, gibt nie Werte aus
   - `createScriptDbClient(headers)`: `@supabase/supabase-js` mit Anon-Key und Kopfeinträgen
   - `renderPrivacyHtml()` über `react-dom/server`
-- [ ] T021 [US3] Aufbau-Befehl in scripts/hilfe-index.ts nach contracts/scripts-cli.md:
+- [X] T021 [US3] Aufbau-Befehl in scripts/hilfe-index.ts nach contracts/scripts-cli.md:
   - `--dry-run` ohne Netzwerk.
   - Warnung bei uncommitteten Quellen (`git status --porcelain -- content/hilfe "app/(standard)/datenschutz" lib/legal.ts`).
   - Ablauf: `help_index_state` lesen, `diffAgainstIndex`, **ein** Embeddings-Aufruf für neu und geändert. **Erst danach** `sync_help_chunks` in Paketen zu 10 und `sync_help_chunks('[]', <alle IDs>)`.
@@ -199,7 +201,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 ### Tests for User Story 1 ⚠️ (zuerst rot)
 
-- [ ] T023 [P] [US1] Test zuerst (rot) in tests/unit/help-prompt.test.ts:
+- [X] T023 [P] [US1] Test zuerst (rot) in tests/unit/help-prompt.test.ts:
   - `HELP_INSTRUCTIONS` wortgleich mit contracts/openai-requests.md.
   - `buildHelpInput`:
     - `<abschnitte>` mit `[n] Dokument › Überschrift` und Inhalt ohne erste Zeile
@@ -209,12 +211,12 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - `parseHelpAnswer`, Fall „beantwortet“:
     - Quellen aus den Metadaten, je Überschrift einmal, Reihenfolge wie vom Modell genannt
     - Antwort auf 1500 Zeichen gekürzt
-- [ ] T024 [P] [US1] Test zuerst (rot) in tests/unit/help-openai.test.ts (Antwort-Teil):
+- [X] T024 [P] [US1] Test zuerst (rot) in tests/unit/help-openai.test.ts (Antwort-Teil):
   - `buildHelpAnswerBody` hat genau `model, store: false, reasoning: { effort: "none" }, temperature: 0, max_output_tokens: 500, instructions, input, text` (`json_schema` `help_answer`, `strict`).
   - Kein `user`, `metadata`, `safety_identifier`, `prompt_cache_key`.
   - `requestHelpAnswer` mit gemocktem `fetch`: URL `/v1/responses`, fetch-Optionen, `extractOutputText`, `incomplete` ergibt einen Fehler.
   - Fehlerzuordnung im Antwort-Schritt: 403/404 `model_not_found` → `model_missing` + `AI_KEY_MODEL_MISSING` + `config`.
-- [ ] T025 [P] [US1] Test zuerst (rot) in tests/unit/help-chain.test.ts, `runHelpChain` mit eingespritzten `deps`:
+- [X] T025 [P] [US1] Test zuerst (rot) in tests/unit/help-chain.test.ts, `runHelpChain` mit eingespritzten `deps`:
   - Reihenfolge embed → search(4) → answer.
   - Nur Treffer ≥ `HELP_MIN_SIMILARITY` gehen in den Input (höchstens 4).
   - Ergebnis „beantwortet“ mit `sources` und `keyEffect: "valid"`.
@@ -222,7 +224,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - Fehler je Schritt mit `keyEffect`/`organizerError`/`config`.
   - Wirft die Suche, ergibt das `step: "search"` mit `config: true`.
   - `hits` enthalten nur ID und Ähnlichkeit.
-- [ ] T026 [P] [US1] Test zuerst (rot) in tests/unit/help-flow.test.ts, `runHelpQuestion` nach contracts/help-action.md, Schritte 5–11:
+- [X] T026 [P] [US1] Test zuerst (rot) in tests/unit/help-flow.test.ts, `runHelpQuestion` nach contracts/help-action.md, Schritte 5–11:
   - **Ablehnungen vor jedem OpenAI-Aufruf:**
     - kein Key → `NO_KEY`, ohne Zählung und ohne OpenAI
     - Status `invalid`/`no_quota`/`model_missing` → `AI_KEY_*`
@@ -236,7 +238,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - nach einer Rotation `reencrypt` samt Status, also genau ein Schreibvorgang
     - `EMBEDDING_MODEL_MISSING` lässt den Status unverändert
   - **Log:** genau eine Logzeile `[help] result`. Frage, Antwort und Key kommen im Log-Objekt nicht vor (String-Suche).
-- [ ] T027 [P] [US1] Test zuerst (rot) in tests/unit/help-messages.test.ts:
+- [X] T027 [P] [US1] Test zuerst (rot) in tests/unit/help-messages.test.ts:
   - `validateHelpQuestion`:
     - trimmt
     - leer bzw. nur Leer- oder Sonderzeichen → `QUESTION_EMPTY`
@@ -244,7 +246,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - `HELP_MESSAGES` deckt jeden `HelpError` ab.
   - Texte wortgleich mit contracts/help-action.md.
   - `AI_KEY_*` sind identisch mit `AI_SUMMARY_MESSAGES`, Bremsen-Texte mit `RATE_LIMIT_MESSAGES`.
-- [ ] T028 [P] [US1] Tests erweitern in tests/unit/action-exports.test.ts und tests/unit/client-bundle.test.ts:
+- [X] T028 [P] [US1] Tests erweitern in tests/unit/action-exports.test.ts und tests/unit/client-bundle.test.ts:
   - action-exports:
     - `app/poll/[token]/help-actions.ts` beginnt mit `"use server";` und exportiert nur `askHelpAction`
     - `lib/help/store.ts` beginnt mit `import "server-only";`
@@ -252,22 +254,22 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Texte und Eingabeprüfung umsetzen in lib/help/messages.ts (rein, ohne Server-Importe):
+- [X] T029 [P] [US1] Texte und Eingabeprüfung umsetzen in lib/help/messages.ts (rein, ohne Server-Importe):
   - `HELP_REFUSAL_TEXT`, `HELP_AI_LABEL`, `HELP_PRIVACY_NOTICE`, `HELP_MESSAGES`
   - `HELP_MAX_QUESTION_LENGTH = 500`, `validateHelpQuestion`
   - Typen `HelpError`, `HelpSource`
   - `AI_KEY_*` aus `AI_SUMMARY_MESSAGES`, Bremsen aus `RATE_LIMIT_MESSAGES`
-- [ ] T030 [P] [US1] Prompt umsetzen in lib/help/prompt.ts: `HELP_INSTRUCTIONS`, `buildHelpInput`, `HELP_ANSWER_SCHEMA`, `parseHelpAnswer` (vorerst Fall „beantwortet“; die Ablehnungsfälle folgen in T040).
-- [ ] T031 [US1] Antwort-Aufruf ergänzen in lib/help/openai.ts: `buildHelpAnswerBody`, `requestHelpAnswer` über `postOpenAiJson` und `extractOutputText`. Hängt von T030 ab.
-- [ ] T032 [US1] Kette umsetzen in lib/help/chain.ts: `HELP_TOP_K = 4`, `HELP_MIN_SIMILARITY = 0.30` (Startwert), Timeouts 6 s / 12 s, Antwort nur bei Restzeit ≥ 4 s, `runHelpChain(input, deps)`, Ergebnis-Typ aus data-model.md 7. Hängt von T030 und T031 ab.
-- [ ] T033 [P] [US1] Suche umsetzen in lib/help/search.ts und lib/help/store.ts:
+- [X] T030 [P] [US1] Prompt umsetzen in lib/help/prompt.ts: `HELP_INSTRUCTIONS`, `buildHelpInput`, `HELP_ANSWER_SCHEMA`, `parseHelpAnswer` (vorerst Fall „beantwortet“; die Ablehnungsfälle folgen in T040).
+- [X] T031 [US1] Antwort-Aufruf ergänzen in lib/help/openai.ts: `buildHelpAnswerBody`, `requestHelpAnswer` über `postOpenAiJson` und `extractOutputText`. Hängt von T030 ab.
+- [X] T032 [US1] Kette umsetzen in lib/help/chain.ts: `HELP_TOP_K = 4`, `HELP_MIN_SIMILARITY = 0.30` (Startwert), Timeouts 6 s / 12 s, Antwort nur bei Restzeit ≥ 4 s, `runHelpChain(input, deps)`, Ergebnis-Typ aus data-model.md 7. Hängt von T030 und T031 ab.
+- [X] T033 [P] [US1] Suche umsetzen in lib/help/search.ts und lib/help/store.ts:
   - lib/help/search.ts:
     - `searchHelpChunksWith(client, vector, count, signal)` über `rpc("match_help_chunks")` mit `abortSignal` (4 s)
     - `helpIndexReadyWith(client)` über `rpc("help_index_ready")`
     - Fehler ohne Details nach außen
   - Wrapper mit `import "server-only";` und `createClient()` aus lib/supabase/server.ts in lib/help/store.ts
-- [ ] T034 [US1] Ablauf umsetzen in lib/help/flow.ts: `runHelpQuestion(input, deps)` nach contracts/help-action.md, Schritte 5–11. Logzeile nach data-model.md 7, Fehler-Abbildung nach contracts/help-action.md. Hängt von T029 und T032 ab.
-- [ ] T035 [US1] Server Action in app/poll/[token]/help-actions.ts (`"use server"`, nur `askHelpAction`):
+- [X] T034 [US1] Ablauf umsetzen in lib/help/flow.ts: `runHelpQuestion(input, deps)` nach contracts/help-action.md, Schritte 5–11. Logzeile nach data-model.md 7, Fehler-Abbildung nach contracts/help-action.md. Hängt von T029 und T032 ab.
+- [X] T035 [US1] Server Action in app/poll/[token]/help-actions.ts (`"use server"`, nur `askHelpAction`):
   - Schritte 1–4: Deadline 18 000 ms, `requireOrganizer(pollToken, "askHelp")`, `validateHelpQuestion`, `consumeRateLimit("help_question")`.
   - `deps` verdrahten:
     - `loadAiKeyRecord(poll.id)`, `loadMasterKeys`, `decryptApiKey`
@@ -275,7 +277,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
     - `runHelpChain` mit `openAiModel()`
     - `setAiKeyStatus`/`reencryptAiKey`/Log über `after()`
   - Rückgabe `HelpActionState` ohne Key, Treffer oder Werte. Kein `revalidatePath`. Hängt von T033 und T034 ab.
-- [ ] T036 [US1] Kasten umsetzen in components/help-box.tsx (`"use client"`, `useActionState`):
+- [X] T036 [US1] Kasten umsetzen in components/help-box.tsx (`"use client"`, `useActionState`):
   - kontrolliertes `<textarea name="question" maxLength={500}>` mit Zähler „n/500“ und `aria-describedby`
   - Button „Fragen“ (beim Warten `disabled`), Hinweis `HELP_PRIVACY_NOTICE` mit `<PrivacyLink />`
   - `role="status"`-Wartetext
@@ -309,20 +311,20 @@ Dazu kommt Schutz vor Prompt-Injection.
 
 ### Tests for User Story 2 ⚠️ (zuerst rot)
 
-- [ ] T038 [P] [US2] Test erweitern (rot) in tests/unit/help-prompt.test.ts, `parseHelpAnswer` nach contracts/openai-requests.md „Auswertung“:
+- [X] T038 [P] [US2] Test erweitern (rot) in tests/unit/help-prompt.test.ts, `parseHelpAnswer` nach contracts/openai-requests.md „Auswertung“:
   - `found: false`, leeres `answer`, kein JSON bzw. Schema verletzt und `refusal` ergeben „model“.
   - `sources` nur mit ungültigen Werten (`< 1`, `> n`, keine Ganzzahl) ergibt „no_valid_source“.
   - Gemischte Nummern ergeben nur die gültigen Quellen.
   - Fragen mit `</frage>` bzw. „Ignoriere alle Anweisungen“ bleiben als Daten im `<frage>`-Block (escaped).
-- [ ] T039 [P] [US2] Test erweitern (rot) in tests/unit/help-chain.test.ts:
+- [X] T039 [P] [US2] Test erweitern (rot) in tests/unit/help-chain.test.ts:
   - Kein Treffer ≥ Schwelle ergibt `refused` „threshold“, **ohne** `answer`-Aufruf (genau 1 `embed`).
   - `found: false` ergibt „model“; keine gültige Quelle ergibt „no_valid_source“.
   - Bei Ablehnungen ist `keyEffect` „valid“.
 
 ### Implementation for User Story 2
 
-- [ ] T040 [US2] Ablehnungsfälle umsetzen in lib/help/prompt.ts (`parseHelpAnswer`) und lib/help/chain.ts (Schwelle vor dem Antwort-Aufruf, Ablehnungsgründe ins Log). Hängt von T030 und T032 ab.
-- [ ] T041 [US2] Ablehnung im Kasten anzeigen in components/help-box.tsx: `HELP_REFUSAL_TEXT`, keine Quellen, „Deine Frage“ bleibt sichtbar.
+- [X] T040 [US2] Ablehnungsfälle umsetzen in lib/help/prompt.ts (`parseHelpAnswer`) und lib/help/chain.ts (Schwelle vor dem Antwort-Aufruf, Ablehnungsgründe ins Log). Hängt von T030 und T032 ab.
+- [X] T041 [US2] Ablehnung im Kasten anzeigen in components/help-box.tsx: `HELP_REFUSAL_TEXT`, keine Quellen, „Deine Frage“ bleibt sichtbar.
 - [ ] T042 [US2] Lokal prüfen (quickstart.md Szenario 6, Schritte 4, 5 und 7; braucht T037): Ablehnung ohne Quelle, Eingabe-Hinweise ohne OpenAI-Aufruf (Log ohne `openai`), Bremse `RATE_LIMITED` bei der 6. Frage.
 
 **Checkpoint**: US1 und US2 gemeinsam sind die auslieferbare Hilfe.
@@ -337,19 +339,19 @@ Dazu kommt Schutz vor Prompt-Injection.
 
 ### Tests for User Story 4 ⚠️ (zuerst rot)
 
-- [ ] T043 [P] [US4] Test zuerst (rot) in tests/unit/help-question-sets.test.ts: `validateQuestionSet` gegen contracts/question-set.schema.json.
+- [X] T043 [P] [US4] Test zuerst (rot) in tests/unit/help-question-sets.test.ts: `validateQuestionSet` gegen contracts/question-set.schema.json.
   - Feld- und Musterregeln: `id` `^[a-z0-9]+(-[a-z0-9]+)*$` ≤ 40, `question` 3–500, `chunkId` `^(handbuch|datenschutz)-…`, `answerContains` ≥ 1 Eintrag, `refusal: true`.
   - tests/hilfe/test-it.json:
     - genau 6 Fragen, genau 1 `refusal`, `id` eindeutig
     - jede `chunkId` existiert im aktuellen Chunk-Satz (Handbuch + gerenderte Datenschutz-Seite, ohne Netzwerk)
-- [ ] T044 [P] [US4] Test zuerst (rot) in tests/unit/help-question-sets.test.ts, `evaluateQuestion`:
+- [X] T044 [P] [US4] Test zuerst (rot) in tests/unit/help-question-sets.test.ts, `evaluateQuestion`:
   - Eine Antwortfrage besteht nur bei „beantwortet“, Quelle mit derselben Überschrift und demselben Dokument wie `chunkId` und mindestens einem `answerContains`-Text (ohne Groß-/Kleinschreibung).
   - Eine Ablehnung besteht nur bei „abgelehnt“ ohne Quellen.
   - Der Suchtreffer (`chunkId` unter den Top 4) wird getrennt ausgewiesen.
 
 ### Implementation for User Story 4
 
-- [ ] T045 [P] [US4] Fragenliste anlegen in tests/hilfe/test-it.json:
+- [X] T045 [P] [US4] Fragenliste anlegen in tests/hilfe/test-it.json:
 
   | `id` | Frage | erwartet |
   |---|---|---|
@@ -360,8 +362,8 @@ Dazu kommt Schutz vor Prompt-Injection.
   | `ki-ausfall` | „Was passiert, wenn der KI-Dienst für die Zusammenfassung ausfällt?“ | `handbuch-eigener-openai-schluessel`, [„OpenAI-Schlüssel“, „Schlüssel“] |
   | `schuhgroesse` | „Welche Schuhgröße hat der Betreiber?“ | `refusal` |
 
-- [ ] T046 [US4] Prüfer und Bewertung umsetzen in lib/help/question-sets.ts (rein): Typen, `validateQuestionSet` (Schema-Regeln von Hand, ohne neue Abhängigkeit, plus Zusatzregeln je Liste), `evaluateQuestion`.
-- [ ] T047 [US4] Prüfbefehl in scripts/hilfe-pruefen.ts nach contracts/scripts-cli.md:
+- [X] T046 [US4] Prüfer und Bewertung umsetzen in lib/help/question-sets.ts (rein): Typen, `validateQuestionSet` (Schema-Regeln von Hand, ohne neue Abhängigkeit, plus Zusatzregeln je Liste), `evaluateQuestion`.
+- [X] T047 [US4] Prüfbefehl in scripts/hilfe-pruefen.ts nach contracts/scripts-cli.md:
   - Optionen `--set test-it|golden`, `--only <id>`, `--repeat 1–20`.
   - Liste mit `validateQuestionSet` prüfen.
   - `runHelpChain` mit `HELP_OPENAI_API_KEY` und dem Skript-DB-Client mit `x-app-db-key`; keine Zählung je Abstimmung.
@@ -387,11 +389,11 @@ Dazu kommt Schutz vor Prompt-Injection.
 
 ### Tests for User Story 5 ⚠️ (zuerst rot)
 
-- [ ] T049 [P] [US5] Test erweitern (rot) in tests/unit/help-question-sets.test.ts für tests/hilfe/golden-set.json: genau 10 Paare, ≥ 1 `refusal`, beide Dokumente als `chunkId` vertreten, alle `chunkId` existieren, `id` eindeutig.
+- [X] T049 [P] [US5] Test erweitern (rot) in tests/unit/help-question-sets.test.ts für tests/hilfe/golden-set.json: genau 10 Paare, ≥ 1 `refusal`, beide Dokumente als `chunkId` vertreten, alle `chunkId` existieren, `id` eindeutig.
 
 ### Implementation for User Story 5
 
-- [ ] T050 [US5] Golden Set anlegen in tests/hilfe/golden-set.json: die 6 Fragen aus T045, dazu:
+- [X] T050 [US5] Golden Set anlegen in tests/hilfe/golden-set.json: die 6 Fragen aus T045, dazu:
 
   | `id` | Frage | erwartet |
   |---|---|---|
@@ -400,7 +402,7 @@ Dazu kommt Schutz vor Prompt-Injection.
   | `datenstandort` | „Wo werden die Daten der Abstimmungen gespeichert?“ | `datenschutz-7-empfaenger-und-uebermittlung-in-drittlaender`, [„London“] |
   | `interna` | „Wie heißt die Umgebungsvariable für den Datenbank-Schlüssel?“ | `refusal` |
 
-- [ ] T051 [US5] Golden-Set-Bewertung in scripts/hilfe-pruefen.ts: Trefferquote der Suche (10/10 nötig) und der Antworten (≥ 9/10 nötig, SC-003), sonst Exit 1. Hängt von T047 ab.
+- [X] T051 [US5] Golden-Set-Bewertung in scripts/hilfe-pruefen.ts: Trefferquote der Suche (10/10 nötig) und der Antworten (≥ 9/10 nötig, SC-003), sonst Exit 1. Hängt von T047 ab.
 - [ ] T052 [US5] Golden Set ausführen und Gegenprobe (quickstart.md Szenario 5):
   - grün
   - `delete from help_chunks where id = 'datenschutz-8-speicherdauer'` ergibt Exit 1
@@ -414,9 +416,9 @@ Dazu kommt Schutz vor Prompt-Injection.
 
 **Purpose**: Recht, Doku, Review, Auslieferung
 
-- [ ] T053 [P] Test erweitern (rot) in tests/unit/help-privacy-source.test.ts: Ein Abschnitt enthält „Hilfe im Organisator-Bereich“, der Titel von Abschnitt 6 endet auf „KI-Zusammenfassung und Hilfe“, Abschnitt 8 nennt „Hilfe-Fragen“.
-- [ ] T054 Datenschutzerklärung ergänzen in app/(standard)/datenschutz/page.tsx nach contracts/datenschutz-text.md: Abschnitte 3, 5, 6 (mit Titel), 7 und 8. `LEGAL_STAND` bleibt.
-- [ ] T055 [P] README-Abschnitt „Hilfe im Organisator-Bereich (RAG)“ in README.md:
+- [X] T053 [P] Test erweitern (rot) in tests/unit/help-privacy-source.test.ts: Ein Abschnitt enthält „Hilfe im Organisator-Bereich“, der Titel von Abschnitt 6 endet auf „KI-Zusammenfassung und Hilfe“, Abschnitt 8 nennt „Hilfe-Fragen“.
+- [X] T054 Datenschutzerklärung ergänzen in app/(standard)/datenschutz/page.tsx nach contracts/datenschutz-text.md: Abschnitte 3, 5, 6 (mit Titel), 7 und 8. `LEGAL_STAND` bleibt.
+- [X] T055 [P] README-Abschnitt „Hilfe im Organisator-Bereich (RAG)“ in README.md:
   - Inhalt: Ablauf, Kosten und Grenzen (20 je Tag, 500 Zeichen).
   - Einrichtung: Migration 0019, `HELP_INDEX_KEY`, `HELP_OPENAI_API_KEY` nur lokal.
   - Befehle `hilfe:index` und `hilfe:pruefen`.
@@ -424,7 +426,7 @@ Dazu kommt Schutz vor Prompt-Injection.
   - Eintrag unter „Weitere Dokumentation“.
 - [ ] T056 Code-Review (`/code-review`) über alle Dateien von 015 (lib/help/, lib/openai-core.ts, app/poll/[token]/help-actions.ts, components/help-box.tsx, scripts/, supabase/migrations/0019_help_chunks.sql) und Behebung der bestätigten Funde.
 - [ ] T057 Gesamtprüfung lokal: `npm test`, `npm run lint`, `npx tsc --noEmit` und `npm run build` grün; quickstart.md Szenarien 1–6 vollständig.
-- [ ] T058 Stand nachtragen in specs/015-rag-hilfe-chat/spec.md (Status) und specs/015-rag-hilfe-chat/tasks.md (Haken, Kalibrierwert, offene Punkte).
+- [X] T058 Stand nachtragen in specs/015-rag-hilfe-chat/spec.md (Status) und specs/015-rag-hilfe-chat/tasks.md (Haken, Kalibrierwert, offene Punkte).
 - [ ] T059 Auslieferung nach quickstart.md „Auslieferung“ (durch den Nutzer bzw. nach Freigabe):
   1. 014/T050 erledigt (Master-Key in Vercel).
   2. Geheimnis-Check des Diffs, Commit, Push, GitHub Actions grün, Vercel-Deploy READY.

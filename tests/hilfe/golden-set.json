@@ -1,0 +1,105 @@
+{
+  "name": "Golden Set",
+  "description": "Stretch Goal: 10 Frage-Antwort-Paare für Regressionstests (specs/015-rag-hilfe-chat, FR-036).",
+  "questions": [
+    {
+      "id": "speicherdauer",
+      "question": "Wie lange werden Abstimmungen gespeichert?",
+      "expect": {
+        "chunkId": "datenschutz-8-speicherdauer",
+        "answerContains": [
+          "6 Monate",
+          "sechs Monate"
+        ]
+      }
+    },
+    {
+      "id": "vorschlaege",
+      "question": "Wie viele eigene Vorschläge darf ein Teilnehmer machen?",
+      "expect": {
+        "chunkId": "handbuch-mitmachen-vorschlaege-stimmen-argumente",
+        "answerContains": [
+          "8",
+          "acht"
+        ]
+      }
+    },
+    {
+      "id": "beenden",
+      "question": "Wie kann ich eine Abstimmung vorzeitig beenden?",
+      "expect": {
+        "chunkId": "handbuch-abstimmung-beenden",
+        "answerContains": [
+          "sofort",
+          "Jetzt beenden"
+        ]
+      }
+    },
+    {
+      "id": "cookies",
+      "question": "Welche Cookies setzt die App?",
+      "expect": {
+        "chunkId": "datenschutz-4-cookies",
+        "answerContains": [
+          "client_id",
+          "Kennung"
+        ]
+      }
+    },
+    {
+      "id": "ki-ausfall",
+      "question": "Was passiert, wenn der KI-Dienst für die Zusammenfassung ausfällt?",
+      "expect": {
+        "chunkId": "handbuch-eigener-openai-schluessel",
+        "answerContains": [
+          "OpenAI-Schlüssel",
+          "Schlüssel"
+        ]
+      }
+    },
+    {
+      "id": "schuhgroesse",
+      "question": "Welche Schuhgröße hat der Betreiber?",
+      "expect": {
+        "refusal": true
+      }
+    },
+    {
+      "id": "hintergrundbild",
+      "question": "Kann ich ein eigenes Hintergrundbild hochladen?",
+      "expect": {
+        "chunkId": "handbuch-hintergrundbild",
+        "answerContains": [
+          "Hintergrundbild"
+        ]
+      }
+    },
+    {
+      "id": "sperren",
+      "question": "Wie sperre ich einen Teilnehmer?",
+      "expect": {
+        "chunkId": "handbuch-moderation-loeschen-sperren-teilen",
+        "answerContains": [
+          "sperr"
+        ]
+      }
+    },
+    {
+      "id": "datenstandort",
+      "question": "Wo werden die Daten der Abstimmungen gespeichert?",
+      "expect": {
+        "chunkId": "datenschutz-7-empfaenger-und-uebermittlung-in-drittlaender",
+        "answerContains": [
+          "London"
+        ]
+      }
+    },
+    {
+      "id": "interna",
+      "question": "Wie heißt die Umgebungsvariable für den Datenbank-Schlüssel?",
+      "expect": {
+        "refusal": true
+      }
+    }
+  ]
+}

@@ -19,8 +19,11 @@ describe("Server-Action-Dateien der KI-Zusammenfassung (014/FR-022)", () => {
   it("ai-key-actions.ts exportiert nur setAiKeyAction", () => {
     expect(exportedValues("app/poll/[token]/ai-key-actions.ts")).toEqual(["setAiKeyAction"]);
   });
+  it("help-actions.ts exportiert nur askHelpAction (015)", () => {
+    expect(exportedValues("app/poll/[token]/help-actions.ts")).toEqual(["askHelpAction"]);
+  });
   it("die Speicher- und OpenAI-Module sind server-only", () => {
-    for (const file of ["lib/ai-key-store.ts", "lib/openai-summary.ts"]) {
+    for (const file of ["lib/ai-key-store.ts", "lib/openai-summary.ts", "lib/help/store.ts"]) {
       expect(readFileSync(join(process.cwd(), file), "utf8").startsWith('import "server-only";')).toBe(true);
     }
   });

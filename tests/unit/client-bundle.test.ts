@@ -6,7 +6,15 @@ import { join } from "node:path";
  * ziehen. Prueft die Kette components/ai-key-form.tsx -> lib/* rekursiv auf
  * Laufzeit-Importe von node:crypto oder den Krypto-/Server-Modulen.
  */
-const FORBIDDEN = [/from "node:crypto"/, /from "@\/lib\/ai-key-crypto"/, /from "@\/lib\/ai-key-store"/, /from "@\/lib\/openai-summary"/];
+const FORBIDDEN = [
+  /from "node:crypto"/,
+  /from "@\/lib\/ai-key-crypto"/,
+  /from "@\/lib\/ai-key-store"/,
+  /from "@\/lib\/openai-summary"/,
+  // 015: OpenAI-Bausteine und Hilfe-Module (ausser den Texten) gehoeren nicht in den Browser.
+  /from "@\/lib\/openai-core"/,
+  /from "@\/lib\/help\/(?!messages")/,
+];
 
 function runtimeImports(file: string): string[] {
   const source = readFileSync(join(process.cwd(), file), "utf8");
@@ -27,6 +35,9 @@ function scan(file: string, seen = new Set<string>()): string[] {
 }
 
 describe("Client-Bundle ohne node:crypto (014)", () => {
+  it("components/help-box.tsx zieht nur die Texte der Hilfe (015)", () => {
+    expect(scan("components/help-box.tsx")).toEqual([]);
+  });
   it("components/ai-key-form.tsx zieht keine Krypto- oder Servermodule", () => {
     expect(scan("components/ai-key-form.tsx")).toEqual([]);
   });

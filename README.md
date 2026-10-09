@@ -81,6 +81,34 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - **Notfall (Master-Key geleakt):** im Supabase-SQL-Editor zuerst `update public.polls set ai_key_revoked_notice = true where id in (select poll_id from public.poll_ai_keys);`, dann `delete from public.poll_ai_keys;` (Reihenfolge wichtig), Master-Key rotieren. Organisatoren sehen im Organisator-Bereich den Hinweis, ihren Key bei OpenAI zu widerrufen; er verschwindet mit dem nächsten gespeicherten Key.
 - Logs: je Anfrage eine Zeile `[ai-summary] result` (ohne Key), dauerhafte Fehler als `[ai-summary] KONFIGURATIONSFEHLER`. Details: [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md)
 
+## Hilfe im Organisator-Bereich (RAG)
+
+- Kasten „Hilfe fragen“ im Organisator-Bereich, nur mit hinterlegtem OpenAI-Key (014), bezahlt über diesen Key.
+- Die Antworten kommen über eine deterministische RAG-Kette:
+  1. Frage einbetten (`text-embedding-3-small`).
+  2. Die Top 4 im Index `public.help_chunks` suchen (Supabase pgvector, `match_help_chunks`).
+  3. Abschnitte unter der Mindest-Ähnlichkeit fallen weg. Bleibt nichts übrig, kommt ohne Modellaufruf die Ablehnung.
+  4. Die Antwort kommt über die Responses API mit JSON-Schema `{found, answer, sources}`. Die Quellen bildet die App aus den Metadaten der Abschnitte.
+- Quellen der Antworten:
+  - [content/hilfe/produkthandbuch.md](content/hilfe/produkthandbuch.md): für Nutzer geschrieben, ohne Interna
+  - die echte Seite `/datenschutz`: gerendert, keine zweite Fassung
+- Grenzen:
+  - Fragen höchstens 500 Zeichen
+  - 5 Fragen je IP in 10 Minuten
+  - **20 je Abstimmung in 24 h**, fail-closed
+- Fragen und Antworten werden nicht gespeichert. Das Log `[help] result` enthält nur Länge, Treffer-IDs, Werte und Dauer.
+- **Index aufbauen** (nur lokal, `.env.local` mit `HELP_INDEX_KEY` und `HELP_OPENAI_API_KEY` – beide **nie** in Vercel):
+  1. Migration `supabase/migrations/0019_help_chunks.sql` anwenden.
+  2. Den SHA-256 von `HELP_INDEX_KEY` in `private.help_index_key` eintragen (Einrichtung siehe [quickstart](specs/015-rag-hilfe-chat/quickstart.md)).
+  3. `npm run hilfe:index`: Nur Neues und Geändertes wird vektorisiert. `-- --dry-run` zeigt die Abschnitte ohne Netzwerk.
+- **Prüfen:**
+  - `npm run hilfe:pruefen` („Test it“: 5 Fragen + 1 unbeantwortbare)
+  - `npm run hilfe:pruefen -- --set golden` (Golden Set: 10 Paare)
+  - `--only <id> --repeat <n>` für Einzelfragen
+- **Nach jeder Änderung an Handbuch oder Datenschutzerklärung:** Deploy, dann `npm run hilfe:index`, dann `npm run hilfe:pruefen -- --set golden`.
+- **Achtung:** Lokal und Production nutzen dieselbe Datenbank – der lokale Aufbau füllt den Index von Production.
+- Details: [specs/015-rag-hilfe-chat](specs/015-rag-hilfe-chat/spec.md)
+
 ## Eigene Kopfzeile
 
 - Kopfzeile: Überschrift mittig, Logo rechts. Der Organisator legt beim Erstellen optional eine eigene Überschrift fest (zugleich Titel im Browser-Tab, ≤ 60 Zeichen, leer = „Stammtisch-Abstimmung“) und kann sie im Organisator-Bereich ändern; dort tauscht er auch das Logo aus (Browser verkleinert auf 512 px, PNG). Gespeichert in `polls.site_title` und `poll_logos`, ausgeliefert über `/poll/{token}/logo?v=…`. Die Kopfzeile kommt aus `app/(standard)/layout.tsx` bzw. `app/poll/[token]/layout.tsx`. Details: [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md)
@@ -136,4 +164,5 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/012-eigene-kopfzeile](specs/012-eigene-kopfzeile/spec.md) — Eigene Überschrift, Tab-Titel und Logo
 - [specs/013-ki-zusammenfassung](specs/013-ki-zusammenfassung/spec.md) — KI-Zusammenfassung über n8n
 - [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md) — OpenAI-Fallback mit eigenem Key des Organisators
+- [specs/015-rag-hilfe-chat](specs/015-rag-hilfe-chat/spec.md) — Hilfe im Organisator-Bereich mit RAG über Handbuch und Datenschutzerklärung
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz

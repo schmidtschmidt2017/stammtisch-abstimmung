@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "jest tests/unit",
-    "test:integration": "jest tests/integration"
+    "test:integration": "jest tests/integration",
+    "hilfe:index": "tsx --tsconfig ./tsconfig.json scripts/hilfe-index.ts",
+    "hilfe:pruefen": "tsx --tsconfig ./tsconfig.json scripts/hilfe-pruefen.ts"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.1.3",
@@ -41,6 +43,7 @@
     "prettier": "^3.4.2",
     "tailwindcss": "^3.4.17",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.2"
   }
 }

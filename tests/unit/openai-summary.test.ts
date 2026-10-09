@@ -54,6 +54,8 @@ describe("classifyOpenAiError (Fehlerzuordnung)", () => {
     [403, { code: "unsupported_country_region_territory" }, "unchanged", undefined, true],
     [403, { code: "other" }, "invalid", "AI_KEY_INVALID", false],
     [404, { code: "model_not_found" }, "model_missing", "AI_KEY_MODEL_MISSING", true],
+    // 015/research.md 9: Projekt-Key ohne Modellzugriff liefert 403 model_not_found.
+    [403, { code: "model_not_found" }, "model_missing", "AI_KEY_MODEL_MISSING", true],
     [429, { type: "insufficient_quota" }, "no_quota", "AI_KEY_NO_QUOTA", false],
     [429, { code: "credit_balance_exhausted" }, "no_quota", "AI_KEY_NO_QUOTA", false],
     [429, { code: "rate_limit_exceeded" }, "unchanged", undefined, false],
