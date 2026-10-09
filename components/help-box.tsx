@@ -22,8 +22,11 @@ const initialState: HelpActionState = {};
  * Produkthandbuch und Datenschutzerklaerung; die Quellen setzt der Server.
  */
 export function HelpBox({ pollToken, hasKey }: { pollToken: string; hasKey: boolean }) {
-  const action = askHelpAction.bind(null, pollToken);
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  // Der vorherige Zustand bleibt im Browser; an den Server geht nur das Formular.
+  const [state, formAction, isPending] = useActionState(
+    (_previous: HelpActionState, formData: FormData) => askHelpAction(pollToken, formData),
+    initialState,
+  );
   const [question, setQuestion] = useState("");
   const ids = { input: useId(), hint: useId(), counter: useId(), error: useId() };
 

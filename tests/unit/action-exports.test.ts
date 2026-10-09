@@ -22,6 +22,10 @@ describe("Server-Action-Dateien der KI-Zusammenfassung (014/FR-022)", () => {
   it("help-actions.ts exportiert nur askHelpAction (015)", () => {
     expect(exportedValues("app/poll/[token]/help-actions.ts")).toEqual(["askHelpAction"]);
   });
+  it("askHelpAction bekommt keinen vorherigen Zustand - alte Fragen und Antworten bleiben im Browser (015/FR-031)", () => {
+    const source = readFileSync(join(process.cwd(), "app/poll/[token]/help-actions.ts"), "utf8");
+    expect(source).toMatch(/export async function askHelpAction\(pollToken: string, formData: FormData\)/);
+  });
   it("die Speicher- und OpenAI-Module sind server-only", () => {
     for (const file of ["lib/ai-key-store.ts", "lib/openai-summary.ts", "lib/help/store.ts"]) {
       expect(readFileSync(join(process.cwd(), file), "utf8").startsWith('import "server-only";')).toBe(true);

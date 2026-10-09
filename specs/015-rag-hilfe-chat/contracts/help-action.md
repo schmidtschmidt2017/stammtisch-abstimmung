@@ -18,9 +18,10 @@ export type HelpActionState = {
 
 export async function askHelpAction(
   pollToken: string,
-  prevState: HelpActionState,
   formData: FormData, // Feld "question"
 ): Promise<HelpActionState>;
+// Kein vorheriger Zustand: Der Kasten ruft die Action ueber eine Huelle im Browser auf
+// (useActionState). Die letzte Frage und Antwort gehen nicht zurueck an den Server.
 ```
 
 `HelpSource` und `HelpError` sind beschrieben in [data-model.md](../data-model.md#7-laufzeit-typen-flüchtig-nie-gespeichert).

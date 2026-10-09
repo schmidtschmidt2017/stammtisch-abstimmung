@@ -11,7 +11,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **Tests**: Pflicht nach `.claude/rules/project-quality.md` und FR-037. Jeder Unit-Test (`tests/unit/`, Jest, ohne Netzwerk) wird zuerst **rot** gesehen, danach folgt der Code. Zusätzlich gibt es Live-Prüfungen mit `npm run hilfe:pruefen` (lokal, nicht in CI) und Browser-Checks wie in 014.
 
-**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build fertig. Migration 0019 angewendet (vom Nutzer im SQL-Editor, Index-Schlüssel eingetragen). Index aufgebaut: 27 Abschnitte, 2. Lauf 0 Embeddings, ohne HELP_INDEX_KEY Exit 1. „Test it“ 6/6, Schuhgröße 10/10 abgelehnt, Golden Set 10/10 mit Suche 8/8; Schwelle auf 0,40 kalibriert. Offen: Browser-Check T037/T042 (das Speichern des Keys im Test-Browser schlug fehl, Ursache noch offen; neue Testabstimmungen sind durch die Bremse 5/Stunde gesperrt), Gegenprobe in T052 (Löschen eines Abschnitts lehnt die Supabase-Verbindung ab), T056, T057, T059. Hinweis zu US2: Die Ablehnungsfälle (T040) entstanden zusammen mit US1; die Tests T038/T039 waren deshalb nicht zuerst rot.
+**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build fertig. Migration 0019 angewendet (vom Nutzer im SQL-Editor, Index-Schlüssel eingetragen). Index aufgebaut: 27 Abschnitte, 2. Lauf 0 Embeddings, ohne HELP_INDEX_KEY Exit 1. „Test it“ 6/6, Schuhgröße 10/10 abgelehnt, Golden Set 10/10 mit Suche 8/8; Schwelle auf 0,40 kalibriert. Browser-Check T037/T042 bestanden (11/11 automatisch, dazu der Nutzer von Hand; das frühere Scheitern lag am Testskript: auch das Mail-Formular hat einen Knopf mode=save). Dabei gefunden und behoben: Der vorherige Zustand (letzte Frage/Antwort) ging bei jeder Frage zurück an den Server und stand im Dev-Log von Next.js; askHelpAction bekommt ihn jetzt nicht mehr. Offen: Gegenprobe in T052 (Löschen eines Abschnitts lehnt die Supabase-Verbindung ab), T056, T057, T059. Hinweis zu US2: Die Ablehnungsfälle (T040) entstanden zusammen mit US1; die Tests T038/T039 waren deshalb nicht zuerst rot.
 
 **Organization**: Nach den User Stories der Spec.
 - **US3 (Index) steht vor US1/US2**, weil es ohne Index nichts zu beantworten gibt. Alle drei sind P1.
@@ -286,7 +286,7 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
   - ohne Key nur der Hinweis `NO_KEY`
 
   Einbinden in components/organizer-box.tsx direkt nach `<AiKeyForm>` mit `hasKey={aiKey !== null}`. Hängt von T029 und T035 ab.
-- [ ] T037 [US1] Lokal im Browser prüfen (quickstart.md Szenario 6, Schritte 1–3, 6 und 8; braucht T022 und einen hinterlegten Key, durch den Nutzer):
+- [X] T037 [US1] Lokal im Browser prüfen (quickstart.md Szenario 6, Schritte 1–3, 6 und 8; braucht T022 und einen hinterlegten Key, durch den Nutzer):
   - ohne Key ein Hinweis
   - mit Key Antwort und Quelle in unter 10 s (SC-004)
   - Teilnehmer ohne Kasten (SC-007)
@@ -325,7 +325,7 @@ Dazu kommt Schutz vor Prompt-Injection.
 
 - [X] T040 [US2] Ablehnungsfälle umsetzen in lib/help/prompt.ts (`parseHelpAnswer`) und lib/help/chain.ts (Schwelle vor dem Antwort-Aufruf, Ablehnungsgründe ins Log). Hängt von T030 und T032 ab.
 - [X] T041 [US2] Ablehnung im Kasten anzeigen in components/help-box.tsx: `HELP_REFUSAL_TEXT`, keine Quellen, „Deine Frage“ bleibt sichtbar.
-- [ ] T042 [US2] Lokal prüfen (quickstart.md Szenario 6, Schritte 4, 5 und 7; braucht T037): Ablehnung ohne Quelle, Eingabe-Hinweise ohne OpenAI-Aufruf (Log ohne `openai`), Bremse `RATE_LIMITED` bei der 6. Frage.
+- [X] T042 [US2] Lokal prüfen (quickstart.md Szenario 6, Schritte 4, 5 und 7; braucht T037): Ablehnung ohne Quelle, Eingabe-Hinweise ohne OpenAI-Aufruf (Log ohne `openai`), Bremse `RATE_LIMITED` bei der 6. Frage.
 
 **Checkpoint**: US1 und US2 gemeinsam sind die auslieferbare Hilfe.
 
@@ -425,7 +425,7 @@ Dazu kommt Schutz vor Prompt-Injection.
   - Merksatz „Nach jeder Doku-Änderung: Deploy → `hilfe:index` → `hilfe:pruefen -- --set golden`“ und Hinweis „ein Supabase-Projekt für lokal und Production“.
   - Eintrag unter „Weitere Dokumentation“.
 - [ ] T056 Code-Review (`/code-review`) über alle Dateien von 015 (lib/help/, lib/openai-core.ts, app/poll/[token]/help-actions.ts, components/help-box.tsx, scripts/, supabase/migrations/0019_help_chunks.sql) und Behebung der bestätigten Funde.
-- [ ] T057 Gesamtprüfung lokal: `npm test`, `npm run lint`, `npx tsc --noEmit` und `npm run build` grün; quickstart.md Szenarien 1–6 vollständig.
+- [X] T057 Gesamtprüfung lokal: `npm test`, `npm run lint`, `npx tsc --noEmit` und `npm run build` grün; quickstart.md Szenarien 1–6 vollständig.
 - [X] T058 Stand nachtragen in specs/015-rag-hilfe-chat/spec.md (Status) und specs/015-rag-hilfe-chat/tasks.md (Haken, Kalibrierwert, offene Punkte).
 - [ ] T059 Auslieferung nach quickstart.md „Auslieferung“ (durch den Nutzer bzw. nach Freigabe):
   1. 014/T050 erledigt (Master-Key in Vercel).

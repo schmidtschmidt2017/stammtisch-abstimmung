@@ -24,7 +24,11 @@ const DEADLINE_MS = 18_000;
 
 export type HelpActionState = { question?: string; answer?: HelpAnswer; error?: HelpError };
 
-export async function askHelpAction(pollToken: string, _prevState: HelpActionState, formData: FormData): Promise<HelpActionState> {
+/**
+ * Ohne vorherigen Zustand: die letzte Frage und Antwort bleiben im Browser und
+ * gehen nicht bei jeder neuen Frage zurueck an den Server (FR-031).
+ */
+export async function askHelpAction(pollToken: string, formData: FormData): Promise<HelpActionState> {
   const deadline = Date.now() + DEADLINE_MS;
   const access = await requireOrganizer(pollToken, "askHelp");
   if (!access.ok) {
