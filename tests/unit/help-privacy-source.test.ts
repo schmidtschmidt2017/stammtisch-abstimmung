@@ -42,3 +42,13 @@ describe("Datenschutzerklaerung nennt die Hilfe (FR-033)", () => {
     expect(sections.find((s) => s.heading.startsWith("7."))?.text).toContain("Frage an die Hilfe");
   });
 });
+
+describe("Datenschutzerklaerung ohne zerrissene Woerter", () => {
+  it("ein Zeilenumbruch nach einem Bindestrich trennt kein Wort (frueher 'Sicherungs- kopien')", () => {
+    const text = sections.map((s) => s.text).join("\n");
+    // Erlaubt bleibt der Ergaenzungsstrich wie in "Vor- und Nachname".
+    const broken = text.match(/\p{L}- (?!und\b|oder\b|bzw\.|sowie\b)\p{Ll}+/gu) ?? [];
+    expect(broken).toEqual([]);
+    expect(sections.find((s) => s.heading === "8. Speicherdauer")?.text).toContain("Sicherungskopien der Datenbank");
+  });
+});

@@ -317,8 +317,8 @@ export default function DatenschutzPage() {
           </li>
           <li>
             Ein hinterlegter OpenAI-Schlüssel wird gelöscht, wenn der
-            Organisator ihn entfernt, spätestens mit der Abstimmung. Sicherungs-
-            kopien der Datenbank legt unser Datenbank-Tarif nicht an.
+            Organisator ihn entfernt, spätestens mit der Abstimmung.
+            Sicherungskopien der Datenbank legt unser Datenbank-Tarif nicht an.
           </li>
         </ul>
       </Section>
