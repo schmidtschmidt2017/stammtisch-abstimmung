@@ -11,7 +11,7 @@ description: "Task list for feature 014 – KI-Zusammenfassung: OpenAI-Fallback 
 
 **Tests**: Pflicht nach `.claude/rules/project-quality.md` („Every feature requires a test“): Jeder Test wird zuerst **rot** gesehen, danach folgt der Code. Browser-Tests mit puppeteer-core gegen `next start` (Skripte im Scratchpad, nicht im Repo).
 
-**Organization**: Nach User Stories der Spec (US1–US6). Stand 2026-10-06: Code, Unit-Tests, Migration und lokale Browser-Tests sind fertig (`[X]`); offen sind der Test mit einem echten OpenAI-Key, der Master-Key in Vercel und das Ausliefern.
+**Organization**: Nach User Stories der Spec (US1–US6). Stand 2026-10-13: ausgeliefert und online geprüft (`[X]`); offen sind nur T044 (optional) und T053 (Testabstimmungen aufräumen, durch den Nutzer).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -80,7 +80,10 @@ description: "Task list for feature 014 – KI-Zusammenfassung: OpenAI-Fallback 
 - [X] T022 [US2] OpenAI-Aufruf (`/v1/responses`, Modell aus `OPENAI_MODEL`, Standard `gpt-6-luna`) umsetzen in lib/openai-summary.ts
 - [X] T023 [US2] Test zuerst (rot) in tests/unit/ai-summary-pipeline.test.ts: Fallback bei missing_env/network/timeout/http/unusable, Zählung genau 1× vor OpenAI, eine Logzeile ohne Key
 - [X] T024 [US2] Fallback-Zweig (Key laden, entschlüsseln, Format prüfen, zählen, OpenAI) umsetzen in lib/ai-summary-fallback.ts
-- [ ] T025 [US2] Test mit echtem OpenAI-Key des Nutzers lokal (n8n nicht erreichbar, Port 3102): Speichern → `SAVED_VALID`/`SAVED_MODEL_MISSING`, Zusammenfassung über OpenAI; damit Modell-ID `gpt-6-luna` und `temperature` klären, bei Bedarf `OPENAI_MODEL` bzw. Bodies in lib/openai-summary.ts anpassen und in specs/014-ki-openai-fallback/spec.md („Offene Punkte“ 1 und 2) nachtragen
+- [X] T025 [US2] Test mit echtem OpenAI-Key des Nutzers lokal (n8n nicht erreichbar, Port 3102): Speichern → `SAVED_VALID`/`SAVED_MODEL_MISSING`, Zusammenfassung über OpenAI; damit Modell-ID `gpt-6-luna` und `temperature` klären, bei Bedarf `OPENAI_MODEL` bzw. Bodies in lib/openai-summary.ts anpassen und in specs/014-ki-openai-fallback/spec.md („Offene Punkte“ 1 und 2) nachtragen
+  - Erledigt 2026-10-13, direkt über lib/openai-summary.ts: Key-Prüfung mit `gpt-6-luna` gültig (1,1 s), Durchlauf mit Einordnung und Zusammenfassung OK (4,9 s, 2 Anfragen).
+  - Im Browser gegen Port 3102 (n8n antwortet 500): echter Key → „funktioniert“ (`SAVED_VALID`), ein Teilnehmer bekommt die Zusammenfassung über OpenAI in 4,4 s (Log: `provider: 'openai'`, 2 request-ids), ohne Anbieter-Namen; der Key wurde danach entfernt.
+  - `temperature` 0 bzw. 0,4 wird angenommen, Bodies und `OPENAI_MODEL` bleiben unverändert (spec.md, Offene Punkte 1 und 2).
 
 **Checkpoint**: Fallback funktioniert mit echtem Key
 
@@ -158,14 +161,18 @@ description: "Task list for feature 014 – KI-Zusammenfassung: OpenAI-Fallback 
 - [X] T047 [P] README (Ablauf, Kosten, n8n abschalten per Redeploy, Rotation, Notfallablauf) in README.md
 - [X] T048 Code-Review mit 15 Agenten (9 Funde bestätigt, 2 widerlegt) und Behebung: eigener Bucket `ai_key_check_ip`, Browser-Paket ohne Krypto (im Build geprüft: 0 Treffer), ein Schreibvorgang je Key-Zeile, vollständige Logzeile, Notfall-Hinweis angezeigt
 - [X] T049 Gesamtprüfung lokal: 237 Unit-Tests, Typprüfung, Lint, Build grün; Browser 200 + 13 Prüfungen grün
-- [ ] T050 Master-Key für Production erzeugen und als sensitive Variable `AI_KEY_ENCRYPTION_KEYS` **nur für Production** in Vercel setzen (nicht Preview, nicht den lokalen Wert)
-- [ ] T051 Geheimnis-Check des Diffs, Commit (Feature 014 inkl. plan.md/tasks.md), Push auf main, GitHub Actions grün, Vercel-Deploy READY
+- [X] T050 Master-Key für Production erzeugen und als sensitive Variable `AI_KEY_ENCRYPTION_KEYS` **nur für Production** in Vercel setzen (nicht Preview, nicht den lokalen Wert)
+  - Erledigt 2026-10-13 vor dem Deploy: neuer Wert im Format `1:<base64 32 Byte>`, anders als lokal, Typ sensitive, nur Production.
+  - Den Wert gibt es nur in Vercel. Geht er verloren oder wird er ohne den alten Wert gewechselt, müssen Organisatoren ihren Key neu eingeben (Hinweis „bitte neu eingeben“). Keys, die lokal gespeichert wurden, sind mit dem lokalen Master-Key verschlüsselt und online ebenfalls neu einzugeben.
+- [X] T051 Geheimnis-Check des Diffs, Commit (Feature 014 inkl. plan.md/tasks.md), Push auf main, GitHub Actions grün, Vercel-Deploy READY
   - 2026-10-09 erledigt:
     - Geheimnis-Check: keine Werte aus `.env.local` im Commit, nur erfundene Test-Keys.
     - Unit-Tests, Lint und Typprüfung grün.
     - Commit **lokal** auf main.
-  - Noch offen: Push, GitHub Actions, Vercel-Deploy. Laut Reihenfolge unten erst nach T050: Ohne Master-Key in Vercel lehnt Production das Speichern von Keys ab (fail-closed).
-- [ ] T052 Online-Check auf vegans.vercel.app: Startseite/Abstimmung 200, n8n-Pfad liefert weiter, Organisator sieht Key-Formular, Teilnehmer nicht; optional mit echtem Key (Formular) prüfen
+  - 2026-10-13 erledigt (zusammen mit 015): Geheimnis-Check erneut über alle 7 Commits (0 echte Werte, nur erfundene Test-Keys), Push `7096f06..0f2c39a`, GitHub Actions grün, Vercel-Deploy READY.
+- [X] T052 Online-Check auf vegans.vercel.app: Startseite/Abstimmung 200, n8n-Pfad liefert weiter, Organisator sieht Key-Formular, Teilnehmer nicht; optional mit echtem Key (Formular) prüfen
+  - Erledigt 2026-10-13: `/`, `/datenschutz` und `/impressum` liefern 200. Der n8n-Pfad liefert (5,5 s, `provider: 'n8n'`). Der Organisator sieht das Key-Formular, der Teilnehmer nicht. Ein echter Key wurde gespeichert („funktioniert“) und wieder entfernt. Die Runtime-Logs enthalten keine Fehler und kein „AI_KEY_ENCRYPTION_KEYS fehlt“.
+  - Beobachtung: Bei 4 Stimmen ordnet n8n die Abstimmung mal als „Klarer Favorit“, mal als „Noch wenig Beteiligung“ ein. Grund ist die Regel im n8n-Prompt („weniger als 3 Stimmen oder kaum Beteiligung“), kein Code-Fehler. Die Daten an n8n sind seit 013 unverändert.
 - [ ] T053 Testabstimmungen „E2E 0…“ in der Datenbank aufräumen (durch den Nutzer im SQL-Editor oder nach Freigabe)
 
 ---
@@ -220,7 +227,7 @@ Task: "tests/unit/ai-summary.test.ts – Meldungen ohne Anbieter"
 
 1. Phase 1 + 2 (Fundament, Migration)
 2. US1 (Verhalten wie 013 bleibt) → validieren
-3. US4 + US2 (Key speichern, Fallback) → mit echtem Key validieren (**T025 offen**)
+3. US4 + US2 (Key speichern, Fallback) → mit echtem Key validieren (T025 erledigt 2026-10-13)
 
 ### Incremental Delivery
 
@@ -232,6 +239,6 @@ Task: "tests/unit/ai-summary.test.ts – Meldungen ohne Anbieter"
 
 ## Notes
 
-- Stand 2026-10-06: 47 von 53 Aufgaben erledigt; offen T025, T044, T050–T053
+- Stand 2026-10-13: 51 von 53 Aufgaben erledigt; offen T044 (optional) und T053 (Aufräumen durch den Nutzer)
 - [P] = andere Dateien, keine Abhängigkeit; [Story] = Rückverfolgung zur User Story
 - Der Key wird nie in den Chat oder ins Repo geschrieben – der Nutzer trägt ihn selbst im Organisator-Bereich ein

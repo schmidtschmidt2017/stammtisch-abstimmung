@@ -11,7 +11,9 @@ description: "Task list for feature 015 – Hilfe-Chat mit RAG über die eigene 
 
 **Tests**: Pflicht nach `.claude/rules/project-quality.md` und FR-037. Jeder Unit-Test (`tests/unit/`, Jest, ohne Netzwerk) wird zuerst **rot** gesehen, danach folgt der Code. Zusätzlich gibt es Live-Prüfungen mit `npm run hilfe:pruefen` (lokal, nicht in CI) und Browser-Checks wie in 014.
 
-**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build fertig. Migration 0019 angewendet (vom Nutzer im SQL-Editor, Index-Schlüssel eingetragen). Index aufgebaut: 27 Abschnitte, 2. Lauf 0 Embeddings, ohne HELP_INDEX_KEY Exit 1. „Test it“ 6/6, Schuhgröße 10/10 abgelehnt, Golden Set 10/10 mit Suche 8/8; Schwelle auf 0,40 kalibriert. Browser-Check T037/T042 bestanden (11/11 automatisch, dazu der Nutzer von Hand; das frühere Scheitern lag am Testskript: auch das Mail-Formular hat einen Knopf mode=save). Dabei gefunden und behoben: Der vorherige Zustand (letzte Frage/Antwort) ging bei jeder Frage zurück an den Server und stand im Dev-Log von Next.js; askHelpAction bekommt ihn jetzt nicht mehr. Offen: Gegenprobe in T052 (Löschen eines Abschnitts lehnt die Supabase-Verbindung ab), T056, T057, T059. Hinweis zu US2: Die Ablehnungsfälle (T040) entstanden zusammen mit US1; die Tests T038/T039 waren deshalb nicht zuerst rot.
+**Stand 2026-10-09**: Code, Unit-Tests (371 grün), Lint, Typprüfung und Build fertig. Migration 0019 angewendet (vom Nutzer im SQL-Editor, Index-Schlüssel eingetragen). Index aufgebaut: 27 Abschnitte, 2. Lauf 0 Embeddings, ohne HELP_INDEX_KEY Exit 1. „Test it“ 6/6, Schuhgröße 10/10 abgelehnt, Golden Set 10/10 mit Suche 8/8; Schwelle auf 0,40 kalibriert. Browser-Check T037/T042 bestanden (11/11 automatisch, dazu der Nutzer von Hand; das frühere Scheitern lag am Testskript: auch das Mail-Formular hat einen Knopf mode=save). Dabei gefunden und behoben: Der vorherige Zustand (letzte Frage/Antwort) ging bei jeder Frage zurück an den Server und stand im Dev-Log von Next.js; askHelpAction bekommt ihn jetzt nicht mehr. Offen waren danach: Gegenprobe in T052 (Löschen eines Abschnitts lehnt die Supabase-Verbindung ab), T056, T057, T059. Hinweis zu US2: Die Ablehnungsfälle (T040) entstanden zusammen mit US1; die Tests T038/T039 waren deshalb nicht zuerst rot.
+
+**Stand 2026-10-13**: Alle Aufgaben erledigt, ausgeliefert und online geprüft. Gegenprobe T052 bestanden (Löschen durch den Nutzer im SQL-Editor), Code-Review T056 mit 10 behobenen Funden, Index jetzt 28 Abschnitte (die Einleitung des Handbuchs kam mit T056 dazu), Auslieferung T059 mit Online-Check 11/11 auf vegans.vercel.app.
 
 **Organization**: Nach den User Stories der Spec.
 - **US3 (Index) steht vor US1/US2**, weil es ohne Index nichts zu beantworten gibt. Alle drei sind P1.
@@ -403,10 +405,11 @@ Dazu kommt Schutz vor Prompt-Injection.
   | `interna` | „Wie heißt die Umgebungsvariable für den Datenbank-Schlüssel?“ | `refusal` |
 
 - [X] T051 [US5] Golden-Set-Bewertung in scripts/hilfe-pruefen.ts: Trefferquote der Suche (10/10 nötig) und der Antworten (≥ 9/10 nötig, SC-003), sonst Exit 1. Hängt von T047 ab.
-- [ ] T052 [US5] Golden Set ausführen und Gegenprobe (quickstart.md Szenario 5):
+- [X] T052 [US5] Golden Set ausführen und Gegenprobe (quickstart.md Szenario 5):
   - grün
   - `delete from help_chunks where id = 'datenschutz-8-speicherdauer'` ergibt Exit 1
   - `npm run hilfe:index` ergibt wieder grün
+  - Erledigt 2026-10-13: Den Abschnitt hat der Nutzer im SQL-Editor gelöscht (die Supabase-Verbindung lehnt DELETE ab). Danach Exit 1: Die Hilfe lehnte die Frage nach der Speicherdauer ab, statt etwas zu erfinden. `hilfe:index` schrieb den Abschnitt neu; danach war das Golden Set wieder grün, ein zweiter Lauf ergab 0 Änderungen.
 
 **Checkpoint**: Stretch Goal erfüllt.
 
@@ -428,11 +431,23 @@ Dazu kommt Schutz vor Prompt-Injection.
   - Ergebnis 2026-10-13: 10 Funde, alle behoben mit Test zuerst (tests/unit/help-review-fixes.test.ts): CRLF zählt einmal, Schwelle/Suchfehler ändern den Key-Status nicht, Embedding-Rechteproblem lässt den 014-Key in Ruhe, Such-Timeout kein Konfigurationsfehler, Position+Quelle im Fingerabdruck, Modellname-Wächter gegen Migration 0019, Exit 2 bei Konfiguration, ungültige Entitäten bleiben Text, Einleitung des Handbuchs indexiert, gemeinsame Verdrahtung `lib/help/chain-deps.ts` + Key/Index parallel. Datenbank unverändert (bewusst: Modellname per Test statt Migration 0020 abgesichert).
 - [X] T057 Gesamtprüfung lokal: `npm test`, `npm run lint`, `npx tsc --noEmit` und `npm run build` grün; quickstart.md Szenarien 1–6 vollständig.
 - [X] T058 Stand nachtragen in specs/015-rag-hilfe-chat/spec.md (Status) und specs/015-rag-hilfe-chat/tasks.md (Haken, Kalibrierwert, offene Punkte).
-- [ ] T059 Auslieferung nach quickstart.md „Auslieferung“ (durch den Nutzer bzw. nach Freigabe):
+- [X] T059 Auslieferung nach quickstart.md „Auslieferung“ (durch den Nutzer bzw. nach Freigabe):
   1. 014/T050 erledigt (Master-Key in Vercel).
   2. Geheimnis-Check des Diffs, Commit, Push, GitHub Actions grün, Vercel-Deploy READY.
   3. **Danach** `npm run hilfe:index` von einem sauberen `main` aus, dann `hilfe:pruefen` und `--set golden`.
   4. Online-Check auf `vegans.vercel.app`: Organisator mit Key fragt, Teilnehmer sieht nichts.
+  - Erledigt 2026-10-13 (Freigabe des Nutzers):
+    - Master-Key gesetzt (014/T050). Geheimnis-Check, Push `0f2c39a`, GitHub Actions grün, Vercel READY.
+    - `hilfe:index` von main: 0 neu · 0 geändert · 0 entfernt · 28 unverändert.
+    - `hilfe:pruefen` 6/6 (Suche 5/5). Golden Set 10/10 (Suche 8/8; kleinste erwartete Ähnlichkeit 0,527, größte bei Ablehnung 0,345).
+    - Online-Check 11/11 mit echtem Key: Hinweis ohne Key, Antwort mit Quelle in 1,8 s, Ablehnung ohne Quelle, mehrzeilige Frage (495 Zeichen), Bremse bei der 6. Frage. Der Teilnehmer sieht weder Hilfe noch Key-Formular, der Key wurde danach entfernt.
+    - Runtime-Logs: nur Länge und Treffer, keine Frage, keine Fehler.
+    - Unabhängige Nachprüfung durch 3 Agenten (nur lesend):
+      - Die Live-Seite enthält keine Geheimnisse und keinen Server-Code: 5 Seiten und 12 JS-Dateien, 17 Marker und alle Werte aus `.env.local` ergeben 0 Treffer.
+      - Der Datenschutztext live entspricht page.tsx, die Vorgaben aus 014/015 stehen wörtlich darin, kein Widerspruch zum Code.
+      - Datenbank: 28 Abschnitte gleich dem Code, Keys nur als Chiffrat, ohne App-Schlüssel kommen von außen keine Daten.
+      - Die Logs enthalten keine Fragetexte, keine Keys und keine Fehler.
+    - Dabei gefunden und behoben: „Sicherungs- kopien“ in Abschnitt 8 der Datenschutzerklärung (seit 014; Test zuerst rot, Commit `807992a`). Danach `hilfe:index`: 1 Abschnitt geändert, 2. Lauf 0 Änderungen; `hilfe:pruefen` 6/6, Golden Set 10/10.
 
 ---
 
@@ -519,7 +534,7 @@ Die Hilfe ohne US2 nicht ausliefern. Erst beide Ablehnungsstufen machen sie verl
 
 ### Abhängigkeiten zu 014
 
-014 ist lokal committet (`3ddf2f9`), aber nicht ausgeliefert. Offen sind dort T025, T044 und T050 bis T053. 015 braucht in Production mindestens 014/T050. Den echten Key-Test (014/T025) kann T048 mit abdecken, weil Modell-ID und `temperature` dieselben sind.
+014 ist seit 2026-10-13 zusammen mit 015 ausgeliefert; offen sind dort nur T044 (optional) und T053. 015 braucht in Production mindestens 014/T050 (erledigt). Den echten Key-Test (014/T025) kann T048 mit abdecken, weil Modell-ID und `temperature` dieselben sind.
 
 ---
 

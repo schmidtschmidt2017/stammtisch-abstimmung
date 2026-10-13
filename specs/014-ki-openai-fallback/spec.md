@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-05
 
-**Status**: Umgesetzt 2026-10-05 (Migration 0018 und Online-Test mit echtem Key stehen aus)
+**Status**: Ausgeliefert 2026-10-13 (umgesetzt ab 2026-10-05, Commit `3ddf2f9`; Migration 0018 angewendet, online geprüft). Offen: optionale Prüfung T044 und die rechtliche Prüfung (Offene Punkte 4)
 
 **Input**: User description: "Die KI-Zusammenfassung läuft derzeit über ein externes n8n. Falls dieses nicht erreichbar sein sollte, was in Zukunft anzunehmen ist, soll über eine KI-API die Zusammenfassung gemacht werden. Es soll automatisch erkannt werden: Wenn die n8n-KI nicht verfügbar ist, soll eine KI-API diese Zusammenfassung liefern. Am besten mit OpenAI, da ich da schon einen Key habe. Jeder, der als Organisator eine Abstimmung initiiert, soll seinen eigenen KI-Key verwenden. Der KI-Key soll dabei irgendwo und irgendwie sicher gespeichert werden."
 
@@ -657,9 +657,9 @@ Ergänzungen in `app/(standard)/datenschutz/page.tsx`:
 
 ## Offene Punkte (vor der Umsetzung klären)
 
-1. **Modell und Preise:** `gpt-6-luna` als Standard und die Preise stammen aus der Recherche der OpenAI-Doku (Oktober 2026). In der Preistabelle prüfen. Das Modell bleibt über `OPENAI_MODEL` austauschbar.
-2. **`temperature` bei Reasoning-Modellen:** Prüfen, ob das Modell mit `reasoning.effort: 'none'` die Werte 0 bzw. 0,4 annimmt. Wenn nicht: weglassen und als Abweichung von n8n vermerken.
+1. **Modell und Preise:** `gpt-6-luna` als Standard und die Preise stammen aus der Recherche der OpenAI-Doku (Oktober 2026). In der Preistabelle prüfen. Das Modell bleibt über `OPENAI_MODEL` austauschbar. – Modell geklärt 2026-10-13 (T025): `gpt-6-luna` besteht die Key-Prüfung und liefert Einordnung und Zusammenfassung; `OPENAI_MODEL` bleibt beim Standard. Die Preise sind nicht erneut geprüft.
+2. ~~**`temperature` bei Reasoning-Modellen**~~ – geklärt 2026-10-13 (T025): Das Modell nimmt mit `reasoning.effort: 'none'` die Werte 0 und 0,4 an. Keine Abweichung von n8n nötig.
 3. ~~**Vercel-Laufzeit**~~ – geklärt: 60 s liegen in jedem Vercel-Tarif im erlaubten Bereich.
 4. **Rechtliche Prüfung** des fertigen Datenschutztextes vor der Veröffentlichung. Die Rollen: Betreiber ist Verantwortlicher für die Übermittlung, Organisator ist Verantwortlicher gegenüber OpenAI.
 5. ~~**Backup-Aufbewahrung**~~ – geklärt: Free-Tarif ohne Backups.
-6. **Migrationen 0017 (korrigiert) und 0018** brauchen die Freigabe bzw. Einspielen im Supabase-SQL-Editor.
+6. ~~**Migrationen 0017 (korrigiert) und 0018**~~ – erledigt: vom Nutzer im Supabase-SQL-Editor eingespielt.
