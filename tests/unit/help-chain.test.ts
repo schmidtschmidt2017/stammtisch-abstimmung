@@ -92,13 +92,13 @@ describe("runHelpChain (US1)", () => {
     expect(deps.search).not.toHaveBeenCalled();
   });
 
-  it("Suche wirft: step search, Konfigurationsfehler, Key gilt als gueltig", async () => {
+  it("Suche wirft: step search, Konfigurationsfehler, Key-Status unveraendert", async () => {
     const { deps } = setup({ search: async () => Promise.reject(new Error("db")) });
     expect(await runHelpChain({ question: "q", deadline: 18_000 }, deps)).toMatchObject({
       ok: false,
       step: "search",
       failure: { kind: "search_failed" },
-      keyEffect: "valid",
+      keyEffect: "unchanged",
       config: true,
     });
   });
@@ -129,7 +129,8 @@ describe("runHelpChain: Ablehnung (US2)", () => {
         { id: "handbuch-wortfilter", similarity: 0.12 },
         { id: "datenschutz-1-verantwortlicher", similarity: 0.29 },
       ],
-      keyEffect: "valid",
+      // Nur das Embedding-Modell wurde benutzt (Code-Review T056).
+      keyEffect: "unchanged",
       requestIds: ["req_e"],
     });
     expect(deps.embed).toHaveBeenCalledTimes(1);

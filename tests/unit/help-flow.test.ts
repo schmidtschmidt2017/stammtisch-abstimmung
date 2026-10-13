@@ -62,10 +62,11 @@ function setup(overrides: Partial<FlowDeps> = {}) {
 const input = { question: QUESTION, deadline: 18_000 };
 
 describe("runHelpQuestion", () => {
-  it("Reihenfolge: Key, Index, Zaehlung, Kette - Antwort mit Quellen", async () => {
+  it("Reihenfolge: Index und Key gleichzeitig, dann Zaehlung, Kette - Antwort mit Quellen", async () => {
     const { deps, order } = setup();
     expect(await runHelpQuestion(input, deps)).toEqual({ ok: true, answer: { kind: "answered", text: ANSWER_TEXT, sources: [{ doc: "datenschutz", docTitle: "Datenschutzerklärung", heading: "8. Speicherdauer", link: "/datenschutz" }] } });
-    expect(order).toEqual(["loadKey", "indexReady", "count", "chain"]);
+    // Seit dem Code-Review starten Index-Abfrage und Key-Laden gleichzeitig (T056).
+    expect(order).toEqual(["indexReady", "loadKey", "count", "chain"]);
     expect(deps.consumePollLimit).toHaveBeenCalledWith("poll-1");
     expect(deps.runChain).toHaveBeenCalledWith({ apiKey: API_KEY, question: QUESTION, deadline: 18_000 });
     expect(deps.setKeyStatus).not.toHaveBeenCalled();

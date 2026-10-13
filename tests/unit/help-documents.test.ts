@@ -18,7 +18,7 @@ describe("parseMarkdownSections", () => {
   const md = [
     "# Produkthandbuch",
     "",
-    "Einleitung, die ignoriert wird.",
+    "Einleitung vor dem ersten Abschnitt.",
     "",
     "## Abstimmung beenden",
     "",
@@ -35,8 +35,9 @@ describe("parseMarkdownSections", () => {
     "Nur der Organisator.",
   ].join("\n");
 
-  it("## ergibt Abschnitte, ### einen Pfad, Text vor dem ersten ## und leere Abschnitte fallen weg", () => {
+  it("## ergibt Abschnitte, ### einen Pfad, Einleitung unter der #-Ueberschrift, leere Abschnitte fallen weg", () => {
     expect(parseMarkdownSections(md)).toEqual([
+      { heading: "Produkthandbuch", text: "Einleitung vor dem ersten Abschnitt." },
       { heading: "Abstimmung beenden", text: "Du kannst das Ende setzen oder sofort beenden.\n\n- Punkt eins\n- Punkt zwei" },
       { heading: "Wortfilter", text: "Text zum Filter." },
       { heading: "Wortfilter › Eigene Wörter", text: "Nur der Organisator." },

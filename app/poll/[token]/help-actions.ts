@@ -7,7 +7,7 @@ import { loadAiKeyRecord, loadMasterKeys, reencryptAiKey, setAiKeyStatus } from 
 import { runHelpChain } from "@/lib/help/chain";
 import { runHelpQuestion } from "@/lib/help/flow";
 import { validateHelpQuestion, type HelpAnswer, type HelpError } from "@/lib/help/messages";
-import { buildHelpAnswerBody, embedTexts, requestHelpAnswer } from "@/lib/help/openai";
+import { createHelpChainDeps } from "@/lib/help/chain-deps";
 import { helpIndexReady, searchHelpChunks } from "@/lib/help/store";
 import { openAiModel } from "@/lib/openai-core";
 import { requireOrganizer } from "@/lib/poll-access";
@@ -61,15 +61,7 @@ export async function askHelpAction(pollToken: string, formData: FormData): Prom
       indexReady: helpIndexReady,
       consumePollLimit: (id) => consumeStrictRateLimit("help_question_poll", { pollId: id }),
       runChain: ({ apiKey, question: asked, deadline: until }) =>
-        runHelpChain(
-          { question: asked, deadline: until },
-          {
-            now: Date.now,
-            embed: (text, timeoutMs) => embedTexts(apiKey, [text], timeoutMs),
-            search: searchHelpChunks,
-            answer: (q, hits, timeoutMs) => requestHelpAnswer(apiKey, buildHelpAnswerBody(q, hits, model), timeoutMs),
-          },
-        ),
+        runHelpChain({ question: asked, deadline: until }, createHelpChainDeps({ apiKey, model, search: searchHelpChunks })),
       setKeyStatus: (id, status, iv) => later(() => setAiKeyStatus(id, status, iv)),
       reencrypt: (id, apiKey, iv, status) => later(() => reencryptAiKey(id, apiKey, iv, status)),
       log: (entry) => later(() => console.info("[help] result", entry)),

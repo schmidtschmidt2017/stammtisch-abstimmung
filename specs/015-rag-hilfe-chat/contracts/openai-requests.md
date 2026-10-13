@@ -105,14 +105,18 @@ Grundlage ist `classifyOpenAiError` aus `lib/openai-core.ts` (014), ergänzt um 
 | Schritt | Antwort von OpenAI | `keyEffect` | Organisator-Fehler | Konfigurationslog |
 |---|---|---|---|---|
 | beide | Netzwerk, Timeout | unverändert | – (`UNAVAILABLE`) | nein |
-| beide | 401 | `invalid` | `AI_KEY_INVALID` | nein |
+| Antwort | 401 | `invalid` | `AI_KEY_INVALID` | nein |
+| Embedding | 401 `invalid_api_key` | `invalid` | `AI_KEY_INVALID` | nein |
+| Embedding | 401 sonst (z. B. fehlende Rechte eines Projekt-Keys) | **unverändert** | `EMBEDDING_MODEL_MISSING` | nein |
 | beide | 403 `unsupported_country_region_territory` | unverändert | – | ja |
 | beide | 429 mit `insufficient_quota` bzw. Abrechnungs-Code | `no_quota` | `AI_KEY_NO_QUOTA` | nein |
 | beide | 429 sonst, 5xx | unverändert | – | nein |
 | beide | 400 | unverändert | – | ja |
 | Embedding | 403/404 `model_not_found` | **unverändert** | `EMBEDDING_MODEL_MISSING` | nein |
-| Embedding | 403 sonst | `invalid` | `AI_KEY_INVALID` | nein |
+| Embedding | 403 sonst | **unverändert** | `EMBEDDING_MODEL_MISSING` | nein |
 | Antwort | 403/404 `model_not_found` | `model_missing` | `AI_KEY_MODEL_MISSING` | ja (Modell-ID) |
 | Antwort | 403 sonst | `invalid` | `AI_KEY_INVALID` | nein |
+
+*Geändert nach dem Code-Review (T056, 2026-10-13): Ein Zugriffsproblem nur beim Embedding ändert den gemeinsamen Key aus 014 nicht (research.md 9). Eine Ablehnung an der Schwelle und ein Suchfehler lassen den Key-Status ebenfalls unverändert, weil das Antwort-Modell dabei nicht benutzt wurde. Ein Timeout der Suche ist kein Konfigurationsfehler.*
 
 Geloggt werden nur Status, `code`, `type`, `x-request-id`, `error.name` und die Dauer. Nie geloggt werden Body, `message` oder `cause`, denn die 401-Meldung enthält Teile des Keys.

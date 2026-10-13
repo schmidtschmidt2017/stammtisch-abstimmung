@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { HELP_MIN_SIMILARITY, runHelpChain } from "@/lib/help/chain";
-import { buildHelpAnswerBody, embedTexts, requestHelpAnswer } from "@/lib/help/openai";
+import { createHelpChainDeps } from "@/lib/help/chain-deps";
 import { evaluateQuestion, validateQuestionSet, type Question, type QuestionRun, type QuestionSet } from "@/lib/help/question-sets";
 import { searchHelpChunksWith } from "@/lib/help/search";
 import { openAiModel } from "@/lib/openai-core";
@@ -56,7 +56,12 @@ async function main(): Promise<void> {
   }
 
   const { HELP_OPENAI_API_KEY, APP_DB_KEY } = requireEnv(["HELP_OPENAI_API_KEY", "APP_DB_KEY"], 2);
-  const db = createScriptDbClient({ "x-app-db-key": APP_DB_KEY });
+  const db = createScriptDbClient({ "x-app-db-key": APP_DB_KEY }, 2);
+  const chainDeps = createHelpChainDeps({
+    apiKey: HELP_OPENAI_API_KEY,
+    model: openAiModel(),
+    search: (vector, count, timeoutMs) => searchHelpChunksWith(db, vector, count, timeoutMs),
+  });
   const model = openAiModel();
   console.log(`${set.name} · ${questions.length} Frage(n) × ${repeat} · Modell ${model} · Schwelle ${HELP_MIN_SIMILARITY}\n`);
 
@@ -69,15 +74,8 @@ async function main(): Promise<void> {
 
   for (const question of questions) {
     for (let round = 1; round <= repeat; round++) {
-      const result = await runHelpChain(
-        { question: question.question, deadline: Date.now() + DEADLINE_MS },
-        {
-          now: Date.now,
-          embed: (text, timeoutMs) => embedTexts(HELP_OPENAI_API_KEY, [text], timeoutMs),
-          search: (vector, count, timeoutMs) => searchHelpChunksWith(db, vector, count, timeoutMs),
-          answer: (q, hits, timeoutMs) => requestHelpAnswer(HELP_OPENAI_API_KEY, buildHelpAnswerBody(q, hits, model), timeoutMs),
-        },
-      );
+      // Dieselbe Verdrahtung wie die App (FR-018).
+      const result = await runHelpChain({ question: question.question, deadline: Date.now() + DEADLINE_MS }, chainDeps);
       const run: QuestionRun = result.ok
         ? result.outcome === "answered"
           ? { outcome: "answered", text: result.text, sources: result.sources, hits: result.hits }

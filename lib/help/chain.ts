@@ -41,7 +41,8 @@ export type HelpChainResult =
       outcome: "refused";
       reason: "threshold" | "model" | "no_valid_source";
       hits: HitLog[];
-      keyEffect: "valid";
+      /** threshold: nur das Embedding-Modell wurde benutzt -> "unchanged" (Review). */
+      keyEffect: "valid" | "unchanged";
       requestIds: string[];
     }
   | {
@@ -70,14 +71,18 @@ export async function runHelpChain(input: { question: string; deadline: number }
   let found: HelpHit[];
   try {
     found = await deps.search(embedded.vectors[0], HELP_TOP_K, timeout(HELP_SEARCH_TIMEOUT_MS));
-  } catch {
-    return { ok: false, step: "search", failure: { kind: "search_failed" }, keyEffect: "valid", config: true, hits: [], requestIds };
+  } catch (error) {
+    // Zeitueberschreitung ist kein Konfigurationsfehler, alles andere (z. B. Migration fehlt) schon.
+    const name = (error as Error)?.name;
+    const timedOut = name === "TimeoutError" || name === "AbortError";
+    return { ok: false, step: "search", failure: { kind: "search_failed" }, keyEffect: "unchanged", config: !timedOut, hits: [], requestIds };
   }
   const hits = found.map((hit) => ({ id: hit.id, similarity: hit.similarity }));
 
   // Stufe 1 (FR-013): nichts aehnlich genug -> ablehnen, ohne das Sprachmodell zu fragen.
   const usable = found.filter((hit) => hit.similarity >= HELP_MIN_SIMILARITY).slice(0, HELP_TOP_K);
-  if (!usable.length) return { ok: true, outcome: "refused", reason: "threshold", hits, keyEffect: "valid", requestIds };
+  // Nur das Embedding-Modell wurde benutzt - ueber das Antwort-Modell sagt das nichts (Review).
+  if (!usable.length) return { ok: true, outcome: "refused", reason: "threshold", hits, keyEffect: "unchanged", requestIds };
 
   if (remaining() < HELP_MIN_ANSWER_REMAINING_MS) {
     return { ok: false, step: "answer", failure: { kind: "deadline" }, keyEffect: "valid", config: false, hits, requestIds };

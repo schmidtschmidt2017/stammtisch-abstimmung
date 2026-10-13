@@ -30,7 +30,7 @@ app/(standard)/datenschutz/      ┘   (Überschrift,     (ID, Index,     (+ emb
 | `text` | string | Inhalt ohne Überschrift, Absätze mit Leerzeile getrennt, Aufzählungen als „- …“, ohne Markup |
 
 - `parseMarkdownSections(md)`:
-  - `# Titel` und Text vor dem ersten `##` werden ignoriert.
+  - Text vor dem ersten `##` wird unter der `#`-Überschrift als eigener Abschnitt indexiert (geändert nach dem Code-Review T056; vorher ignoriert).
   - Leere Abschnitte werden übersprungen.
 - `htmlToSections(html)`:
   - je `<section>…</section>` ein Abschnitt
@@ -79,6 +79,8 @@ app/(standard)/datenschutz/      ┘   (Überschrift,     (ID, Index,     (+ emb
 | `chunk_index` | `integer` | `>= 0` |
 | `content` | `text` | 1–6000 Zeichen |
 | `content_hash` | `text` | `~ '^[0-9a-f]{64}$'` |
+
+*`content_hash` = sha256(Modell + Inhalt + `chunk_index` + `source`), seit dem Code-Review T056: verschobene Abschnitte gelten als geändert und bekommen ihre neue Position.*
 | `embedding_model` | `text` | 1–100 Zeichen |
 | `embedding` | `extensions.vector(1536)` | `not null` |
 | `updated_at` | `timestamptz` | `default now()`, nur bei Anlegen/Ersetzen gesetzt |

@@ -12,6 +12,8 @@ const markdown = readFileSync(join(process.cwd(), "content/hilfe/produkthandbuch
 const sections = parseMarkdownSections(markdown);
 
 const HEADINGS = [
+  // Einleitung unter der #-Ueberschrift wird seit dem Code-Review (T056) mit indexiert.
+  "Produkthandbuch – Stammtisch-Abstimmung",
   "Überblick",
   "Abstimmung erstellen und teilen",
   "Organisator und Admin-Link",
@@ -57,7 +59,7 @@ describe("Produkthandbuch (content/hilfe/produkthandbuch.md)", () => {
     expect(markdown.split(/\r?\n/).filter((line) => /^# /.test(line))).toHaveLength(1);
   });
 
-  it("hat die 16 Abschnitte in dieser Reihenfolge, jeder <= 3000 Zeichen", () => {
+  it("hat Einleitung + 16 Abschnitte in dieser Reihenfolge, jeder <= 3000 Zeichen", () => {
     expect(sections.map((s) => s.heading)).toEqual(HEADINGS);
     for (const section of sections) {
       expect(section.text.length).toBeLessThanOrEqual(3000);

@@ -59,7 +59,8 @@ export const HELP_MESSAGES: Record<HelpError, string> = {
 export function validateHelpQuestion(
   raw: unknown,
 ): { ok: true; question: string } | { ok: false; error: "QUESTION_EMPTY" | "QUESTION_TOO_LONG" } {
-  const question = typeof raw === "string" ? raw.trim() : "";
+  // Formulare schicken Zeilenumbrueche als CRLF - wie im Zaehler im Browser nur einmal zaehlen.
+  const question = typeof raw === "string" ? raw.replace(/\r\n?/g, "\n").trim() : "";
   if (!/[\p{L}\p{N}]/u.test(question)) return { ok: false, error: "QUESTION_EMPTY" };
   if (question.length > HELP_MAX_QUESTION_LENGTH) return { ok: false, error: "QUESTION_TOO_LONG" };
   return { ok: true, question };

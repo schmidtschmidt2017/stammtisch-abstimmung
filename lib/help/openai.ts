@@ -46,6 +46,16 @@ export function classifyHelpOpenAiError(
   if (step === "embedding" && (status === 403 || status === 404) && code === "model_not_found") {
     return { keyEffect: "unchanged", organizerError: "EMBEDDING_MODEL_MISSING", config: false };
   }
+  // Fehlende Rechte nur fuer Embeddings (eingeschraenkter Projekt-Key): der Key kann fuer die
+  // Zusammenfassung trotzdem taugen. Nur ein wirklich ungueltiger Key wird invalid (Review).
+  if (
+    step === "embedding" &&
+    (status === 401 || status === 403) &&
+    code !== "invalid_api_key" &&
+    code !== "unsupported_country_region_territory"
+  ) {
+    return { keyEffect: "unchanged", organizerError: "EMBEDDING_MODEL_MISSING", config: false };
+  }
   return classifyOpenAiError(status, body);
 }
 

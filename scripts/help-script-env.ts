@@ -34,11 +34,11 @@ export function requireEnv(names: string[], exitCode = 1): Record<string, string
 }
 
 /** Supabase mit Anon-Key und Kopfeintraegen (x-app-db-key / x-help-index-key). */
-export function createScriptDbClient(headers: Record<string, string>): SupabaseClient {
-  const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } = requireEnv([
-    "NEXT_PUBLIC_SUPABASE_URL",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  ]);
+export function createScriptDbClient(headers: Record<string, string>, configExitCode = 1): SupabaseClient {
+  const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } = requireEnv(
+    ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"],
+    configExitCode,
+  );
   return createClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     global: { headers },
     auth: { persistSession: false, autoRefreshToken: false },

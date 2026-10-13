@@ -40,8 +40,11 @@ export function slugify(heading: string): string {
 }
 
 /** sha256(Modell + "\n" + Inhalt): gleicher Text = kein neues Embedding (FR-009). */
-export function contentHash(content: string): string {
-  return createHash("sha256").update(`${HELP_EMBEDDING_MODEL}\n${content}`, "utf8").digest("hex");
+export function contentHash(content: string, meta?: { chunkIndex: number; source: string }): string {
+  // Position und Quelle gehoeren dazu, sonst blieben verschobene Abschnitte mit
+  // alter chunk_index im Index stehen (Code-Review T056).
+  const position = meta ? `\n${meta.chunkIndex}\n${meta.source}` : "";
+  return createHash("sha256").update(`${HELP_EMBEDDING_MODEL}\n${content}${position}`, "utf8").digest("hex");
 }
 
 /** Greedy packen: Teile so gross wie moeglich, aber <= max. */
@@ -92,7 +95,7 @@ export function chunkDocument(doc: HelpDocument, sections: HelpSection[]): HelpC
         heading: section.heading,
         chunkIndex: chunks.length,
         content,
-        contentHash: contentHash(content),
+        contentHash: contentHash(content, { chunkIndex: chunks.length, source: doc.source }),
       });
     });
   }

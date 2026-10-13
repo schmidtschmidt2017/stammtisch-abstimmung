@@ -424,7 +424,8 @@ Dazu kommt Schutz vor Prompt-Injection.
   - Befehle `hilfe:index` und `hilfe:pruefen`.
   - Merksatz „Nach jeder Doku-Änderung: Deploy → `hilfe:index` → `hilfe:pruefen -- --set golden`“ und Hinweis „ein Supabase-Projekt für lokal und Production“.
   - Eintrag unter „Weitere Dokumentation“.
-- [ ] T056 Code-Review (`/code-review`) über alle Dateien von 015 (lib/help/, lib/openai-core.ts, app/poll/[token]/help-actions.ts, components/help-box.tsx, scripts/, supabase/migrations/0019_help_chunks.sql) und Behebung der bestätigten Funde.
+- [X] T056 Code-Review (`/code-review`) über alle Dateien von 015 (lib/help/, lib/openai-core.ts, app/poll/[token]/help-actions.ts, components/help-box.tsx, scripts/, supabase/migrations/0019_help_chunks.sql) und Behebung der bestätigten Funde.
+  - Ergebnis 2026-10-13: 10 Funde, alle behoben mit Test zuerst (tests/unit/help-review-fixes.test.ts): CRLF zählt einmal, Schwelle/Suchfehler ändern den Key-Status nicht, Embedding-Rechteproblem lässt den 014-Key in Ruhe, Such-Timeout kein Konfigurationsfehler, Position+Quelle im Fingerabdruck, Modellname-Wächter gegen Migration 0019, Exit 2 bei Konfiguration, ungültige Entitäten bleiben Text, Einleitung des Handbuchs indexiert, gemeinsame Verdrahtung `lib/help/chain-deps.ts` + Key/Index parallel. Datenbank unverändert (bewusst: Modellname per Test statt Migration 0020 abgesichert).
 - [X] T057 Gesamtprüfung lokal: `npm test`, `npm run lint`, `npx tsc --noEmit` und `npm run build` grün; quickstart.md Szenarien 1–6 vollständig.
 - [X] T058 Stand nachtragen in specs/015-rag-hilfe-chat/spec.md (Status) und specs/015-rag-hilfe-chat/tasks.md (Haken, Kalibrierwert, offene Punkte).
 - [ ] T059 Auslieferung nach quickstart.md „Auslieferung“ (durch den Nutzer bzw. nach Freigabe):

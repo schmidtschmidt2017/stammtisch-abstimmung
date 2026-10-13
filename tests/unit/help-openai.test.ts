@@ -68,11 +68,14 @@ describe("Embeddings (US3)", () => {
 
 describe("classifyHelpOpenAiError (contracts/openai-requests.md 3)", () => {
   it.each([
-    ["embedding", 401, {}, "invalid", "AI_KEY_INVALID", false],
+    // Seit dem Code-Review: fehlende Embedding-Rechte lassen den gemeinsamen Key in Ruhe,
+    // nur ein wirklich ungueltiger Key (invalid_api_key) wird invalid.
+    ["embedding", 401, {}, "unchanged", "EMBEDDING_MODEL_MISSING", false],
+    ["embedding", 401, { code: "invalid_api_key" }, "invalid", "AI_KEY_INVALID", false],
     ["embedding", 429, { type: "insufficient_quota" }, "no_quota", "AI_KEY_NO_QUOTA", false],
     ["embedding", 403, { code: "model_not_found" }, "unchanged", "EMBEDDING_MODEL_MISSING", false],
     ["embedding", 404, { code: "model_not_found" }, "unchanged", "EMBEDDING_MODEL_MISSING", false],
-    ["embedding", 403, { code: "other" }, "invalid", "AI_KEY_INVALID", false],
+    ["embedding", 403, { code: "other" }, "unchanged", "EMBEDDING_MODEL_MISSING", false],
     ["embedding", 403, { code: "unsupported_country_region_territory" }, "unchanged", undefined, true],
     ["embedding", 400, {}, "unchanged", undefined, true],
     ["embedding", 503, {}, "unchanged", undefined, false],

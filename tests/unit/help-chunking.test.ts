@@ -50,10 +50,13 @@ describe("chunkDocument", () => {
       heading: "8. Speicherdauer",
       content: "Datenschutzerklärung – 8. Speicherdauer\n\n6 Monate.",
     });
+    // Fingerabdruck = Modell + Inhalt + Position + Quelle (Code-Review T056).
     expect(chunks[1].contentHash).toBe(
-      createHash("sha256").update(`${HELP_EMBEDDING_MODEL}\n${chunks[1].content}`).digest("hex"),
+      createHash("sha256")
+        .update(`${HELP_EMBEDDING_MODEL}\n${chunks[1].content}\n1\napp/(standard)/datenschutz/page.tsx`)
+        .digest("hex"),
     );
-    expect(contentHash(chunks[1].content)).toBe(chunks[1].contentHash);
+    expect(contentHash(chunks[1].content, { chunkIndex: 1, source: chunks[1].source })).toBe(chunks[1].contentHash);
   });
 
   it("teilt lange Abschnitte an Absatzgrenzen in Teile <= 3000 Zeichen (-2, -3 ...)", () => {

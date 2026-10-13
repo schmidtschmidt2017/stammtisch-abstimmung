@@ -55,6 +55,9 @@ export async function runHelpQuestion(input: { question: string; deadline: numbe
   };
   const fail = (error: HelpError, skipReason: string) => done({ ok: false, error }, { skipReason });
 
+  // Key und Index-Zustand unabhaengig voneinander - gleichzeitig abfragen (Code-Review T056).
+  // indexReady wirft nie (Fehler = false), darum keine unbehandelte Ablehnung bei fruehem Ende.
+  const ready = deps.indexReady();
   const loaded = await deps.loadKey();
   if (!loaded) return fail("NO_KEY", "no_key");
   const { pollId, record } = loaded;
@@ -79,7 +82,7 @@ export async function runHelpQuestion(input: { question: string; deadline: numbe
     else if (status) await deps.setKeyStatus(pollId, status, record.iv);
   };
 
-  if (!(await deps.indexReady())) {
+  if (!(await ready)) {
     deps.configError({ source: "help", reason: "index_empty_or_unreadable" });
     await writeKey();
     return fail("UNAVAILABLE", "index_not_ready");

@@ -46,9 +46,14 @@ export function parseMarkdownSections(markdown: string): HelpSection[] {
   };
 
   for (const raw of markdown.replace(/\r\n?/g, "\n").split("\n")) {
+    const h1 = raw.match(/^#\s+(.+?)\s*$/);
     const h2 = raw.match(/^##\s+(.+?)\s*$/);
     const h3 = raw.match(/^###\s+(.+?)\s*$/);
-    if (h3 && top) {
+    // Einleitung vor dem ersten ## kommt unter die Hauptueberschrift (Code-Review T056).
+    if (h1 && !top) {
+      flush();
+      current = { heading: h1[1], lines: [] };
+    } else if (h3 && top) {
       flush();
       current = { heading: `${top} › ${h3[1]}`, lines: [] };
     } else if (h2 && !raw.startsWith("###")) {
@@ -69,7 +74,8 @@ function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
     if (code[0] === "#") {
       const value = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-      return Number.isFinite(value) ? String.fromCodePoint(value) : match;
+      // Ausserhalb von Unicode wuerde String.fromCodePoint werfen - dann als Text stehen lassen.
+      return Number.isInteger(value) && value >= 0 && value <= 0x10ffff ? String.fromCodePoint(value) : match;
     }
     return ENTITIES[code.toLowerCase()] ?? match;
   });
