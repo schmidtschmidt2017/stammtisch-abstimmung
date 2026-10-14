@@ -51,7 +51,7 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 ## Organisator und Limits
 
 - Beim Erstellen bekommt der Organisator neben dem Teilnahme-Link einen **Admin-Link** (`/poll/{token}/admin/{schlüssel}`). Wer ihn öffnet, ist auf diesem Gerät Organisator (Cookie `admin_<token>`)
-- In der Datenbank steht nur der SHA-256-Hash des Schlüssels (`polls.admin_key_hash`), weil `polls` für den Anon-Key lesbar ist
+- In der Datenbank steht nur der SHA-256-Hash des Schlüssels (`polls.admin_key_hash`), im Klartext nirgends. (Ursprünglich, weil `polls` für den Anon-Key lesbar war; seit Feature 005, Migration `0009_lock_api.sql`, liefert der Anon-Key ohne App-Schlüssel keine Daten mehr.) Wie die App den Organisator erkennt: [docs/organisator-rechte.md](docs/organisator-rechte.md)
 - Mitglieder: höchstens **8 eigene Vorschläge** je Abstimmung und **10 Contra- + 10 Pro-Argumente** je Vorschlag. Der Organisator ist unbegrenzt. Abstimmungen ohne `admin_key_hash` (vor Feature 004 angelegt) bleiben ohne Limits
 - Grenzwerte in [lib/limits.ts](lib/limits.ts); Details: [specs/004-organisator-limits](specs/004-organisator-limits/spec.md)
 
@@ -166,3 +166,4 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - [specs/014-ki-openai-fallback](specs/014-ki-openai-fallback/spec.md) — OpenAI-Fallback mit eigenem Key des Organisators
 - [specs/015-rag-hilfe-chat](specs/015-rag-hilfe-chat/spec.md) — Hilfe im Organisator-Bereich mit RAG über Handbuch und Datenschutzerklärung
 - [DESIGN.md](DESIGN.md) — Design-Tokens und Layout-Referenz
+- [docs/organisator-rechte.md](docs/organisator-rechte.md) — Organisator-Rechte: wie die App ohne Login den Organisator erkennt, vom Admin-Link bis zur Datenbank
