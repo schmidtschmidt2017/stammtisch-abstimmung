@@ -14,6 +14,7 @@ import { AiSummaryButton } from "@/components/ai-summary-button";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 import { getPollBranding } from "@/lib/poll-branding";
+import { PARTICIPATION_LINK_HINT } from "@/lib/participation-link";
 
 import { getPoll } from "./actions";
 
@@ -83,7 +84,15 @@ export default async function PollPage({
       <BlockedNotice />
 
       {/* Teilnahme-Link zum Teilen nur fuer den Organisator (2026-09-29) */}
-      {viewer.isOrganizer && <CopyLinkButton pollToken={token} />}
+      {viewer.isOrganizer && (
+        <section aria-labelledby="participation-link-heading" className="mt-4">
+          <h2 id="participation-link-heading" className="text-sm font-bold text-ink">
+            Teilnahme-Link
+          </h2>
+          <p className="mt-1 text-xs text-inkmute">{PARTICIPATION_LINK_HINT}</p>
+          <CopyLinkButton pollToken={token} />
+        </section>
+      )}
 
       {adminKey && poll.moderation && (
         <OrganizerBox
