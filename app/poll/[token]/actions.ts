@@ -29,6 +29,14 @@ import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 import type { OrganizerDenial } from "@/lib/access-rules";
+import {
+  canChangeVoteVisibility,
+  onlyOwnOptionIds,
+  parseVoteVisibility,
+  readVoteVisibility,
+  votersByOption,
+  type VoteVisibility,
+} from "@/lib/vote-visibility";
 
 export interface PollOption {
   id: string;
@@ -42,6 +50,8 @@ export interface PollOption {
   isMine: boolean;
   /** 009: Organisator darf den Verfasser sperren. */
   canBlock: boolean;
+  /** 016/FR-002: Namen der Abstimmenden - nur bei offenen Abstimmungen, sonst null. */
+  voters: string[] | null;
 }
 
 /** 004: Rolle des aktuellen Browsers in dieser Abstimmung. */
@@ -77,6 +87,10 @@ export interface PollData {
   aiKeyRevokedNotice: boolean;
   /** 011: Stand des eigenen Hintergrundbilds (fuer ?v=), null = Standard. */
   backgroundVersion: string | null;
+  /** 016: offen oder geheim. */
+  voteVisibility: VoteVisibility;
+  /** 016/FR-005: nur fuer den Organisator - darf noch umgestellt werden (keine Stimme). */
+  canChangeVoteVisibility: boolean;
 }
 
 export type GetPollResult = { poll: PollData } | { error: "NOT_FOUND" };
@@ -112,7 +126,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -139,8 +153,12 @@ export async function getPoll(
 
   const { data: votes } = await supabase
     .from("votes")
-    .select("option_id, client_id")
+    .select("option_id, client_id, display_name")
     .in("option_id", optionIds.length ? optionIds : [EMPTY_UUID]);
+
+  // 016: bei geheimen Abstimmungen bleiben die Namen hier auf dem Server.
+  const voteVisibility = readVoteVisibility(poll.vote_visibility);
+  const voters = votersByOption(votes ?? [], voteVisibility, censor);
 
   // 002: Argumente samt Zustimmungen in einer Abfrage. Die Client-ID des
   // Verfassers verlaesst den Server nie - nur das abgeleitete isMine.
@@ -191,6 +209,7 @@ export async function getPoll(
         role === "organizer" &&
         Boolean(option.created_by_client_id) &&
         option.created_by_client_id !== clientId,
+      voters: voteVisibility === "open" ? (voters.get(option.id) ?? []) : null,
     };
   });
 
@@ -249,6 +268,8 @@ export async function getPoll(
       aiKey: role === "organizer" ? await getAiKeyView(poll.id) : null,
       aiKeyRevokedNotice: role === "organizer" ? await getAiKeyRevokedNotice(poll.id) : false,
       backgroundVersion: background ? String(Date.parse(background.updated_at)) : null,
+      voteVisibility,
+      canChangeVoteVisibility: role === "organizer" && canChangeVoteVisibility((votes ?? []).length),
     },
   };
 }
@@ -464,7 +485,9 @@ export async function saveVotesAction(
     .eq("poll_id", poll.id);
 
   const allOptionIds = (options ?? []).map((option) => option.id);
-  const checkedIds = new Set(formData.getAll("optionIds").map(String));
+  // 016/FR-007: nur Vorschlaege dieser Abstimmung - fremde IDs (z. B. aus
+  // einer anderen Abstimmung) werden ignoriert.
+  const checkedIds = new Set(onlyOwnOptionIds(formData.getAll("optionIds").map(String), allOptionIds));
 
   const { data: existingVotes } = await supabase
     .from("votes")
@@ -505,6 +528,55 @@ export async function saveVotesAction(
 
   revalidatePath(`/poll/${pollToken}`);
   return {};
+}
+
+export interface SetVoteVisibilityState {
+  ok?: true;
+  error?: "VOTES_EXIST" | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 016/FR-005: Organisator stellt zwischen offen und geheim um - nur solange
+ * die Abstimmung noch keine einzige Stimme hat (der Server prueft selbst).
+ */
+export async function setVoteVisibilityAction(
+  pollToken: string,
+  _prevState: SetVoteVisibilityState,
+  formData: FormData,
+): Promise<SetVoteVisibilityState> {
+  const voteVisibility = parseVoteVisibility(formData.get("voteVisibility"));
+  const access = await requireOrganizer(pollToken, "setVoteVisibility");
+  if (!access.ok) {
+    return { error: access.error };
+  }
+  const { supabase, poll } = access;
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const { data: options, error: optionsError } = await supabase
+    .from("options")
+    .select("id")
+    .eq("poll_id", poll.id);
+  const optionIds = (options ?? []).map((option) => option.id);
+  const { count, error: countError } = await supabase
+    .from("votes")
+    .select("id", { count: "exact", head: true })
+    .in("option_id", optionIds.length ? optionIds : [EMPTY_UUID]);
+  if (optionsError || countError || count === null) {
+    return { error: "UNKNOWN" };
+  }
+  if (!canChangeVoteVisibility(count)) {
+    return { error: "VOTES_EXIST" };
+  }
+
+  const { error } = await supabase.from("polls").update({ vote_visibility: voteVisibility }).eq("id", poll.id);
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
+
+  revalidatePath(`/poll/${pollToken}`);
+  return { ok: true };
 }
 
 export interface SetPollEndState {

@@ -12,6 +12,7 @@ import { blockAuthorAction, deleteOptionAction } from "@/app/poll/[token]/modera
 import { cn } from "@/lib/utils";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { VOTE_VISIBILITY_NOTICE, type VoteVisibility } from "@/lib/vote-visibility";
 
 const initialState: SaveVotesState = {};
 
@@ -33,12 +34,15 @@ export function OptionList({
   options,
   limitsApply,
   isOrganizer = false,
+  voteVisibility,
 }: {
   pollToken: string;
   options: PollOption[];
   limitsApply: boolean;
   /** 009: Loeschen und Sperren anbieten. */
   isOrganizer?: boolean;
+  /** 016/FR-004: Hinweis offen/geheim ueber der Liste. */
+  voteVisibility: VoteVisibility;
 }) {
   const router = useRouter();
   const [moderationNotice, setModerationNotice] = useState<string | null>(null);
@@ -95,6 +99,7 @@ export function OptionList({
 
   return (
     <div className="mt-4 space-y-3">
+      <p className="text-xs font-medium text-inkmute">{VOTE_VISIBILITY_NOTICE[voteVisibility]}</p>
       {options.map((option) => {
         const barWidth = Math.round((option.voteCount / maxVotes) * 100);
         return (
@@ -146,6 +151,12 @@ export function OptionList({
                   style={{ width: `${barWidth}%` }}
                 />
               </div>
+              {/* 016/FR-002: offene Abstimmung - wer dafuer gestimmt hat */}
+              {option.voters && option.voters.length > 0 && (
+                <p className="mt-1.5 break-words text-xs text-inkmute">
+                  Gestimmt: {option.voters.join(", ")}
+                </p>
+              )}
             </label>
 
             {isOrganizer && (

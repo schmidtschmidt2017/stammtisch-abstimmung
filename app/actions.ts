@@ -10,6 +10,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { generateToken } from "@/lib/token";
 import { isValidTitle } from "@/lib/validation";
+import { parseVoteVisibility } from "@/lib/vote-visibility";
 
 export interface CreatePollState {
   error?:
@@ -66,6 +67,9 @@ export async function createPoll(
     endsAt = end.toISOString();
   }
 
+  // 016/FR-001: offen oder geheim, Standard offen.
+  const voteVisibility = parseVoteVisibility(formData.get("voteVisibility"));
+
   // 005/FR-005: hoechstens 5 neue Abstimmungen je IP und Stunde.
   if (!(await consumeRateLimit("poll_create"))) {
     return { error: "RATE_LIMITED" };
@@ -77,7 +81,14 @@ export async function createPoll(
 
   const { data: poll, error: pollError } = await supabase
     .from("polls")
-    .insert({ title, token, admin_key_hash: hashAdminKey(adminKey), ends_at: endsAt, site_title: siteTitle.value })
+    .insert({
+      title,
+      token,
+      admin_key_hash: hashAdminKey(adminKey),
+      ends_at: endsAt,
+      site_title: siteTitle.value,
+      vote_visibility: voteVisibility,
+    })
     .select("id, token")
     .single();
 

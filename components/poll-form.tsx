@@ -90,6 +90,26 @@ export function PollForm() {
         </p>
       </div>
 
+      {/* 016/FR-001: offen ist vorausgewaehlt */}
+      <fieldset className="space-y-1.5">
+        <legend className="text-sm font-medium text-ink">Wer sieht, wofür abgestimmt wurde?</legend>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="radio" name="voteVisibility" value="open" defaultChecked className="mt-1 accent-accent" />
+          <span>
+            <b>Offen</b> – bei jedem Vorschlag steht, wer dafür gestimmt hat.
+          </span>
+        </label>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="radio" name="voteVisibility" value="secret" className="mt-1 accent-accent" />
+          <span>
+            <b>Geheim</b> – alle sehen nur die Anzahl der Stimmen.
+          </span>
+        </label>
+        <p className="text-xs text-inkmute">
+          Im Organisator-Bereich änderbar, bis die erste Stimme abgegeben ist.
+        </p>
+      </fieldset>
+
       <div className="space-y-1.5">
         <Label>Startoptionen</Label>
         {Array.from({ length: optionCount }).map((_, index) => (

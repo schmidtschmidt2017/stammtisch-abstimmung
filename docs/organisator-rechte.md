@@ -55,6 +55,7 @@ Rollen gibt es nur im Server-Code von Next.js. Die Datenbank kennt keine Rollen:
 | Ende setzen, verschieben, entfernen, sofort beenden (auch wieder öffnen) | `requireOrganizer("setPollEnd")` | `app/poll/[token]/actions.ts#setPollEndAction` |
 | Mail-Adresse für die Ergebnis-Mail | `requireOrganizer("setOrganizerEmail")` | `app/poll/[token]/actions.ts#setOrganizerEmailAction` |
 | Überschrift und Tab-Titel | `requireOrganizer("setSiteTitle")`, die Länge wird vorher geprüft | `app/poll/[token]/actions.ts#setSiteTitleAction` |
+| Offen oder geheim (016) | `requireOrganizer("setVoteVisibility")`, danach nur wenn die Abstimmung noch keine Stimme hat | `app/poll/[token]/actions.ts#setVoteVisibilityAction` |
 | Eigene Filterwörter | `requireOrganizer("setPollWord")` | `app/poll/[token]/actions.ts#setPollWordAction` |
 | Vorschlag löschen | `requireOrganizer("deleteOption")` | `app/poll/[token]/moderation-actions.ts#deleteOptionAction` |
 | Argument löschen | `requireOrganizer("moderateDeleteArgument")` | `app/poll/[token]/moderation-actions.ts#moderateDeleteArgumentAction` |
@@ -102,16 +103,16 @@ Die Ergebnis-Mail verschickt ein pg_cron-Job alle 2 Minuten. Dabei ruft die Date
 - Jede exportierte Server Action ist ein öffentlicher Endpunkt und lässt sich per POST direkt aufrufen, auch wenn die Oberfläche den Knopf nur dem Organisator zeigt. Darum prüft jede Action selbst.
 - Bei einer Organisator-Aktion `requireOrganizer` aufrufen, bevor irgendetwas passiert.
 - Bei einer schreibenden Teilnehmer-Aktion `checkWriteAccess` aufrufen.
-- Jede übergebene ID an die Abstimmung binden, so wie es `app/poll/[token]/argument-actions.ts#optionBelongsToPoll` und die Moderation tun. Genau das fehlt in `saveVotesAction` (Punkt 1 unten).
+- Jede übergebene ID an die Abstimmung binden, so wie es `app/poll/[token]/argument-actions.ts#optionBelongsToPoll` und die Moderation tun. Seit 016 tut das auch `saveVotesAction` (Punkt 1 unten).
 - Server Actions vergleichen in Next.js den Origin- mit dem Host-Header (Schutz vor CSRF). Für Route Handler beschreibt die Doku diesen Schutz nicht. Die Bild-Routen (POST, DELETE) schützt nur SameSite=Lax des Admin-Cookies.
 
 ## Grenzen und offene Punkte
 
-1. **Gefunden: Stimmen über eine andere Abstimmung (offen).** `app/poll/[token]/actions.ts#saveVotesAction` prüft „beendet“ und „gesperrt“ nur für die Abstimmung A aus der Adresse. Ob die angekreuzten Vorschlags-IDs zu A gehören, prüft sie nicht; mit den Vorschlägen von A abgeglichen wird nur beim Löschen.
+1. **Gefunden und seit 016 behoben: Stimmen über eine andere Abstimmung.** Jetzt übernimmt `saveVotesAction` nur noch IDs aus A (`lib/vote-visibility.ts#onlyOwnOptionIds`, mit Test). Die Beschreibung bleibt zur Nachvollziehbarkeit stehen: `app/poll/[token]/actions.ts#saveVotesAction` prüft „beendet“ und „gesperrt“ nur für die Abstimmung A aus der Adresse. Ob die angekreuzten Vorschlags-IDs zu A gehören, prüft sie nicht; mit den Vorschlägen von A abgeglichen wird nur beim Löschen.
    - **Die Datenbank fängt das auch nicht ab:** `votes` hat keine Spalte für die Abstimmung, und der Fremdschlüssel prüft nur, dass es den Vorschlag gibt (`supabase/migrations/0003_votes.sql`). RLS prüft nur den App-Schlüssel, Trigger gibt es keine.
    - **So geht es:** Die IDs einer Abstimmung B stehen in ihrer Seite (Wert der Checkboxen in `components/option-list.tsx`), auch nach dem Ende und für Gesperrte. Wer den Link von B hat, kann mit den Entwicklerwerkzeugen des Browsers über eine offene Abstimmung A in B abstimmen. A kann auch eine selbst angelegte Abstimmung sein. Das klappt auch, wenn B beendet ist oder er dort gesperrt ist.
    - **Folgen:** Die Stimme zählt im Ergebnis und in der Ergebnis-Mail von B. Über A lässt sie sich nicht zurücknehmen; der Organisator von B kann sie nur zusammen mit dem ganzen Vorschlag löschen.
-   - **Abhilfe:** nur IDs aus A zulassen, wie es `optionBelongsToPoll` für Argumente schon tut, mit Test.
+   - **Abhilfe (umgesetzt in 016):** nur IDs aus A zulassen, wie es `optionBelongsToPoll` für Argumente schon tut, mit Test.
 2. **Die Teilnehmer-Kennung ist nicht fälschungssicher** (bewusst, es gibt kein Login). Die Cookies sind weder signiert noch httpOnly. Wer sie löscht oder von Hand setzt, ist für die App eine neue Person:
    - Er umgeht Sperre und Limits.
    - Er kann mehrfach abstimmen.
@@ -123,7 +124,7 @@ Die Ergebnis-Mail verschickt ein pg_cron-Job alle 2 Minuten. Dabei ruft die Date
    - die Bild-Routen: `X-Content-Type-Options: nosniff`
 
    Das Risiko ist klein: Die Cookies sind SameSite=Lax und gehen in einem fremden iframe nicht mit, und die App gibt Texte der Teilnehmer nie als HTML aus.
-5. **Die Prüfung ist nicht zentral erzwungen:** Jede neue Aktion muss die Regeln oben selbst einhalten; Punkt 1 ist genau so eine Lücke.
+5. **Die Prüfung ist nicht zentral erzwungen:** Jede neue Aktion muss die Regeln oben selbst einhalten; Punkt 1 war genau so eine Lücke.
    - Die Unit-Tests decken die reinen Regeln ab (`lib/access-rules.ts`), nicht die Verdrahtung in den Actions.
    - Die Integrationstests sprechen die Datenbank direkt an, nicht die Actions.
 6. **Alte Abstimmungen ohne Hash** (vor Feature 004; am 14.10.2026 noch 12 vom 22. und 23.09.2026) haben keinen Organisator: keine Moderation, kein Ende, keine Ergebnis-Mail, und die Limits für Teilnehmer gelten dort nicht. Die Löschung nach 6 Monaten entfernt die letzte nach dem 23.03.2027.

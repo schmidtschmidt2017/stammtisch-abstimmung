@@ -8,7 +8,7 @@ Mit der Stammtisch-Abstimmung entscheidet eine Gruppe gemeinsam, zum Beispiel ü
 
 ## Abstimmung erstellen und teilen
 
-Auf der Startseite legst du eine neue Abstimmung an: einen Titel, die ersten Vorschläge und deinen Namen als Organisator. Optional bestimmst du Datum und Uhrzeit, zu der die Abstimmung endet (deutsche Zeit), und eine eigene Überschrift.
+Auf der Startseite legst du eine neue Abstimmung an: einen Titel, die ersten Vorschläge und deinen Namen als Organisator. Optional bestimmst du Datum und Uhrzeit, zu der die Abstimmung endet (deutsche Zeit), und eine eigene Überschrift. Außerdem wählst du, ob die Abstimmung offen ist (bei jedem Vorschlag steht, wer dafür gestimmt hat – das ist voreingestellt) oder geheim (alle sehen nur die Anzahl der Stimmen). Ändern kannst du das im Organisator-Bereich, bis die erste Stimme abgegeben ist.
 
 Danach bekommst du zwei Links:
 
@@ -27,7 +27,7 @@ Teilnehmer können eigene Vorschläge ergänzen, für Vorschläge stimmen und zu
 
 Damit es übersichtlich bleibt, gelten für Teilnehmer Grenzen: höchstens 8 eigene Vorschläge je Abstimmung und je Vorschlag höchstens 10 Contra- und 10 Pro-Argumente. Die Seite zeigt an, wie viele noch möglich sind. Der Organisator ist nicht begrenzt.
 
-Bei Stimmen und Zustimmungen sehen alle nur die Anzahl, nicht wer abgestimmt hat. Eigene Beiträge sind leicht hervorgehoben und mit „(du)“ markiert.
+Bei einer offenen Abstimmung steht bei jedem Vorschlag, wer dafür gestimmt hat; bei einer geheimen sehen alle nur die Anzahl der Stimmen. Über der Liste steht, welche Art es ist. Bei Zustimmungen zu Argumenten sieht man immer nur die Anzahl. Eigene Beiträge sind leicht hervorgehoben und mit „(du)“ markiert.
 
 ## Abstimmung beenden
 
@@ -37,7 +37,7 @@ Ab dem Ende nimmt die Abstimmung keine Einträge mehr an. Die Seite sperrt sich 
 
 ## Ergebnis-Mail
 
-Im Organisator-Bereich kannst du freiwillig deine E-Mail-Adresse hinterlegen. Nur du siehst sie. Nach dem Ende der Abstimmung bekommst du genau eine Mail mit der Rangliste und den Argumenten. Beendest du die Abstimmung mit „Jetzt beenden“, geht die Mail sofort raus. Die Adresse kannst du jederzeit wieder entfernen.
+Im Organisator-Bereich kannst du freiwillig deine E-Mail-Adresse hinterlegen. Nur du siehst sie. Nach dem Ende der Abstimmung bekommst du genau eine Mail mit der Rangliste und den Argumenten, bei einer offenen Abstimmung auch mit den Namen derer, die je Vorschlag gestimmt haben. Beendest du die Abstimmung mit „Jetzt beenden“, geht die Mail sofort raus. Die Adresse kannst du jederzeit wieder entfernen.
 
 ## Automatisch aktualisieren
 

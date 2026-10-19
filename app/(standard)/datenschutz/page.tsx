@@ -177,8 +177,14 @@ export default function DatenschutzPage() {
         <p>
           <strong>Wer sieht was:</strong> Alle, die den Link der Abstimmung
           haben, sehen Titel, Optionen und Argumente mit dem Anzeigenamen der
-          Person, die sie geschrieben hat. Bei Stimmen und Zustimmungen wird
-          nur die Anzahl angezeigt, nicht wer abgestimmt oder zugestimmt hat.
+          Person, die sie geschrieben hat. Bei Zustimmungen zu Argumenten wird
+          nur die Anzahl angezeigt. Bei Stimmen legt der Organisator fest, ob
+          die Abstimmung offen oder geheim ist; das steht vor dem Abstimmen
+          über der Liste. Bei einer offenen Abstimmung steht bei jeder Option
+          der Anzeigename aller, die dafür gestimmt haben, und der Organisator
+          bekommt diese Namen auch in der Ergebnis-Mail, falls er eine Adresse
+          hinterlegt hat. Bei einer geheimen Abstimmung wird nur die Anzahl
+          angezeigt, nicht wer abgestimmt hat.
         </p>
         <p>
           Zweck ist die Durchführung der Abstimmung. Rechtsgrundlage ist Art. 6

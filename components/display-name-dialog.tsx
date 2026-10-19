@@ -11,6 +11,7 @@ import { AI_PROVIDER_NOTICE } from "@/lib/legal";
 import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
 import { POLL_END_MESSAGES } from "@/lib/poll-end";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
+import type { VoteVisibility } from "@/lib/vote-visibility";
 
 const initialState: SetDisplayNameState = {};
 
@@ -18,7 +19,14 @@ const initialState: SetDisplayNameState = {};
  * US-B2 AC1: Fragt vor jeder weiteren Interaktion nach einem Anzeigenamen,
  * solange noch keiner fuer diese Abstimmung gespeichert ist.
  */
-export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
+export function DisplayNameDialog({
+  pollToken,
+  voteVisibility,
+}: {
+  pollToken: string;
+  /** 016/FR-004: vor der ersten Stimme sagen, ob andere sie sehen. */
+  voteVisibility: VoteVisibility;
+}) {
   const action = setDisplayNameAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
 
@@ -34,7 +42,11 @@ export function DisplayNameDialog({ pollToken }: { pollToken: string }) {
       <Label htmlFor="displayName">Bitte gib zuerst deinen Namen ein</Label>
       <p className="text-xs text-inkmute">
         Erst danach kannst du Vorschläge machen und abstimmen. Dein Name
-        erscheint bei deinen Optionen. Kein Konto nötig.
+        erscheint bei deinen Optionen
+        {voteVisibility === "open"
+          ? " – und weil die Abstimmung offen ist, auch bei den Vorschlägen, für die du stimmst."
+          : ". Die Abstimmung ist geheim: Wofür du stimmst, sieht niemand."}{" "}
+        Kein Konto nötig.
       </p>
       <form action={formAction} onSubmit={handleSubmit} className="mt-2 flex flex-wrap gap-2">
         <Input

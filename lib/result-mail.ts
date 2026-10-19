@@ -18,6 +18,8 @@ export interface ResultOption {
   createdByName: string;
   voteCount: number;
   arguments: ResultArgument[];
+  /** 016/FR-006: nur bei offenen Abstimmungen - Namen der Abstimmenden. */
+  voters?: string[];
 }
 
 export interface PollResult {
@@ -60,6 +62,9 @@ export function buildResultEmail(result: PollResult) {
     textLines.push(
       `${index + 1}. ${singleLine(option.text)} – ${plural(option.voteCount, "Stimme", "Stimmen")} (von ${singleLine(option.createdByName)})`,
     );
+    if (option.voters?.length) {
+      textLines.push(`   Gestimmt: ${option.voters.map(singleLine).join(", ")}`);
+    }
     for (const argument of option.arguments) {
       textLines.push(
         `   ${argument.side === "contra" ? "− Contra" : "+ Pro"}: ${singleLine(argument.text)} – ${plural(argument.agreementCount, "Zustimmung", "Zustimmungen")} (von ${singleLine(argument.createdByName)})`,
@@ -83,11 +88,14 @@ export function buildResultEmail(result: PollResult) {
             )
             .join("")}</ul>`
         : "";
+      const voters = option.voters?.length
+        ? `<div style="color:#444;font-size:13px">Gestimmt: ${option.voters.map(escapeHtml).join(", ")}</div>`
+        : "";
       return `<li style="margin-bottom:10px"><strong>${escapeHtml(option.text)}</strong> – ${plural(
         option.voteCount,
         "Stimme",
         "Stimmen",
-      )} <span style="color:#666">(von ${escapeHtml(option.createdByName)})</span>${args}</li>`;
+      )} <span style="color:#666">(von ${escapeHtml(option.createdByName)})</span>${voters}${args}</li>`;
     })
     .join("");
 

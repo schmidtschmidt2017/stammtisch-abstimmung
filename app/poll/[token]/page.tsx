@@ -99,13 +99,15 @@ export default async function PollPage({
           aiKey={poll.aiKey}
           aiKeyRevokedNotice={poll.aiKeyRevokedNotice}
           siteTitle={branding.customTitle}
+          voteVisibility={poll.voteVisibility}
+          canChangeVoteVisibility={poll.canChangeVoteVisibility}
           hasLogo={Boolean(branding.logoVersion)}
         />
       )}
 
       {/* 006/FR-005: nach dem Ende alles ohne Namensabfrage ansehen. */}
       {!identity.displayName && !poll.ended ? (
-        <DisplayNameDialog pollToken={token} />
+        <DisplayNameDialog pollToken={token} voteVisibility={poll.voteVisibility} />
       ) : (
         <>
           {/* 013: KI-Zusammenfassung ueber n8n, fuer alle Teilnehmer */}
@@ -115,6 +117,7 @@ export default async function PollPage({
             options={poll.options}
             limitsApply={viewer.limitsApply}
             isOrganizer={viewer.isOrganizer}
+            voteVisibility={poll.voteVisibility}
           />
           <OptionAddForm
             pollToken={token}

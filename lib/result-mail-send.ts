@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { loadCensor } from "@/lib/censor-words";
 import { buildResultEmail, type ResultOption } from "@/lib/result-mail";
 import { createClient } from "@/lib/supabase/server";
+import { readVoteVisibility, votersByOption, type VoteVisibility } from "@/lib/vote-visibility";
 
 /**
  * 007: Faellige Ergebnis-Mails verschicken (FR-004, FR-007). Aufgerufen vom
@@ -18,7 +19,11 @@ function pollUrl(token: string): string {
   return `${site}/poll/${token}`;
 }
 
-async function loadOptions(supabase: SupabaseClient, pollId: string): Promise<ResultOption[]> {
+async function loadOptions(
+  supabase: SupabaseClient,
+  pollId: string,
+  visibility: VoteVisibility,
+): Promise<ResultOption[]> {
   const { data: options, error } = await supabase
     .from("options")
     .select("id, text, created_by_name, created_at")
@@ -31,7 +36,7 @@ async function loadOptions(supabase: SupabaseClient, pollId: string): Promise<Re
   const inIds = ids.length ? ids : [EMPTY_UUID];
 
   const [{ data: votes, error: votesError }, { data: args, error: argsError }] = await Promise.all([
-    supabase.from("votes").select("option_id").in("option_id", inIds),
+    supabase.from("votes").select("option_id, display_name").in("option_id", inIds),
     supabase
       .from("arguments")
       .select("option_id, side, text, created_by_name, argument_agreements(id)")
@@ -41,7 +46,11 @@ async function loadOptions(supabase: SupabaseClient, pollId: string): Promise<Re
     throw votesError ?? argsError;
   }
 
+  // 016/FR-006: Namen der Abstimmenden nur bei offenen Abstimmungen.
+  const voters = votersByOption(votes ?? [], visibility, (name) => name);
+
   return (options ?? []).map((option) => ({
+    voters: voters.get(option.id),
     text: option.text,
     createdByName: option.created_by_name,
     voteCount: (votes ?? []).filter((vote) => vote.option_id === option.id).length,
@@ -76,7 +85,7 @@ export async function sendDueResultMails({ pollId }: { pollId?: string } = {}) {
     claim = claim.eq("id", pollId);
   }
   const { data: claimed, error } = await claim.select(
-    "id, token, title, ends_at, organizer_email, result_mail_attempts",
+    "id, token, title, ends_at, organizer_email, result_mail_attempts, vote_visibility",
   );
   if (error) {
     console.error("Ergebnis-Mails: Vormerken fehlgeschlagen", error);
@@ -89,8 +98,10 @@ export async function sendDueResultMails({ pollId }: { pollId?: string } = {}) {
     try {
       // 008/FR-001: auch die Mail zeigt Filterwoerter nur mit Sternchen.
       const censor = await loadCensor(supabase, poll.id);
-      const options = (await loadOptions(supabase, poll.id)).map((option) => ({
+      const visibility = readVoteVisibility(poll.vote_visibility);
+      const options = (await loadOptions(supabase, poll.id, visibility)).map((option) => ({
         ...option,
+        voters: option.voters?.map(censor),
         text: censor(option.text),
         createdByName: censor(option.createdByName),
         arguments: option.arguments.map((argument) => ({

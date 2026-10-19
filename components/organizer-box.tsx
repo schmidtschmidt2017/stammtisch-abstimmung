@@ -11,6 +11,8 @@ import { ShareSummary } from "@/components/share-summary";
 import { BlockedList } from "@/components/blocked-list";
 import { ImageUpload } from "@/components/image-upload";
 import { SiteTitleForm } from "@/components/site-title-form";
+import { VoteVisibilityForm } from "@/components/vote-visibility-form";
+import type { VoteVisibility } from "@/lib/vote-visibility";
 import { CensorWordsList } from "@/components/censor-words-list";
 import type { CensorWords } from "@/lib/censor-words";
 
@@ -32,6 +34,8 @@ export function OrganizerBox({
   hasLogo,
   aiKey,
   aiKeyRevokedNotice,
+  voteVisibility,
+  canChangeVoteVisibility,
 }: {
   pollToken: string;
   adminKey: string;
@@ -54,6 +58,9 @@ export function OrganizerBox({
   /** 014: Hinweis und Status des OpenAI-Keys, null = keiner. */
   aiKey: AiKeyView | null;
   aiKeyRevokedNotice: boolean;
+  /** 016: offen/geheim und ob noch umgestellt werden darf (keine Stimme). */
+  voteVisibility: VoteVisibility;
+  canChangeVoteVisibility: boolean;
 }) {
   return (
     <section
@@ -76,6 +83,7 @@ export function OrganizerBox({
         nur den Teilnahme-Link oben.
       </p>
       <ShareSummary text={moderation.summaryText} ended={ended} />
+      <VoteVisibilityForm pollToken={pollToken} voteVisibility={voteVisibility} canChange={canChangeVoteVisibility} />
       <PollEndForm pollToken={pollToken} endsAt={endsAt} />
       <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
       <AiKeyForm pollToken={pollToken} aiKey={aiKey} revokedNotice={aiKeyRevokedNotice} />
