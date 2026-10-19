@@ -11,5 +11,5 @@
 - [X] T009 Ergebnis-Mail mit Namen bei offenen Abstimmungen
 - [X] T010 Datenschutzerklärung, Produkthandbuch, docs/organisator-rechte.md
 - [X] T011 Prüfung: Typprüfung, Lint, 467 Unit-Tests grün; Browsertest am Build 16/16 (offen, geheim ohne Namen im HTML, Umstellen, fester Zustand nach der ersten Stimme, fremde ID nachweislich gesendet und ignoriert)
-- [ ] T012 Auslieferung: Push auf main, Vercel, Online-Check
-- [ ] T013 Hilfe-Index neu aufbauen (`npm run hilfe:index`) und `npm run hilfe:pruefen`
+- [X] T012 Auslieferung: Push auf main (b6e38e5), CI grün, Vercel live; Online-Check: bestehende Abstimmung vom 18.10. zeigt „Geheime Abstimmung“ ohne Namen
+- [X] T013 Hilfe-Index neu aufgebaut (4 Abschnitte geändert, 28 gesamt), `npm run hilfe:pruefen` 6/6 bestanden

@@ -2,7 +2,7 @@
 
 **Feature Branch**: direkt auf `main` (wie 006–015)
 **Created**: 2026-10-19
-**Status**: In Umsetzung
+**Status**: Ausgeliefert 2026-10-19 (Commit b6e38e5, Migration 0020 eingespielt, online geprüft)
 **Input**: User description: "Baue an dem Projekt selber jetzt die Sache mit der Einstellung zur Auswahl der Abstimmung ein, ob sie geheim sein soll oder ob die Namen bei der Abstimmung für alle angezeigt werden, was sie abgestimmt haben." Hintergrund: Feldtest mit dem Veganen Stammtisch am 18.10.2026 – „Nächstes Feature soll sein, dass der Organisator der Abstimmung in den Einstellungen vor Beginn wählen kann, ob eine Abstimmung geheim ist, oder ob jeder sehen kann, für was er selber und die anderen abgestimmt haben."
 
 ## Mit dem Nutzer abgestimmt (2026-10-19)
