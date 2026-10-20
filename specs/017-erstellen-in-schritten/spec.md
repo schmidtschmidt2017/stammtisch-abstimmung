@@ -2,7 +2,7 @@
 
 **Feature Branch**: direkt auf `main` (wie 006–016)
 **Created**: 2026-10-20
-**Status**: Ausgeliefert 2026-10-20 (Commit b97e003, online geprüft); Hilfe-Index noch nicht neu aufgebaut
+**Status**: Ausgeliefert 2026-10-20 (Commit b97e003, online geprüft, Hilfe-Index neu aufgebaut)
 **Input**: User description: "Baue die Organizer-Seite zum Erstellen der Abstimmung so um, dass die Sachen, die eingegeben werden sollen, sinnvoll, übersichtlicher und einfacher auf mehrere Seiten verteilt werden. Zwischen den Seiten soll hin- und hergeschaltet werden. Baue gerne selber Ideen ein."
 
 ## Ausgangslage
