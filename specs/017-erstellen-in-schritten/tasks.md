@@ -1,0 +1,25 @@
+# Tasks: Abstimmung in Schritten erstellen (017)
+
+- [X] T001 Spec mit Schritten, gesetzten Standards und Anforderungen (spec.md)
+- [X] T002 Test zuerst (rot): `tests/unit/poll-wizard.test.ts` – Schrittreihenfolge, Prüfung je Schritt, Sperre nach vorne / freies Zurück, Fehler → Schritt (alle Fehlercodes von `CreatePollState`, per `Record` auch in der Typprüfung), doppelte Vorschläge, Schnellwahl mit festem Zeitpunkt (inkl. Zeitumstellung am 25.10.2026, kurz nach Mitternacht, Jahreswechsel), Zusammenfassung, Quelltext-Prüfung von `components/poll-form.tsx` (nutzt `lib/poll-wizard`, sendet alle sechs Feldnamen, `onSubmit` + `startTransition`) – schlug ohne `lib/poll-wizard.ts` fehl
+- [X] T003 `lib/poll-wizard.ts` – reine Regeln ohne React: `WIZARD_STEPS`, `validateStep`, `firstInvalidStep`, `canGoTo`, `navigate`, `stepForError`, `findDuplicateOptions`, `removeOptionAt`, `endPresets`, `describeEnd`, `summarizePoll`, `WIZARD_ERROR_MESSAGES`
+- [X] T004 `components/poll-wizard-steps.tsx` – Schrittanzeige (klickbar, `aria-current="step"`, auf dem Handy nur Nummern, Fortschrittsbalken) und die fünf Schritte; inaktive Schritte mit `hidden` im DOM
+- [X] T005 `components/poll-form.tsx` – kontrollierter Zustand, Navigation (Zurück/Weiter, „Zur Prüfung“ nach „Ändern“), Enter = Weiter, Fokus auf die Überschrift beim Schrittwechsel, Live-Prüfung nach einem Fehlversuch, Serverfehler → Schritt, Absenden weiter per `onSubmit` + `startTransition`
+- [X] T006 Startseite: Untertitel nennt die fünf Schritte (`app/(standard)/page.tsx`)
+- [X] T007 Produkthandbuch (Abschnitt „Abstimmung erstellen und teilen“) und README angepasst
+- [X] T008 Prüfung: Typprüfung, Lint, 518 Unit-Tests grün (47 neu); Browsertest am Dev-Server mit Edge headless bei 360 px und 800 px je 51/51 (ohne Absenden – lokal = Produktions-DB)
+- [ ] T009 Hilfe-Index neu aufbauen (`npm run hilfe:index`, trifft die Produktions-DB) und `npm run hilfe:pruefen` – erst nach Freigabe/Auslieferung (Produkthandbuch nach den Prüfbefunden nochmals ergänzt: Zurück-Taste/-Geste, Datum immer mit Uhrzeit)
+- [ ] T010 Auslieferung: Commit und Push auf main, online prüfen
+- [X] T011 Unabhängige Prüfung (14 Befunde) am Code nachvollzogen und eingearbeitet:
+  - Befund 1 (hoch): „Weiter“ und „Erstellen“ waren dasselbe `<button>`, nur der `type` wechselte. Ein echter Klick, Tipp oder Enter auf „Weiter“ in Schritt 4 schickte die Abstimmung ab, ohne dass „Prüfen“ zu sehen war. Mit echten Maus- und Tastaturereignissen in Edge nachgestellt (POST blockiert). Behoben mit getrennten Elementen (`key="next"` / `key="create"`), Regressionstest im Quelltext; Browsertest danach ohne POST
+  - Befund 2: Datum ohne Uhrzeit galt als „kein Ende“ → `validity.badInput` fließt als `WizardChecks` in Prüfung, Navigation, Vor-Taste und Absenden (FR-016); „Kein Ende“ leert das halbe Feld und ist bei halber Eingabe nicht gedrückt
+  - Befund 3 und 8: Meldungen direkt am Feld (Titel, Ende, Überschrift); `aria-invalid` im Input-Baustein rot umrandet, auch im Fokus; bei zu wenigen Vorschlägen sind die fehlenden Felder markiert und mit der Meldung verknüpft (`optionFieldsToFill`)
+  - Befund 4: Überschrift verweist bei einem Fehler auf die Meldung (`aria-describedby`)
+  - Befund 5 und 6: Tippflächen ≥ 40 px (Entfernen, „Vorschlag hinzufügen“, Schnellwahl, „Ändern“) – eine 40-px-Vorgabe steht nicht in DESIGN.md, andere Komponenten nutzen aber `min-h-10`
+  - Befund 7: jeder Schritt ist ein Verlaufseintrag (FR-015, `useStepHistory` + `historyMove`); Einträge eines früheren Formulars und doppelte Einträge werden übersprungen, damit die Zurück-Taste nach dem Erstellen oder Neuladen nicht ins Leere geht
+  - Befund 9: Klick auf den aktuellen Schritt lässt die Meldung stehen
+  - Befund 10: Haken und Balken reichen bis zum weitesten erreichten Schritt (`stepStatuses`, `progressPercent`)
+  - Befund 11: „Ändern“ ist während des Absendens gesperrt
+  - Befund 12 und 13: Tests für die Verdrahtung (Sperre, Serverfehler, Prüfung vor dem Absenden, Schrittanzeige, Enter, Fokus, Zurück/Weiter, „Wird erstellt…“, Datenschutzhinweis) und reine Funktionen `forwardAction`, `enterGoesForward` mit eigenen Tests
+  - Befund 14: Spec ergänzt (Name höchstens 60 Zeichen, Hinweis auf das Hintergrundbild, Fehlertext „Vorschläge“) und Test für die 60-Zeichen-Grenze; verworfen der Teil „Zeichenzähler und Vorschau fehlen“ – beides stand schon unter „Eigene Ideen“
+- [X] T012 Prüfung nach den Befunden: Typprüfung, Lint, 550 Unit-Tests grün (79 in `poll-wizard.test.ts`), Build grün; Browsertest mit echten Maus- und Tastaturereignissen (CDP, Edge headless, alle POST-Anfragen blockiert, „Erstellen“ nie geklickt) am Produktions-Build (`next start`) bei 360 px und 800 px je 98/98

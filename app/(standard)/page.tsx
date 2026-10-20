@@ -11,8 +11,8 @@ export default function HomePage() {
         Neue Abstimmung erstellen
       </h1>
       <p className="mt-1 text-sm text-inkmute">
-        Erstelle eine Abstimmung, teile den Link – deine Mitglieder können
-        ohne Login teilnehmen.
+        In fünf kurzen Schritten erstellt – danach teilst du den Link, deine
+        Mitglieder können ohne Login teilnehmen.
       </p>
 
       <div className="mt-5">

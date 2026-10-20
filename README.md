@@ -48,6 +48,11 @@ npm run test              # Unit-Tests (keine DB noetig)
 npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE_ANON_KEY env vars, gegen lokale oder Remote-Instanz)
 ```
 
+## Abstimmung erstellen
+
+- Die Startseite führt in fünf Schritten durch das Erstellen: Thema (Titel, Name), Vorschläge (mind. 2, keine doppelten), Regeln (Ende mit Schnellwahl, offen/geheim), Aussehen (Überschrift), Prüfen (Zusammenfassung mit „Ändern“, Datenschutzhinweis, Erstellen). Zurück geht immer, nach vorne nur über gültige Schritte; Eingaben bleiben erhalten. Jeder Schritt ist ein Eintrag im Browser-Verlauf (ohne neue Adresse), die Zurück-Taste bzw. -Geste führt also zum vorigen Schritt
+- Regeln in [lib/poll-wizard.ts](lib/poll-wizard.ts), Oberfläche in `components/poll-form.tsx` und `components/poll-wizard-steps.tsx`. Die Server Action `createPoll` und ihre Feldnamen sind unverändert und prüfen alles selbst. Details: [specs/017-erstellen-in-schritten](specs/017-erstellen-in-schritten/spec.md)
+
 ## Organisator und Limits
 
 - Beim Erstellen bekommt der Organisator neben dem Teilnahme-Link einen **Admin-Link** (`/poll/{token}/admin/{schlüssel}`). Wer ihn öffnet, ist auf diesem Gerät Organisator (Cookie `admin_<token>`)

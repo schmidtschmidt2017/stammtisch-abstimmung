@@ -8,7 +8,15 @@ Mit der Stammtisch-Abstimmung entscheidet eine Gruppe gemeinsam, zum Beispiel ü
 
 ## Abstimmung erstellen und teilen
 
-Auf der Startseite legst du eine neue Abstimmung an: einen Titel, die ersten Vorschläge und deinen Namen als Organisator. Optional bestimmst du Datum und Uhrzeit, zu der die Abstimmung endet (deutsche Zeit), und eine eigene Überschrift. Außerdem wählst du, ob die Abstimmung offen ist (bei jedem Vorschlag steht, wer dafür gestimmt hat – das ist voreingestellt) oder geheim (alle sehen nur die Anzahl der Stimmen). Ändern kannst du das im Organisator-Bereich, bis die erste Stimme abgegeben ist.
+Auf der Startseite legst du eine neue Abstimmung in fünf kurzen Schritten an:
+
+1. Thema: der Titel und dein Name als Organisator (ohne Namen heißt es „Organisator“).
+2. Vorschläge: mindestens zwei erste Vorschläge, jeder nur einmal. Mit „Vorschlag hinzufügen“ bekommst du weitere Felder.
+3. Regeln: optional Datum und Uhrzeit, zu der die Abstimmung endet (deutsche Zeit) – selbst eingetragen (immer Datum und Uhrzeit) oder per Schnellwahl „Morgen 20:00“, „In 3 Tagen“ oder „In 1 Woche“. Außerdem wählst du, ob die Abstimmung offen ist (bei jedem Vorschlag steht, wer dafür gestimmt hat – das ist voreingestellt) oder geheim (alle sehen nur die Anzahl der Stimmen). Ändern kannst du das im Organisator-Bereich, bis die erste Stimme abgegeben ist.
+4. Aussehen: optional eine eigene Überschrift.
+5. Prüfen: alle Angaben auf einen Blick; mit „Ändern“ springst du zum passenden Schritt. „Erstellen“ legt die Abstimmung an.
+
+Mit „Zurück“ und „Weiter“ oder über die Schrittanzeige oben wechselst du jederzeit zwischen den Schritten, deine Eingaben bleiben dabei erhalten. Auch die Zurück-Taste des Browsers bzw. die Zurück-Geste am Handy führt zum vorigen Schritt. Nach vorne geht es erst, wenn die Schritte davor vollständig sind – sonst zeigt die Seite, was noch fehlt.
 
 Danach bekommst du zwei Links:
 
