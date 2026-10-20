@@ -9,7 +9,7 @@
 - [X] T007 Produkthandbuch (Abschnitt „Abstimmung erstellen und teilen“) und README angepasst
 - [X] T008 Prüfung: Typprüfung, Lint, 518 Unit-Tests grün (47 neu); Browsertest am Dev-Server mit Edge headless bei 360 px und 800 px je 51/51 (ohne Absenden – lokal = Produktions-DB)
 - [ ] T009 Hilfe-Index neu aufbauen (`npm run hilfe:index`, trifft die Produktions-DB) und `npm run hilfe:pruefen` – erst nach Freigabe/Auslieferung (Produkthandbuch nach den Prüfbefunden nochmals ergänzt: Zurück-Taste/-Geste, Datum immer mit Uhrzeit)
-- [ ] T010 Auslieferung: Commit und Push auf main, online prüfen
+- [X] T010 Auslieferung: Push auf main (b97e003), CI (build-test) grün, Vercel live; Online-Check: https://vegans.vercel.app/ zeigt die fünf Schritte Thema, Vorschläge, Regeln, Aussehen, Prüfen
 - [X] T011 Unabhängige Prüfung (14 Befunde) am Code nachvollzogen und eingearbeitet:
   - Befund 1 (hoch): „Weiter“ und „Erstellen“ waren dasselbe `<button>`, nur der `type` wechselte. Ein echter Klick, Tipp oder Enter auf „Weiter“ in Schritt 4 schickte die Abstimmung ab, ohne dass „Prüfen“ zu sehen war. Mit echten Maus- und Tastaturereignissen in Edge nachgestellt (POST blockiert). Behoben mit getrennten Elementen (`key="next"` / `key="create"`), Regressionstest im Quelltext; Browsertest danach ohne POST
   - Befund 2: Datum ohne Uhrzeit galt als „kein Ende“ → `validity.badInput` fließt als `WizardChecks` in Prüfung, Navigation, Vor-Taste und Absenden (FR-016); „Kein Ende“ leert das halbe Feld und ist bei halber Eingabe nicht gedrückt
