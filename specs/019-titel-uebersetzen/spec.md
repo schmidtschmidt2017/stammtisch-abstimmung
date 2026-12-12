@@ -28,5 +28,5 @@
 - [x] T002 Übersetzung, Cache, Zeitgrenze, Anzeige, Wörterbücher
 - [x] T003 Datenschutzerklärung (de/en/es/fr), Handbuch, README
 - [x] T004 Tests, Typprüfung, Lint, Build; lokal geprüft (en/fr/es übersetzt, zweiter Aufruf aus dem Speicher)
-- [ ] T005 `TITLE_OPENAI_API_KEY` in Vercel (Projekt mvp-2) setzen
-- [ ] T006 Push, Live-Prüfung, Hilfe-Index neu bauen
+- [x] T005 `TITLE_OPENAI_API_KEY` in Vercel (Projekt mvp-2) gesetzt
+- [x] T006 Gepusht (CI grün), live geprüft (neue Abstimmung auf Englisch übersetzt, de/en/es/fr), Hilfe-Index neu (test-it 6/6, golden 10/10)
