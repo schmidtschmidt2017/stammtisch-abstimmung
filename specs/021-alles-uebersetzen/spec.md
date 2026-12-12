@@ -33,4 +33,4 @@
 - [x] T003 Hinweis und Schreib-Knöpfe für Argumente; Wörterbücher de/en/es/fr
 - [x] T004 Datenschutzerklärung, Handbuch, README
 - [x] T005 Tests, Typprüfung, Lint, Build; Browser 360/800 px (en/fr/de) mit Test-Abstimmung, danach samt Übersetzungen gelöscht
-- [ ] T006 Push, Live-Prüfung, Hilfe-Index neu bauen
+- [x] T006 Gepusht (CI grün), live geprüft (Übersetzungen auf Englisch, Hinweis und Schreib-Knöpfe bei offener Abstimmung), Hilfe-Index neu (test-it 6/6, golden 10/10)
