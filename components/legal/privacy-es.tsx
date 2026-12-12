@@ -183,7 +183,7 @@ export function PrivacyPolicyEs() {
           solicitado).
         </p>
         <p>
-          <strong>Traducción de la pregunta principal:</strong> Si ves una votación en otro idioma, nuestro servidor envía una vez por idioma solo el título de la votación (la pregunta principal) a OpenAI para traducirlo, sin identificadores, cookies ni dirección IP. La solicitud se hace a través de la cuenta de OpenAI del operador; indicamos técnicamente a OpenAI que no la guarde de forma permanente. Guardamos la traducción junto con la votación. La base jurídica es el art. 6, apdo. 1, letra f del RGPD (interés legítimo en mostrar la votación en el idioma elegido).
+          <strong>Traducción de textos:</strong> Si ves una votación en otro idioma, nuestro servidor envía los textos de la votación (título o pregunta principal, título propio, propuestas y argumentos) a OpenAI una vez por texto e idioma para traducirlos. No se transmiten nombres visibles, identificadores, cookies ni direcciones IP. La solicitud se hace a través de la cuenta de OpenAI del operador; indicamos técnicamente a OpenAI que no la guarde de forma permanente. Guardamos las traducciones junto con la votación. La base jurídica es el art. 6, apdo. 1, letra f del RGPD (interés legítimo en mostrar la votación en el idioma elegido).
         </p>
       </Section>
 
@@ -209,7 +209,7 @@ export function PrivacyPolicyEs() {
             <strong>Anthropic PBC</strong> (EE. UU.): modelo de IA Claude para el resumen con IA.
           </li>
           <li>
-            <strong>OpenAI Ireland Ltd.</strong> (Irlanda) o <strong>OpenAI OpCo, LLC</strong> (EE. UU.): traducción de la pregunta principal a través de la cuenta del operador.
+            <strong>OpenAI Ireland Ltd.</strong> (Irlanda) o <strong>OpenAI OpCo, LLC</strong> (EE. UU.): traducción de los textos de una votación a través de la cuenta del operador.
           </li>
         </ul>
         <p>
@@ -247,7 +247,7 @@ export function PrivacyPolicyEs() {
             Nuestro plan de base de datos no crea copias de seguridad.
           </li>
           <li>
-            Las traducciones de la pregunta principal se eliminan junto con la votación.
+            Las traducciones del título, el título propio, las propuestas y los argumentos se eliminan junto con la votación.
           </li>
         </ul>
       </Section>

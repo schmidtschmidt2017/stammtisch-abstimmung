@@ -15,7 +15,7 @@ import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 import { getPollBranding } from "@/lib/poll-branding";
 import { getRequestMessages } from "@/lib/i18n/server";
-import { pickTitle } from "@/lib/title-translation";
+import { pickTranslation } from "@/lib/translation-view";
 
 import { getPoll } from "./actions";
 
@@ -49,7 +49,7 @@ export default async function PollPage({
   const { poll } = result;
   const { viewer } = poll;
   // 019: Hauptfrage in der gewaehlten Sprache, das Original klein darunter.
-  const heading = pickTitle(poll.title, poll.titleTranslated);
+  const heading = pickTranslation(poll.title, poll.titleTranslated);
   // Den Klartext-Schluessel gibt es nur fuer einen erkannten Organisator
   // (004/FR-008) - getPoll hat ihn eben gegen den Hash geprueft.
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;

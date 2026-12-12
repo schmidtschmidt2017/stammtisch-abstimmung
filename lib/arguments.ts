@@ -19,6 +19,8 @@ export interface ArgumentView {
   isMine: boolean;
   /** 009: Organisator darf den Verfasser sperren (Kennung bekannt, nicht er selbst). */
   canBlock?: boolean;
+  /** 021: Text in der Sprache des Betrachters; null/fehlend = Original zeigen. */
+  textTranslated?: string | null;
 }
 
 export type ArgumentValidationError =

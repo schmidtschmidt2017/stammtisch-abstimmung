@@ -41,6 +41,7 @@ export const en: Messages = {
   },
 
   common: {
+    showOriginal: "Translated automatically · Show original",
     save: "Save",
     saved: "Saved.",
     add: "Add",
@@ -234,6 +235,8 @@ export const en: Messages = {
   },
 
   options: {
+    argumentsTip:
+      "💬 Say what speaks for or against it: for every suggestion you can write pro and contra arguments and agree with other arguments.",
     confirmDelete: "Really delete this suggestion? Its votes and arguments will be lost.",
     confirmBlock: "Block the author of this suggestion? They won't be able to add anything any more.",
     voted: (names: string) => `Voted: ${names}`,
@@ -260,6 +263,8 @@ export const en: Messages = {
   },
 
   arguments: {
+    write: { pro: "+ Pro argument", contra: "− Contra argument" },
+    noneYetCta: "No arguments yet – write the first one!",
     side: { pro: "Pro", contra: "Con" },
     sideArguments: { pro: "Pro arguments", contra: "Con arguments" },
     NAME_REQUIRED: "Please enter your name first.",

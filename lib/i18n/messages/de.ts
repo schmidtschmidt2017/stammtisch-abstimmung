@@ -47,6 +47,7 @@ export const de = {
   },
 
   common: {
+    showOriginal: "Automatisch übersetzt · Original anzeigen",
     save: "Speichern",
     saved: "Gespeichert.",
     add: "Hinzufügen",
@@ -242,6 +243,8 @@ export const de = {
   },
 
   options: {
+    argumentsTip:
+      "💬 Sag, was dafür oder dagegen spricht: Bei jedem Vorschlag kannst du Pro- und Contra-Argumente schreiben und anderen Argumenten zustimmen.",
     confirmDelete: "Diesen Vorschlag wirklich löschen? Seine Stimmen und Argumente gehen dabei verloren.",
     confirmBlock: "Verfasser dieses Vorschlags sperren? Die Person kann dann nichts mehr eintragen.",
     voted: (names: string) => `Gestimmt: ${names}`,
@@ -268,6 +271,8 @@ export const de = {
   },
 
   arguments: {
+    write: { pro: "+ Pro-Argument", contra: "− Contra-Argument" },
+    noneYetCta: "Noch keine Argumente – schreib das erste!",
     side: { pro: "Pro", contra: "Contra" },
     sideArguments: { pro: "Pro-Argumente", contra: "Contra-Argumente" },
     NAME_REQUIRED: "Bitte gib zuerst deinen Namen ein.",

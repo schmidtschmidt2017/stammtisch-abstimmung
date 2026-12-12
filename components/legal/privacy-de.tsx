@@ -244,7 +244,7 @@ export function PrivacyPolicyDe() {
           von dir gewünschten Funktion).
         </p>
         <p>
-          <strong>Übersetzung der Hauptfrage:</strong> Schaust du eine Abstimmung in einer anderen Sprache an, schickt unser Server einmal je Sprache nur den Titel der Abstimmung (die Hauptfrage) an OpenAI, um ihn zu übersetzen – ohne Kennungen, Cookies oder IP-Adresse. Die Anfrage läuft über das OpenAI-Konto des Betreibers; wir weisen OpenAI technisch an, sie nicht dauerhaft zu speichern. Die Übersetzung speichern wir bei der Abstimmung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, die Abstimmung in der gewählten Sprache anzuzeigen).
+          <strong>Übersetzung von Texten:</strong> Schaust du eine Abstimmung in einer anderen Sprache an, schickt unser Server die Texte der Abstimmung – Titel (Hauptfrage), eigene Überschrift, Vorschläge und Argumente – einmal je Text und Sprache an OpenAI, um sie zu übersetzen. Anzeigenamen, Kennungen, Cookies und IP-Adressen werden dabei nicht übermittelt. Die Anfrage läuft über das OpenAI-Konto des Betreibers; wir weisen OpenAI technisch an, sie nicht dauerhaft zu speichern. Die Übersetzungen speichern wir bei der Abstimmung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, die Abstimmung in der gewählten Sprache anzuzeigen).
         </p>
       </Section>
 
@@ -278,7 +278,7 @@ export function PrivacyPolicyDe() {
             KI-Zusammenfassung.
           </li>
           <li>
-            <strong>OpenAI Ireland Ltd.</strong> (Irland) bzw. <strong>OpenAI OpCo, LLC</strong> (USA) – Übersetzung der Hauptfrage über das Konto des Betreibers.
+            <strong>OpenAI Ireland Ltd.</strong> (Irland) bzw. <strong>OpenAI OpCo, LLC</strong> (USA) – Übersetzung der Texte einer Abstimmung über das Konto des Betreibers.
           </li>
         </ul>
         <p>
@@ -332,7 +332,7 @@ export function PrivacyPolicyDe() {
             Sicherungskopien der Datenbank legt unser Datenbank-Tarif nicht an.
           </li>
           <li>
-            Übersetzungen der Hauptfrage werden mit der Abstimmung gelöscht.
+            Übersetzungen von Titel, Überschrift, Vorschlägen und Argumenten werden mit der Abstimmung gelöscht.
           </li>
         </ul>
       </Section>

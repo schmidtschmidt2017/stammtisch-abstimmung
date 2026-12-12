@@ -5,6 +5,8 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 
 import { saveVotesAction, type PollOption, type SaveVotesState } from "@/app/poll/[token]/actions";
 import { ArgumentPanel } from "@/components/argument-panel";
+import { OriginalNote } from "@/components/original-note";
+import { pickTranslation } from "@/lib/translation-view";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useIsReadOnly } from "@/components/poll-status";
@@ -100,8 +102,17 @@ export function OptionList({
   return (
     <div className="mt-4 space-y-3">
       <p className="text-xs font-medium text-inkmute">{t.visibility.notice[voteVisibility]}</p>
+      {/* 021: Feldtest - niemand hat die Argumente gefunden. Darum ein
+          deutlicher Hinweis ueber der Liste. */}
+      {!ended && options.length > 0 && (
+        <p className="rounded-md bg-paper px-3 py-2 text-sm font-medium text-ink ring-1 ring-accent">
+          {t.options.argumentsTip}
+        </p>
+      )}
       {options.map((option) => {
         const barWidth = Math.round((option.voteCount / maxVotes) * 100);
+        // 021: Vorschlag in der Sprache des Betrachters, Original aufklappbar.
+        const shown = pickTranslation(option.text, option.textTranslated);
         return (
           // Stabiler Key: beim Umsortieren verschiebt React die Karte, statt
           // sie neu zu erzeugen - Auf/Zu-Zustand und Entwurf im
@@ -120,11 +131,11 @@ export function OptionList({
                     Checkbox und Seite seitlich aus dem Bild zu schieben */}
                 <div className="min-w-0 break-words">
                   <span className="text-sm font-medium text-ink">
-                    {option.text}
+                    {shown.shown}
                   </span>
                   <span className="block text-xs text-inkmute">
-                    von {option.createdByName}
-                    {option.isMine && " (du)"}
+                    {t.common.by(option.createdByName)}
+                    {option.isMine && t.common.you}
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -158,6 +169,7 @@ export function OptionList({
                 </p>
               )}
             </label>
+            <OriginalNote original={shown.original} />
 
             {isOrganizer && (
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">

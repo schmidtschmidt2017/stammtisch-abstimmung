@@ -8,7 +8,7 @@ Mit der Stammtisch-Abstimmung entscheidet eine Gruppe gemeinsam, zum Beispiel ü
 
 ## Sprache wählen
 
-Die App gibt es auf Deutsch, Englisch, Spanisch und Französisch. Beim ersten Besuch richtet sich die Sprache nach der Einstellung deines Browsers; passt keine, ist sie Deutsch. Oben links in der Kopfzeile kannst du die Sprache jederzeit wechseln, auch mitten im Erstellen – deine Eingaben bleiben stehen. Die Wahl merkt sich dein Browser für ein Jahr. Jeder Teilnehmer wählt seine Sprache selbst. Die Hauptfrage (der Titel der Abstimmung) wird automatisch in die gewählte Sprache übersetzt; darunter steht klein das Original. Vorschläge und Argumente bleiben so, wie sie geschrieben wurden. In der gewählten Sprache kommen auch die KI-Zusammenfassung, die Antworten der Hilfe und die Ergebnis-Mail: Die Mail folgt der Sprache, die beim Erstellen der Abstimmung bzw. beim Speichern der E-Mail-Adresse eingestellt war. Verbindlich ist die deutsche Fassung von Impressum und Datenschutzerklärung; die Übersetzungen dienen der Information.
+Die App gibt es auf Deutsch, Englisch, Spanisch und Französisch. Beim ersten Besuch richtet sich die Sprache nach der Einstellung deines Browsers; passt keine, ist sie Deutsch. Oben links in der Kopfzeile kannst du die Sprache jederzeit wechseln, auch mitten im Erstellen – deine Eingaben bleiben stehen. Die Wahl merkt sich dein Browser für ein Jahr. Jeder Teilnehmer wählt seine Sprache selbst. Alle Texte, die jemand einträgt – die Hauptfrage (Titel), die eigene Überschrift, Vorschläge und Argumente –, werden automatisch in die gewählte Sprache übersetzt. Unter der Hauptfrage steht klein das Original; bei Vorschlägen und Argumenten lässt es sich mit „Original anzeigen“ aufklappen. Namen werden nicht übersetzt. Ein neuer Text erscheint manchmal erst nach einigen Sekunden übersetzt, spätestens bei der nächsten automatischen Aktualisierung. In der gewählten Sprache kommen auch die KI-Zusammenfassung, die Antworten der Hilfe und die Ergebnis-Mail: Die Mail folgt der Sprache, die beim Erstellen der Abstimmung bzw. beim Speichern der E-Mail-Adresse eingestellt war. Verbindlich ist die deutsche Fassung von Impressum und Datenschutzerklärung; die Übersetzungen dienen der Information.
 
 ## Abstimmung erstellen und teilen
 
@@ -35,7 +35,7 @@ Im Organisator-Bereich, den nur du siehst, steuerst du die Abstimmung. Er ist wi
 
 ## Mitmachen: Vorschläge, Stimmen, Argumente
 
-Teilnehmer können eigene Vorschläge ergänzen, für Vorschläge stimmen und zu jedem Vorschlag Pro- und Contra-Argumente schreiben. Anderen Argumenten kann man zustimmen.
+Teilnehmer können eigene Vorschläge ergänzen, für Vorschläge stimmen und zu jedem Vorschlag Pro- und Contra-Argumente schreiben. Dafür stehen unter jedem Vorschlag die Knöpfe „+ Pro-Argument“ und „− Contra-Argument“: Ein Tipp öffnet das Eingabefeld. Mit „Aufklappen“ siehst du alle Argumente zu einem Vorschlag. Anderen Argumenten kann man mit „Zustimmen“ zustimmen.
 
 Damit es übersichtlich bleibt, gelten für Teilnehmer Grenzen: höchstens 8 eigene Vorschläge je Abstimmung und je Vorschlag höchstens 10 Contra- und 10 Pro-Argumente. Die Seite zeigt an, wie viele noch möglich sind. Der Organisator ist nicht begrenzt.
 

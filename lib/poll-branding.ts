@@ -1,9 +1,11 @@
 import { cache } from "react";
+import { after } from "next/server";
 
 import { resolveSiteTitle } from "@/lib/branding";
 import { loadCensor } from "@/lib/censor-words";
 import { getLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { createTranslateDeps, translateTexts } from "@/lib/text-translation";
 
 export interface PollBranding {
   /** Ueberschrift und Tab-Titel (gefiltert), sonst der Standard. */
@@ -33,8 +35,14 @@ export const getPollBranding = cache(async (token: string): Promise<PollBranding
     loadCensor(supabase, poll.id),
     supabase.from("poll_logos").select("updated_at").eq("poll_id", poll.id).maybeSingle(),
   ]);
+  const title = censor(resolveSiteTitle(poll.site_title, locale));
+  // 021: eine eigene Ueberschrift wird wie alle Texte uebersetzt; der
+  // Standardtitel kommt schon aus dem Woerterbuch.
+  const translated = poll.site_title
+    ? (await translateTexts([title], locale, createTranslateDeps(supabase, poll.id, locale, (task) => after(task)))).get(title)
+    : undefined;
   return {
-    title: censor(resolveSiteTitle(poll.site_title, locale)),
+    title: translated ?? title,
     customTitle: poll.site_title ?? null,
     logoVersion: logo ? String(Date.parse(logo.updated_at)) : null,
   };

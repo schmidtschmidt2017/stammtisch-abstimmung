@@ -177,7 +177,7 @@ export function PrivacyPolicyEn() {
           you requested).
         </p>
         <p>
-          <strong>Translation of the main question:</strong> If you view a poll in another language, our server sends only the title of the poll (the main question) to OpenAI once per language to translate it – without identifiers, cookies or IP address. The request runs through the operator’s OpenAI account; we instruct OpenAI technically not to store it permanently. We store the translation with the poll. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in showing the poll in the chosen language).
+          <strong>Translation of texts:</strong> If you view a poll in another language, our server sends the texts of the poll – title (main question), custom heading, suggestions and arguments – to OpenAI once per text and language to translate them. Display names, identifiers, cookies and IP addresses are not transmitted. The request runs through the operator’s OpenAI account; we instruct OpenAI technically not to store it permanently. We store the translations with the poll. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in showing the poll in the chosen language).
         </p>
       </Section>
 
@@ -202,7 +202,7 @@ export function PrivacyPolicyEn() {
             <strong>Anthropic PBC</strong> (USA) – AI model Claude for the AI summary.
           </li>
           <li>
-            <strong>OpenAI Ireland Ltd.</strong> (Ireland) or <strong>OpenAI OpCo, LLC</strong> (USA) – translation of the main question via the operator’s account.
+            <strong>OpenAI Ireland Ltd.</strong> (Ireland) or <strong>OpenAI OpCo, LLC</strong> (USA) – translation of the texts of a poll via the operator’s account.
           </li>
         </ul>
         <p>
@@ -239,7 +239,7 @@ export function PrivacyPolicyEn() {
             database plan does not create backups of the database.
           </li>
           <li>
-            Translations of the main question are deleted together with the poll.
+            Translations of the title, heading, suggestions and arguments are deleted together with the poll.
           </li>
         </ul>
       </Section>

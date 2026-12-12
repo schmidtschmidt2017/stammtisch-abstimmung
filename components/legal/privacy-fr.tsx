@@ -185,7 +185,7 @@ export function PrivacyPolicyFr() {
           (fourniture de la fonction que tu as demandée).
         </p>
         <p>
-          <strong>Traduction de la question principale :</strong> si tu consultes un vote dans une autre langue, notre serveur envoie une fois par langue uniquement le titre du vote (la question principale) à OpenAI pour le traduire, sans identifiants, cookies ni adresse IP. La demande passe par le compte OpenAI de l’exploitant ; nous demandons techniquement à OpenAI de ne pas la conserver durablement. Nous enregistrons la traduction avec le vote. La base juridique est l’art. 6, par. 1, point f du RGPD (intérêt légitime à afficher le vote dans la langue choisie).
+          <strong>Traduction des textes :</strong> si tu consultes un vote dans une autre langue, notre serveur envoie les textes du vote – titre (question principale), titre personnalisé, propositions et arguments – à OpenAI une fois par texte et par langue pour les traduire. Les pseudonymes, identifiants, cookies et adresses IP ne sont pas transmis. La demande passe par le compte OpenAI de l’exploitant ; nous demandons techniquement à OpenAI de ne pas la conserver durablement. Nous enregistrons les traductions avec le vote. La base juridique est l’art. 6, par. 1, point f du RGPD (intérêt légitime à afficher le vote dans la langue choisie).
         </p>
       </Section>
 
@@ -212,7 +212,7 @@ export function PrivacyPolicyFr() {
             <strong>Anthropic PBC</strong> (États-Unis) – modèle d’IA Claude pour le résumé par IA.
           </li>
           <li>
-            <strong>OpenAI Ireland Ltd.</strong> (Irlande) ou <strong>OpenAI OpCo, LLC</strong> (États-Unis) – traduction de la question principale via le compte de l’exploitant.
+            <strong>OpenAI Ireland Ltd.</strong> (Irlande) ou <strong>OpenAI OpCo, LLC</strong> (États-Unis) – traduction des textes d’un vote via le compte de l’exploitant.
           </li>
         </ul>
         <p>
@@ -250,7 +250,7 @@ export function PrivacyPolicyFr() {
             Notre offre de base de données ne crée pas de sauvegardes.
           </li>
           <li>
-            Les traductions de la question principale sont supprimées avec le vote.
+            Les traductions du titre, du titre personnalisé, des propositions et des arguments sont supprimées avec le vote.
           </li>
         </ul>
       </Section>

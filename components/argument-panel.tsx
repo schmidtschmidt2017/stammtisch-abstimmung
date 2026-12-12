@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import {
   addArgumentAction,
@@ -32,6 +32,8 @@ import {
 } from "@/app/poll/[token]/moderation-actions";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { OriginalNote } from "@/components/original-note";
+import { pickTranslation } from "@/lib/translation-view";
 
 function panelMessages(t: Messages) {
   return {
@@ -109,6 +111,19 @@ export function ArgumentPanel({
   // (FR-024).
   const pendingRef = useRef(new Set<string>());
   const addingRef = useRef(false);
+  // 021: "+ Pro-Argument"/"− Contra-Argument" oeffnen den Bereich und setzen
+  // den Cursor gleich ins Eingabefeld.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [focusInput, setFocusInput] = useState(0);
+  useEffect(() => {
+    if (focusInput) inputRef.current?.focus();
+  }, [focusInput]);
+
+  function startWriting(chosen: ArgumentSide) {
+    setExpanded(true);
+    setSide(chosen);
+    setFocusInput((count) => count + 1);
+  }
 
   // Neue Server-Daten mit der lokalen Liste zusammenfuehren ("Informationen
   // aus vorherigen Renders speichern" statt useEffect).
@@ -398,6 +413,27 @@ export function ArgumentPanel({
         </span>
       </button>
 
+      {/* 021: direkt sichtbare Einstiege zum Schreiben, ohne erst aufzuklappen */}
+      {!expanded && !ended && !allFull && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {(["pro", "contra"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => startWriting(option)}
+              disabled={sideFull(option)}
+              className={cn(
+                "rounded-full bg-paper px-3 py-1.5 text-xs font-bold ring-1 transition hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong disabled:opacity-60",
+                option === "pro" ? "text-accent-strong ring-accent" : "text-red-700 ring-red-300",
+              )}
+            >
+              {a.write[option]}
+            </button>
+          ))}
+          {items.length === 0 && <span className="text-xs text-inkmute">{a.noneYetCta}</span>}
+        </div>
+      )}
+
       {expanded && (
         <div id={panelId} className="mt-2 space-y-3">
           {items.length === 0 && (
@@ -477,6 +513,7 @@ export function ArgumentPanel({
               )}
               <div className="flex flex-wrap gap-2">
                 <Input
+                  ref={inputRef}
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   // Waehrend des Speicherns gesperrt, sonst ginge ein neu
@@ -539,6 +576,8 @@ function ArgumentItem({
   onBlock: () => void;
 }) {
   const agreed = argument.agreedByMe;
+  // 021: Argument in der Sprache des Betrachters, Original aufklappbar.
+  const shown = pickTranslation(argument.text, argument.textTranslated);
   const t = useMessages();
   const a = t.arguments;
   // Eigene Argumente loeschen nur solange offen; der Organisator moderiert
@@ -563,8 +602,9 @@ function ArgumentItem({
           {SIDE_MARK[argument.side]}
         </span>
         <span className="sr-only">{a.side[argument.side]}: </span>
-        {argument.text}
+        {shown.shown}
       </p>
+      <OriginalNote original={shown.original} />
       {/* flex-wrap + Mindestbreite: bei grosser Schrift rutscht der
           Zustimmen-Knopf unter den Namen, statt ihn Buchstabe fuer
           Buchstabe zusammenzudruecken oder aus der Karte zu ragen. */}

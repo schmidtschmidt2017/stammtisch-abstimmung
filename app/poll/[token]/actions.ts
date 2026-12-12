@@ -29,14 +29,7 @@ import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
 import { readLocale, type Locale } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/server";
-import { openAiModel } from "@/lib/openai-core";
-import {
-  readTitleTranslations,
-  requestTitleTranslation,
-  titleTranslationKey,
-  translatedTitle,
-  type TitleTranslations,
-} from "@/lib/title-translation";
+import { createTranslateDeps, translateTexts } from "@/lib/text-translation";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 import type { OrganizerDenial } from "@/lib/access-rules";
 import {
@@ -62,6 +55,8 @@ export interface PollOption {
   canBlock: boolean;
   /** 016/FR-002: Namen der Abstimmenden - nur bei offenen Abstimmungen, sonst null. */
   voters: string[] | null;
+  /** 021: Text in der Sprache des Betrachters; null/fehlend = Original zeigen. */
+  textTranslated?: string | null;
 }
 
 /** 004: Rolle des aktuellen Browsers in dieser Abstimmung. */
@@ -126,21 +121,6 @@ async function loadPollForWrite(pollToken: string) {
   return { supabase, poll, ended: isPollEnded(poll.ends_at, Date.now()) };
 }
 
-/** 019: neue Uebersetzung zu den gespeicherten dazuschreiben (Cache, Fehler egal). */
-async function storeTitleTranslation(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  pollId: string,
-  locale: Locale,
-  entry: { source: string; text: string },
-) {
-  const { data } = await supabase.from("polls").select("title_translations").eq("id", pollId).maybeSingle();
-  const current: TitleTranslations = readTitleTranslations(data?.title_translations);
-  await supabase
-    .from("polls")
-    .update({ title_translations: { ...current, [locale]: entry } })
-    .eq("id", pollId);
-}
-
 /**
  * US-B1/US-B3/US-E1: Laedt Titel, Optionen (mit Ersteller-Name und
  * Stimmenzahl) und sortiert absteigend nach Stimmenzahl (FR-013).
@@ -153,7 +133,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale, title_translations")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -274,28 +254,32 @@ export async function getPoll(
     };
   }
 
-  // 019: Hauptfrage in der Sprache des Betrachters. Uebersetzt wird der
-  // gefilterte Titel, damit kein gefiltertes Wort ueber die Uebersetzung zurueckkommt.
+  // 019/021: Hauptfrage, Vorschlaege und Argumente in der Sprache des
+  // Betrachters. Uebersetzt wird der gefilterte Text, damit kein gefiltertes
+  // Wort ueber die Uebersetzung zurueckkommt. Namen bleiben, wie sie sind.
   const shownTitle = censor(poll.title);
-  const titleKey = titleTranslationKey();
-  const titleTranslated = await translatedTitle(
-    shownTitle,
+  const translations = await translateTexts(
+    [
+      shownTitle,
+      ...sortedOptions.flatMap((option) => [option.text, ...option.arguments.map((argument) => argument.text)]),
+    ],
     await getLocale(),
-    readTitleTranslations(poll.title_translations),
-    {
-      translate: titleKey
-        ? (text, locale) => requestTitleTranslation(titleKey, text, locale, openAiModel())
-        : null,
-      store: (locale, entry) => storeTitleTranslation(supabase, poll.id, locale, entry),
-      later: (task) => after(task),
-    },
+    createTranslateDeps(supabase, poll.id, await getLocale(), (task) => after(task)),
   );
+  const translatedOptions: PollOption[] = sortedOptions.map((option) => ({
+    ...option,
+    textTranslated: translations.get(option.text) ?? null,
+    arguments: option.arguments.map((argument) => ({
+      ...argument,
+      textTranslated: translations.get(argument.text) ?? null,
+    })),
+  }));
 
   return {
     poll: {
       title: shownTitle,
-      titleTranslated,
-      options: sortedOptions,
+      titleTranslated: translations.get(shownTitle) ?? null,
+      options: translatedOptions,
       viewer: {
         isOrganizer: role === "organizer",
         limitsApply: role === "member",

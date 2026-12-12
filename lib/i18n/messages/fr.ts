@@ -41,6 +41,7 @@ export const fr: Messages = {
   },
 
   common: {
+    showOriginal: "Traduit automatiquement · Voir l’original",
     save: "Enregistrer",
     saved: "Enregistré.",
     add: "Ajouter",
@@ -236,6 +237,8 @@ export const fr: Messages = {
   },
 
   options: {
+    argumentsTip:
+      "💬 Dis ce qui parle pour ou contre : pour chaque proposition, tu peux écrire des arguments pour et contre, et approuver d’autres arguments.",
     confirmDelete: "Vraiment supprimer cette proposition ? Ses voix et ses arguments seront perdus.",
     confirmBlock: "Bloquer l'auteur de cette proposition ? Cette personne ne pourra plus rien ajouter.",
     voted: (names: string) => `Ont voté : ${names}`,
@@ -262,6 +265,8 @@ export const fr: Messages = {
   },
 
   arguments: {
+    write: { pro: "+ Argument pour", contra: "− Argument contre" },
+    noneYetCta: "Pas encore d’arguments – écris le premier !",
     side: { pro: "Pour", contra: "Contre" },
     sideArguments: { pro: "Arguments pour", contra: "Arguments contre" },
     NAME_REQUIRED: "Indique d'abord ton nom.",
