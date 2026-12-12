@@ -27,6 +27,8 @@ import { sendDueResultMails } from "@/lib/result-mail-send";
 import { isValidOptionText, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
+import { readLocale, type Locale } from "@/lib/i18n/config";
+import { getLocale } from "@/lib/i18n/server";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 import type { OrganizerDenial } from "@/lib/access-rules";
 import {
@@ -75,8 +77,8 @@ export interface PollData {
   ended: boolean;
   /** 006: Serverzeit beim Laden (ms) - der Client gleicht seine Uhr daran ab. */
   serverNow: number;
-  /** 007: nur fuer den Organisator, sonst null (FR-003). */
-  organizerMail: { email: string | null; sentAt: string | null } | null;
+  /** 007: nur fuer den Organisator, sonst null (FR-003). 018: Sprache der Mail. */
+  organizerMail: { email: string | null; sentAt: string | null; locale: Locale } | null;
   /** 008: geltende Filterwoerter - nur fuer den Organisator, sonst leer. */
   censorWords: CensorWords;
   /** 009: nur fuer den Organisator: Gesperrte und Text zum Teilen. */
@@ -126,7 +128,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -241,6 +243,8 @@ export async function getPoll(
         url: await buildPollUrl(pollToken),
         ended,
         at: ended && poll.ends_at ? new Date(poll.ends_at) : new Date(serverNow),
+        // 018/FR-007: in der Sprache, in der der Organisator gerade schaut.
+        locale: await getLocale(),
       }),
     };
   }
@@ -260,7 +264,7 @@ export async function getPoll(
       serverNow,
       organizerMail:
         role === "organizer"
-          ? { email: poll.organizer_email, sentAt: poll.result_mail_sent_at }
+          ? { email: poll.organizer_email, sentAt: poll.result_mail_sent_at, locale: readLocale(poll.locale) }
           : null,
       // 008 (Nachtrag): die Liste sieht nur der Organisator.
       censorWords: role === "organizer" ? censorWords : { global: [], poll: [] },
@@ -668,9 +672,10 @@ export async function setOrganizerEmailAction(
     return { error: "RATE_LIMITED" };
   }
 
+  // 018/FR-007: die Ergebnis-Mail kommt in der Sprache, die beim Speichern eingestellt ist.
   const { error } = await supabase
     .from("polls")
-    .update({ organizer_email: mode === "remove" ? null : email })
+    .update(mode === "remove" ? { organizer_email: null } : { organizer_email: email, locale: await getLocale() })
     .eq("id", poll.id);
   if (error) {
     return { error: "UNKNOWN" };

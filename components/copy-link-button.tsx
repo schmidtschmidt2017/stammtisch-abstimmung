@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useMessages } from "@/components/i18n-provider";
 
 /**
  * US-A3: Zeigt einen kopierbaren Link an - standardmaessig den
@@ -13,12 +14,14 @@ import { Input } from "@/components/ui/input";
 export function CopyLinkButton({
   pollToken,
   path = `/poll/${pollToken}`,
-  label = "Teilnahme-Link",
+  label,
 }: {
   pollToken: string;
   path?: string;
   label?: string;
 }) {
+  const t = useMessages();
+  const name = label ?? t.poll.participationLink;
   const [url] = useState(() =>
     typeof window !== "undefined" ? `${window.location.origin}${path}` : path,
   );
@@ -36,16 +39,16 @@ export function CopyLinkButton({
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      <Input readOnly value={url} aria-label={label} className="min-w-0 flex-1 basis-40" />
+      <Input readOnly value={url} aria-label={name} className="min-w-0 flex-1 basis-40" />
       <Button
         type="button"
         variant="outline"
         onClick={handleCopy}
         // Beim Organisator stehen zwei solche Knoepfe untereinander.
-        aria-label={`${label} kopieren`}
+        aria-label={t.poll.copyLabel(name)}
         className="shrink-0"
       >
-        {copied ? "Kopiert!" : "Link kopieren"}
+        {copied ? t.common.copied : t.poll.copyLink}
       </Button>
     </div>
   );

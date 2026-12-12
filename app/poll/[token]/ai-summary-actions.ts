@@ -7,6 +7,8 @@ import { decryptApiKey } from "@/lib/ai-key-crypto";
 import { loadAiKeyByToken, loadMasterKeys, reencryptAiKey, setAiKeyStatus } from "@/lib/ai-key-store";
 import { callN8nSummary, runAiSummaryPipeline } from "@/lib/ai-summary-fallback";
 import { getParticipantIdentity } from "@/lib/display-name";
+import { getMessages } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 import { openAiModel, runOpenAiSummary } from "@/lib/openai-summary";
 import { consumeRateLimit, consumeStrictRateLimit } from "@/lib/rate-limit";
 
@@ -38,11 +40,13 @@ export async function requestAiSummaryAction(pollToken: string): Promise<AiSumma
   }
 
   const { poll } = result;
-  const request = buildSummaryRequest({ title: poll.title, ended: poll.ended, options: poll.options });
+  // 018/FR-008: in der Sprache, die der Klickende eingestellt hat.
+  const language = await getLocale();
+  const request = buildSummaryRequest({ title: poll.title, ended: poll.ended, options: poll.options, language });
   // Status-Updates und Logs nach der Antwort (after) - zaehlen nicht zur Wartezeit.
   const later = (task: () => unknown) => after(async () => void (await task()));
 
-  return runAiSummaryPipeline(
+  const outcome = await runAiSummaryPipeline(
     { request, viewer: { isOrganizer: poll.viewer.isOrganizer, blocked: poll.viewer.blocked }, deadline },
     {
       now: Date.now,
@@ -52,12 +56,21 @@ export async function requestAiSummaryAction(pollToken: string): Promise<AiSumma
       masterKeys: loadMasterKeys,
       decrypt: decryptApiKey,
       consumePollLimit: (pollId) => consumeStrictRateLimit("ai_summary_poll", { pollId }),
-      runOpenAi: ({ apiKey, pollText, deadline: until }) =>
-        runOpenAiSummary({ apiKey, pollText, model: openAiModel(), deadline: until }),
+      runOpenAi: ({ apiKey, pollText, deadline: until, language: languageName }) =>
+        runOpenAiSummary({ apiKey, pollText, model: openAiModel(), deadline: until, language: languageName }),
       setKeyStatus: (pollId, status, iv) => later(() => setAiKeyStatus(pollId, status, iv)),
       reencrypt: (pollId, apiKey, iv, status) => later(() => reencryptAiKey(pollId, apiKey, iv, status)),
       log: (entry) => later(() => console.info("[ai-summary] result", entry)),
       configError: (detail) => console.error("[ai-summary] KONFIGURATIONSFEHLER", detail),
     },
   );
+  return localizeFixedText(outcome, language);
+}
+
+/** 018: Die festen Texte (n8n und OpenAI liefern sie deutsch) in der Sprache des Klickenden. */
+function localizeFixedText(outcome: AiSummaryResult, language: Awaited<ReturnType<typeof getLocale>>): AiSummaryResult {
+  if (!outcome.ok) return outcome;
+  const { category } = outcome.summary;
+  if (category !== "low_participation" && category !== "unknown") return outcome;
+  return { ok: true, summary: { ...outcome.summary, summary: getMessages(language).aiSummary.fixed[category] } };
 }

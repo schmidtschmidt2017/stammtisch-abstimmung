@@ -7,12 +7,12 @@
  * Die Pruefung hier ist Komfort - createPoll prueft weiterhin alles selbst.
  */
 
-import { DEFAULT_SITE_TITLE, normalizeSiteTitle, SITE_TITLE_MESSAGES, type SiteTitleError } from "@/lib/branding";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { defaultSiteTitle, MAX_SITE_TITLE_LENGTH, normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
+import type { Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
 import {
   berlinLocalToUtc,
   formatBerlin,
-  POLL_END_MESSAGES,
   utcToBerlinLocalInput,
   validateEnd,
   type EndValidationError,
@@ -20,16 +20,20 @@ import {
 import { isValidTitle } from "@/lib/validation";
 import type { VoteVisibility } from "@/lib/vote-visibility";
 
-/** 017/FR-001: die fuenf Schritte in fester Reihenfolge. */
+/** 017/FR-001: die fuenf Schritte in fester Reihenfolge; Namen je Sprache in stepName (018). */
 export const WIZARD_STEPS = [
-  { id: "topic", name: "Thema" },
-  { id: "options", name: "Vorschläge" },
-  { id: "rules", name: "Regeln" },
-  { id: "look", name: "Aussehen" },
-  { id: "review", name: "Prüfen" },
+  { id: "topic" },
+  { id: "options" },
+  { id: "rules" },
+  { id: "look" },
+  { id: "review" },
 ] as const;
 
 export type WizardStepId = (typeof WIZARD_STEPS)[number]["id"];
+
+export function stepName(step: WizardStepId, locale: Locale = "de"): string {
+  return getMessages(locale).wizard.steps[step];
+}
 
 /** Alle Eingaben des Assistenten; die Namen entsprechen den Formularfeldern. */
 export interface WizardValues {
@@ -45,8 +49,10 @@ export interface WizardValues {
 /** Mindestens so viele Vorschlaege (001/FR-003) und Vorschlagsfelder. */
 export const MIN_OPTIONS = 2;
 
-/** Wie createPoll: ohne Namen heissen die Startvorschlaege "Organisator". */
-export const DEFAULT_ORGANIZER_NAME = "Organisator";
+/** Wie createPoll: ohne Namen heissen die Startvorschlaege "Organisator" - in der Sprache des Erstellers (018). */
+export function defaultOrganizerName(locale: Locale = "de"): string {
+  return getMessages(locale).wizard.defaultOrganizer;
+}
 
 export const INITIAL_WIZARD_VALUES: WizardValues = {
   title: "",
@@ -70,17 +76,24 @@ export type WizardError =
   | "RATE_LIMITED"
   | "UNKNOWN";
 
-export const WIZARD_ERROR_MESSAGES: Record<WizardError, string> = {
-  TITLE_REQUIRED: "Bitte gib einen Titel mit 3–120 Zeichen ein.",
-  OPTIONS_REQUIRED: `Bitte gib mindestens ${MIN_OPTIONS} Vorschläge ein.`,
-  OPTIONS_DUPLICATE: "Jeder Vorschlag darf nur einmal vorkommen – bitte ändere oder entferne die doppelten.",
-  END_INVALID: POLL_END_MESSAGES.END_INVALID,
-  END_IN_PAST: POLL_END_MESSAGES.END_IN_PAST,
-  END_TOO_FAR: POLL_END_MESSAGES.END_TOO_FAR,
-  SITE_TITLE_TOO_LONG: SITE_TITLE_MESSAGES.SITE_TITLE_TOO_LONG,
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.poll_create,
-  UNKNOWN: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-};
+/** Meldung zu einem Fehler im Assistenten, in der gewaehlten Sprache (018). */
+export function wizardErrorMessage(error: WizardError, locale: Locale = "de"): string {
+  const t = getMessages(locale);
+  switch (error) {
+    case "OPTIONS_REQUIRED":
+      return t.wizard.errors.OPTIONS_REQUIRED(MIN_OPTIONS);
+    case "END_INVALID":
+    case "END_IN_PAST":
+    case "END_TOO_FAR":
+      return t.pollEnd[error];
+    case "SITE_TITLE_TOO_LONG":
+      return t.siteTitle.SITE_TITLE_TOO_LONG(MAX_SITE_TITLE_LENGTH);
+    case "RATE_LIMITED":
+      return t.rateLimit.poll_create;
+    default:
+      return t.wizard.errors[error];
+  }
+}
 
 /** 017/FR-011: In welchem Schritt wird ein Fehler gezeigt? */
 const ERROR_STEP: Record<WizardError, WizardStepId> = {
@@ -138,8 +151,8 @@ export function findDuplicateOptions(options: readonly string[]): number[] {
   return duplicates;
 }
 
-export function optionCountLabel(count: number): string {
-  return count === 1 ? "1 Vorschlag" : `${count} Vorschläge`;
+export function optionCountLabel(count: number, locale: Locale = "de"): string {
+  return getMessages(locale).wizard.options.count(count);
 }
 
 /** Einzelne Felder lassen sich entfernen, solange mehr als 2 da sind. */
@@ -250,10 +263,12 @@ export function navigate(
 export function forwardAction(
   step: WizardStepId,
   returnToReview: boolean,
+  locale: Locale = "de",
 ): { target: WizardStepId; label: string } | null {
   if (step === "review") return null;
-  if (returnToReview) return { target: "review", label: "Zur Prüfung" };
-  return { target: nextStep(step) ?? "review", label: "Weiter" };
+  const t = getMessages(locale).wizard;
+  if (returnToReview) return { target: "review", label: t.toReview };
+  return { target: nextStep(step) ?? "review", label: t.forward };
 }
 
 /** 017/FR-012: Enter in einem Eingabefeld der Schritte 1-4 wirkt wie "Weiter" und schickt nichts ab. */
@@ -383,12 +398,18 @@ export interface EndPreset {
 const PRESET_TIME = "20:00";
 
 /** Knoepfe der Schnellwahl; `days` = Tage ab heute (deutscher Kalender), null = kein Ende. */
-export const END_PRESET_OPTIONS: readonly { id: EndPresetId; label: string; days: number | null }[] = [
-  { id: "none", label: "Kein Ende", days: null },
-  { id: "tomorrow", label: `Morgen ${PRESET_TIME}`, days: 1 },
-  { id: "in3days", label: "In 3 Tagen", days: 3 },
-  { id: "in1week", label: "In 1 Woche", days: 7 },
+export const END_PRESET_OPTIONS: readonly { id: EndPresetId; days: number | null }[] = [
+  { id: "none", days: null },
+  { id: "tomorrow", days: 1 },
+  { id: "in3days", days: 3 },
+  { id: "in1week", days: 7 },
 ];
+
+/** Beschriftung eines Schnellwahl-Knopfs in der gewaehlten Sprache (018). */
+export function endPresetLabel(id: EndPresetId, locale: Locale = "de"): string {
+  const presets = getMessages(locale).wizard.rules.presets;
+  return id === "tomorrow" ? presets.tomorrow(PRESET_TIME) : presets[id];
+}
 
 /** Kalendertag in Berlin plus `days` Tage als "YYYY-MM-DD". */
 function berlinDatePlusDays(now: Date, days: number): string {
@@ -402,27 +423,29 @@ function berlinDatePlusDays(now: Date, days: number): string {
  * Kalender, die Uhrzeit ist immer 20:00 Uhr deutscher Zeit - auch ueber die
  * Zeitumstellung hinweg.
  */
-export function endPresets(now: Date): EndPreset[] {
-  return END_PRESET_OPTIONS.map(({ id, label, days }) => ({
+export function endPresets(now: Date, locale: Locale = "de"): EndPreset[] {
+  return END_PRESET_OPTIONS.map(({ id, days }) => ({
     id,
-    label,
+    label: endPresetLabel(id, locale),
     value: days === null ? "" : `${berlinDatePlusDays(now, days)}T${PRESET_TIME}`,
   }));
 }
 
 /** Ende fuer die Anzeige: "Di., 27.10.2026, 20:00 Uhr", "Kein Ende" oder null bei ungueltiger Eingabe. */
-export function describeEnd(endsAt: string): string | null {
+export function describeEnd(endsAt: string, locale: Locale = "de"): string | null {
   const input = endsAt.trim();
-  if (!input) return "Kein Ende";
+  if (!input) return getMessages(locale).wizard.review.noEnd;
   const end = berlinLocalToUtc(input);
-  return end ? formatBerlin(end) : null;
+  return end ? formatBerlin(end, false, locale) : null;
 }
 
-/** 016/FR-001: Texte der beiden Moeglichkeiten, "offen" ist vorausgewaehlt. */
-export const VOTE_VISIBILITY_CHOICES: readonly { value: VoteVisibility; label: string; description: string }[] = [
-  { value: "open", label: "Offen", description: "bei jedem Vorschlag steht, wer dafür gestimmt hat." },
-  { value: "secret", label: "Geheim", description: "alle sehen nur die Anzahl der Stimmen." },
-];
+/** 016/FR-001: die beiden Moeglichkeiten, "offen" ist vorausgewaehlt; Texte je Sprache (018). */
+export function voteVisibilityChoices(
+  locale: Locale = "de",
+): readonly { value: VoteVisibility; label: string; description: string }[] {
+  const choices = getMessages(locale).wizard.rules.visibility;
+  return (["open", "secret"] as const).map((value) => ({ value, ...choices[value] }));
+}
 
 export interface WizardSummary {
   title: string;
@@ -436,19 +459,19 @@ export interface WizardSummary {
 }
 
 /** 017/FR-010: Zusammenfassung fuer den Schritt "Prüfen". */
-export function summarizePoll(values: WizardValues): WizardSummary {
-  const choice =
-    VOTE_VISIBILITY_CHOICES.find((entry) => entry.value === values.voteVisibility) ?? VOTE_VISIBILITY_CHOICES[0];
+export function summarizePoll(values: WizardValues, locale: Locale = "de"): WizardSummary {
+  const choices = voteVisibilityChoices(locale);
+  const choice = choices.find((entry) => entry.value === values.voteVisibility) ?? choices[0];
   const site = normalizeSiteTitle(values.siteTitle);
   const customSiteTitle = "value" in site ? site.value : null;
   return {
     title: values.title.trim(),
-    displayName: values.displayName.trim() || DEFAULT_ORGANIZER_NAME,
+    displayName: values.displayName.trim() || defaultOrganizerName(locale),
     options: filledOptions(values.options),
-    end: describeEnd(values.endsAt) ?? "Ungültiges Datum",
+    end: describeEnd(values.endsAt, locale) ?? getMessages(locale).wizard.review.invalidDate,
     visibility: choice.label,
     visibilityDescription: choice.description,
-    siteTitle: customSiteTitle ?? DEFAULT_SITE_TITLE,
+    siteTitle: customSiteTitle ?? defaultSiteTitle(locale),
     siteTitleIsDefault: customSiteTitle === null,
   };
 }

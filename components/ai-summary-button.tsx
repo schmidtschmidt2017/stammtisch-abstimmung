@@ -4,13 +4,8 @@ import { useState, useTransition } from "react";
 
 import { requestAiSummaryAction } from "@/app/poll/[token]/ai-summary-actions";
 import { Button } from "@/components/ui/button";
-import {
-  AI_SUMMARY_DISCLAIMER,
-  AI_SUMMARY_MESSAGES,
-  AI_SUMMARY_WAIT_HINT,
-  SUMMARY_CATEGORY_LABELS,
-  type AiSummary,
-} from "@/lib/ai-summary";
+import { useMessages } from "@/components/i18n-provider";
+import type { AiSummary } from "@/lib/ai-summary";
 
 /**
  * 013: Button "KI-Zusammenfassung" fuer alle Teilnehmer. Der Text erscheint
@@ -20,6 +15,7 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
   const [isPending, startTransition] = useTransition();
   const [summary, setSummary] = useState<AiSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const t = useMessages().aiSummary;
 
   function request() {
     setError(null);
@@ -31,10 +27,10 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
         if (result.ok) {
           setSummary(result.summary);
         } else {
-          setError(AI_SUMMARY_MESSAGES[result.error]);
+          setError(t.errors[result.error]);
         }
       } catch {
-        setError(AI_SUMMARY_MESSAGES.UNAVAILABLE);
+        setError(t.errors.UNAVAILABLE);
       }
     });
   }
@@ -43,7 +39,7 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
     <section aria-labelledby="ai-summary-heading" className="mt-4 rounded-md bg-soft p-3 ring-1 ring-rule">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="ai-summary-heading" className="text-sm font-bold text-ink">
-          KI-Zusammenfassung
+          {t.heading}
         </h2>
         {/* Darf umbrechen: bei grosser Schrift sonst breiter als schmale Handys. */}
         <Button
@@ -53,17 +49,17 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
           onClick={request}
           className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-center"
         >
-          {isPending ? "KI schreibt…" : summary ? "Neu zusammenfassen" : "✨ Zusammenfassen lassen"}
+          {isPending ? t.writing : summary ? t.again : t.request}
         </Button>
       </div>
       {!summary && !isPending && !error && (
         <p className="mt-1 text-xs text-inkmute">
-          Eine KI fasst alle Vorschläge, Stimmen und Argumente in ein paar Sätzen zusammen.
+          {t.intro}
         </p>
       )}
       {isPending && (
         <p role="status" className="mt-2 text-sm text-inkmute">
-          {AI_SUMMARY_WAIT_HINT}
+          {t.wait}
         </p>
       )}
       {error && (
@@ -74,11 +70,11 @@ export function AiSummaryButton({ pollToken }: { pollToken: string }) {
       {summary && (
         <div data-ai-summary className="mt-2">
           <p className="inline-block rounded-full bg-paper px-2 py-0.5 text-xs font-bold text-accent-strong ring-1 ring-rule">
-            {SUMMARY_CATEGORY_LABELS[summary.category]}
+            {t.categories[summary.category]}
           </p>
           <p className="mt-2 whitespace-pre-line break-words text-sm text-ink">{summary.summary}</p>
           <p className="mt-2 text-xs text-inkmute">
-            {AI_SUMMARY_DISCLAIMER}
+            {t.disclaimer}
           </p>
         </div>
       )}

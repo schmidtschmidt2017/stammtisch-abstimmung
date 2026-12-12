@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { loadEnvConfig } from "@next/env";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import DatenschutzPage from "@/app/(standard)/datenschutz/page";
+import { PrivacyPolicyDe } from "@/components/legal/privacy-de";
 import { buildHelpChunks, type HelpChunk } from "@/lib/help/chunking";
 
 /*
@@ -45,9 +45,9 @@ export function createScriptDbClient(headers: Record<string, string>, configExit
   });
 }
 
-/** Die echte Datenschutz-Seite als HTML (FR-003: keine zweite Fassung). */
+/** Die echte (deutsche, verbindliche) Datenschutzerklaerung als HTML (FR-003: keine zweite Fassung). */
 export function renderPrivacyHtml(): string {
-  return renderToStaticMarkup(createElement(DatenschutzPage));
+  return renderToStaticMarkup(createElement(PrivacyPolicyDe));
 }
 
 export function buildLocalChunks(): HelpChunk[] {
@@ -60,7 +60,7 @@ export function buildLocalChunks(): HelpChunk[] {
 /** Uncommittete Aenderungen an den Quellen? (der Index ist auch der von Production) */
 export function uncommittedSources(): string[] {
   try {
-    const out = execFileSync("git", ["status", "--porcelain", "--", "content/hilfe", "app/(standard)/datenschutz", "lib/legal.ts"], {
+    const out = execFileSync("git", ["status", "--porcelain", "--", "content/hilfe", "components/legal/privacy-de.tsx", "components/legal/parts.tsx", "lib/legal.ts"], {
       cwd: ROOT,
       encoding: "utf8",
     });

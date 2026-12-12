@@ -60,12 +60,6 @@ export function validateArgument(input: {
   return null;
 }
 
-export const ARGUMENT_ERROR_MESSAGES: Record<ArgumentValidationError, string> =
-  {
-    SIDE_REQUIRED: "Bitte wähle Contra oder Pro.",
-    TEXT_REQUIRED: "Bitte gib ein Argument ein.",
-    TEXT_TOO_LONG: `Das Argument darf höchstens ${MAX_ARGUMENT_LENGTH} Zeichen lang sein.`,
-  };
 
 /**
  * FR-004: erst Block Contra, dann Block Pro; je Block nach Zustimmungen

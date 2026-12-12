@@ -14,7 +14,7 @@ import { AiSummaryButton } from "@/components/ai-summary-button";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 import { getPollBranding } from "@/lib/poll-branding";
-import { PARTICIPATION_LINK_HINT } from "@/lib/participation-link";
+import { getRequestMessages } from "@/lib/i18n/server";
 
 import { getPoll } from "./actions";
 
@@ -32,13 +32,14 @@ export default async function PollPage({
   const { admin } = await searchParams;
   const identity = await getParticipantIdentity(token);
   const result = await getPoll(token, identity.clientId);
+  const t = await getRequestMessages();
 
   if ("error" in result) {
     return (
       <Card>
-        <h1 className="text-xl font-bold text-ink">Abstimmung nicht gefunden</h1>
+        <h1 className="text-xl font-bold text-ink">{t.poll.notFoundTitle}</h1>
         <p className="mt-1 text-sm text-inkmute">
-          Der Link ist ungültig oder die Abstimmung wurde entfernt.
+          {t.poll.notFoundText}
         </p>
       </Card>
     );
@@ -66,15 +67,15 @@ export default async function PollPage({
           role="alert"
           className="mb-4 rounded-md bg-soft p-3 text-sm font-medium text-red-700 ring-1 ring-rule"
         >
-          Dieser Admin-Link ist ungültig.{" "}
+          {t.poll.adminInvalid}{" "}
           <Link href={`/poll/${token}`} className="underline hover:text-ink">
-            Zur Abstimmung
+            {t.poll.toPoll}
           </Link>
         </p>
       )}
 
       <p className="text-xs font-bold uppercase tracking-wide text-accent">
-        Abstimmung
+        {t.common.pollEyebrow}
       </p>
       <h1 className="mt-1 break-words text-2xl font-bold text-ink">{poll.title}</h1>
 
@@ -87,9 +88,9 @@ export default async function PollPage({
       {viewer.isOrganizer && (
         <section aria-labelledby="participation-link-heading" className="mt-4">
           <h2 id="participation-link-heading" className="text-sm font-bold text-ink">
-            Teilnahme-Link
+            {t.poll.participationLink}
           </h2>
-          <p className="mt-1 text-xs text-inkmute">{PARTICIPATION_LINK_HINT}</p>
+          <p className="mt-1 text-xs text-inkmute">{t.poll.participationHint}</p>
           <CopyLinkButton pollToken={token} />
         </section>
       )}
@@ -99,7 +100,7 @@ export default async function PollPage({
           pollToken={token}
           adminKey={adminKey}
           endsAt={poll.endsAt}
-          mail={poll.organizerMail ?? { email: null, sentAt: null }}
+          mail={poll.organizerMail ?? { email: null, sentAt: null, locale: "de" }}
           pollWords={poll.censorWords.poll}
           moderation={poll.moderation}
           ended={poll.ended}

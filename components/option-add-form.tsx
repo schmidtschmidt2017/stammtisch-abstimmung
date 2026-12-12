@@ -6,20 +6,23 @@ import { addOptionAction, type AddOptionState } from "@/app/poll/[token]/actions
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useIsReadOnly } from "@/components/poll-status";
-import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingOptions } from "@/lib/limits";
-import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { useMessages } from "@/components/i18n-provider";
+import type { Messages } from "@/lib/i18n/messages";
+import { remainingOptions } from "@/lib/limits";
 
 const initialState: AddOptionState = {};
 
-const ERROR_MESSAGES: Record<NonNullable<AddOptionState["error"]>, string> = {
-  TEXT_REQUIRED: "Bitte gib einen Vorschlag ein.",
-  NAME_REQUIRED: "Bitte setze zuerst deinen Namen.",
-  OPTION_LIMIT_REACHED: LIMIT_MESSAGES.optionLimitReached,
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
-  POLL_ENDED: POLL_END_MESSAGES.POLL_ENDED,
-  BLOCKED: POLL_END_MESSAGES.BLOCKED,
-  UNKNOWN: "Vorschlag konnte nicht gespeichert werden. Bitte versuche es erneut.",
-};
+function errorMessages(t: Messages): Record<NonNullable<AddOptionState["error"]>, string> {
+  return {
+    TEXT_REQUIRED: t.addOption.TEXT_REQUIRED,
+    NAME_REQUIRED: t.common.nameRequired,
+    OPTION_LIMIT_REACHED: t.limits.optionLimitReached,
+    RATE_LIMITED: t.rateLimit.write,
+    POLL_ENDED: t.pollEnd.POLL_ENDED,
+    BLOCKED: t.pollEnd.BLOCKED,
+    UNKNOWN: t.addOption.UNKNOWN,
+  };
+}
 
 /**
  * US-B4: Formular zum Ergaenzen einer eigenen Option.
@@ -46,6 +49,7 @@ export function OptionAddForm({
   const action = addOptionAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
   const [text, setText] = useState("");
+  const t = useMessages();
   const [lastState, setLastState] = useState(state);
 
   // Nach Erfolg leeren ("Informationen aus vorherigen Renders speichern"
@@ -75,7 +79,7 @@ export function OptionAddForm({
   if (limitsApply && remaining === 0 && text === "") {
     return (
       <p className="mt-4 rounded-md bg-soft p-3 text-sm text-inkmute ring-1 ring-rule">
-        {LIMIT_MESSAGES.optionsExhausted}
+        {t.limits.optionsExhausted}
       </p>
     );
   }
@@ -87,25 +91,25 @@ export function OptionAddForm({
           name="text"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Eigenen Vorschlag hinzufügen"
-          aria-label="Eigener Vorschlag"
+          placeholder={t.addOption.placeholder}
+          aria-label={t.addOption.label}
           required
           className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" disabled={isPending} className="shrink-0">
-          Hinzufügen
+          {t.common.add}
         </Button>
       </form>
       {/* Nach einer Ablehnung aus einem veralteten Tab waere die Zahl
           falsch - dann steht nur die Meldung da, bis die Seite neu laedt. */}
       {limitsApply && state.error !== "OPTION_LIMIT_REACHED" && (
         <p className="mt-1 text-xs text-inkmute">
-          {LIMIT_MESSAGES.optionsRemaining(remaining)}
+          {t.limits.optionsRemaining(remaining)}
         </p>
       )}
       {state.error && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
-          {ERROR_MESSAGES[state.error]}
+          {errorMessages(t)[state.error]}
         </p>
       )}
     </div>

@@ -7,9 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
-import { AI_PROVIDER_NOTICE } from "@/lib/legal";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
-import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { useMessages } from "@/components/i18n-provider";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 import type { VoteVisibility } from "@/lib/vote-visibility";
 
@@ -29,6 +27,8 @@ export function DisplayNameDialog({
 }) {
   const action = setDisplayNameAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const t = useMessages();
+  const n = t.nameDialog;
 
   // Wie im Erstellen-Formular: bei einer Fehlermeldung bleibt der Name stehen.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -39,53 +39,46 @@ export function DisplayNameDialog({
 
   return (
     <div className="mt-3 rounded-md bg-soft px-3.5 py-3 ring-1 ring-rule">
-      <Label htmlFor="displayName">Bitte gib zuerst deinen Namen ein</Label>
+      <Label htmlFor="displayName">{n.label}</Label>
       <p className="text-xs text-inkmute">
-        Erst danach kannst du Vorschläge machen und abstimmen. Dein Name
-        erscheint bei deinen Optionen
-        {voteVisibility === "open"
-          ? " – und weil die Abstimmung offen ist, auch bei den Vorschlägen, für die du stimmst."
-          : ". Die Abstimmung ist geheim: Wofür du stimmst, sieht niemand."}{" "}
-        Kein Konto nötig.
+        {voteVisibility === "open" ? n.introOpen : n.introSecret}
       </p>
       <form action={formAction} onSubmit={handleSubmit} className="mt-2 flex flex-wrap gap-2">
         <Input
           id="displayName"
           name="displayName"
-          placeholder="Dein Name"
+          placeholder={n.placeholder}
           maxLength={MAX_DISPLAY_NAME_LENGTH}
           required
           className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" disabled={isPending} className="shrink-0">
-          Weiter
+          {n.submit}
         </Button>
       </form>
       {state.error === "NAME_REQUIRED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
-          Bitte gib einen Namen ein.
+          {n.nameRequired}
         </p>
       )}
       {state.error === "BLOCKED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
-          {POLL_END_MESSAGES.BLOCKED}
+          {t.pollEnd.BLOCKED}
         </p>
       )}
       {state.error === "POLL_ENDED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
-          {POLL_END_MESSAGES.POLL_ENDED}
+          {t.pollEnd.POLL_ENDED}
         </p>
       )}
       {state.error === "RATE_LIMITED" && (
         <p role="alert" className="mt-1 text-sm font-medium text-red-600">
-          {RATE_LIMIT_MESSAGES.write}
+          {t.rateLimit.write}
         </p>
       )}
       {/* 003/FR-014: Information bei der Erhebung (Art. 13 DSGVO) */}
       <p className="mt-2 text-xs text-inkmute">
-        Dein Name wird gespeichert und ist für alle mit dem Link sichtbar. Der
-        Betreiber erhält eine E-Mail mit deinem Namen und der Uhrzeit. Ein
-        Spitzname ist möglich. {AI_PROVIDER_NOTICE}{" "}
+        {n.privacy} {t.legal.aiProviderNotice}{" "}
         <PrivacyLink />
       </p>
     </div>

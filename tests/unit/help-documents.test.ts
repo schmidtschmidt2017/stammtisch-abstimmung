@@ -9,7 +9,7 @@ describe("HELP_DOCUMENTS (FR-001)", () => {
   it("genau Produkthandbuch und Datenschutzerklaerung", () => {
     expect(HELP_DOCUMENTS).toEqual([
       { id: "handbuch", title: "Produkthandbuch", source: "content/hilfe/produkthandbuch.md", link: null },
-      { id: "datenschutz", title: "Datenschutzerklärung", source: "app/(standard)/datenschutz/page.tsx", link: "/datenschutz" },
+      { id: "datenschutz", title: "Datenschutzerklärung", source: "components/legal/privacy-de.tsx", link: "/datenschutz" },
     ]);
   });
 });

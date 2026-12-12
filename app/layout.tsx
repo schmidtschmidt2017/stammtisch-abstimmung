@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { LocaleProvider } from "@/components/i18n-provider";
 import { LegalFooter } from "@/components/legal-footer";
+import { getMessages } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Stammtisch-Abstimmung",
-  description: "Abstimmung ohne Login – Termin und Ort gemeinsam festlegen.",
-};
+// 018: Titel und Beschreibung in der Sprache des Besuchers.
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getMessages(await getLocale()).meta;
+  return { title: t.title, description: t.description };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="de">
+    <html lang={locale}>
       <body className="relative min-h-screen w-full bg-frost font-sans text-ink antialiased">
         {/* Hintergrund in einem fixierten Container: next/image mit `fill`
             setzt selbst position:absolute, darum bleibt das Bild nur ueber
@@ -36,9 +41,11 @@ export default function RootLayout({
 
         {/* Kopfzeile und Inhalt kommen aus (standard)/layout bzw.
             poll/[token]/layout (012: eigene Kopfzeile je Abstimmung). */}
-        {children}
+        <LocaleProvider locale={locale}>
+          {children}
 
-        <LegalFooter />
+          <LegalFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

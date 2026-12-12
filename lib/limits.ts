@@ -8,7 +8,6 @@ import type { ArgumentSide, ArgumentView } from "@/lib/arguments";
 export const MAX_OPTIONS_PER_MEMBER = 8;
 export const MAX_ARGUMENTS_PER_SIDE_PER_MEMBER = 10;
 
-const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
 
 /** Wie viele eigene Vorschlaege darf ein Mitglied noch machen? */
 export function remainingOptions(ownOptionCount: number): number {
@@ -32,17 +31,6 @@ export function remainingArguments(
   };
 }
 
-export const LIMIT_MESSAGES = {
-  optionsRemaining: (remaining: number) =>
-    `Du kannst noch ${remaining} von ${MAX_OPTIONS_PER_MEMBER} Vorschlägen machen.`,
-  optionsExhausted: `Du hast alle ${MAX_OPTIONS_PER_MEMBER} Vorschläge gemacht.`,
-  optionLimitReached: `Du hast bereits ${MAX_OPTIONS_PER_MEMBER} Vorschläge gemacht – mehr sind nicht möglich.`,
-  argumentsRemaining: ({ contra, pro }: Record<ArgumentSide, number>) =>
-    `Du kannst hier noch ${contra} Contra- und ${pro} Pro-Argumente schreiben.`,
-  argumentsExhausted: `Du hast hier alle ${MAX_ARGUMENTS_PER_SIDE_PER_MEMBER} Contra- und ${MAX_ARGUMENTS_PER_SIDE_PER_MEMBER} Pro-Argumente geschrieben.`,
-  argumentLimitReached: (side: ArgumentSide) =>
-    `Du hast hier bereits ${MAX_ARGUMENTS_PER_SIDE_PER_MEMBER} ${SIDE_LABEL[side]}-Argumente geschrieben – mehr sind nicht möglich.`,
-} as const;
 
 /**
  * 005: Bremse je IP-Adresse (specs/005-missbrauchsschutz, FR-005/FR-006).
@@ -72,18 +60,7 @@ export const RATE_LIMITS: Record<RateLimitBucket, { limit: number; windowSeconds
   help_question: { limit: 5, windowSeconds: 600 },
 };
 
-export const RATE_LIMIT_MESSAGES = {
-  poll_create:
-    "Du hast in der letzten Stunde schon 5 Abstimmungen erstellt. Bitte versuche es später noch einmal.",
-  write: "Zu viele Aktionen in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.",
-  ai_summary: "Du hast gerade schon mehrere Zusammenfassungen geholt. Bitte warte ein paar Minuten.",
-  ai_summary_poll:
-    "Für diese Abstimmung ist die Zahl der KI-Zusammenfassungen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
-  ai_key_check: "Zu viele Prüfungen in kurzer Zeit. Bitte versuche es später noch einmal.",
-  help_question: "Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.",
-  help_question_poll:
-    "Für diese Abstimmung ist die Zahl der Hilfe-Fragen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
-} as const;
+/* Texte zu Limits und Bremsen: lib/i18n/messages (limits, rateLimit). */
 
 /**
  * 014: Override der Tagesgrenze nur fuer lokale Tests - nie in Production und

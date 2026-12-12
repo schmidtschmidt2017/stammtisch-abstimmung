@@ -1,6 +1,4 @@
 import {
-  AI_KEY_FORM_MESSAGES,
-  AI_KEY_REVOKED_NOTICE,
   formatAiKeyStatusLine,
   saveAiKeyFlow,
   testAiKeyFlow,
@@ -8,6 +6,9 @@ import {
   type TestDeps,
 } from "@/lib/ai-key-flow";
 import type { AiKeyRecord } from "@/lib/ai-summary-fallback";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 const KEY = "sk-proj-FlowTestKeyAbCdEfGhIjKlMnOp0123";
 const master = { current: 1, keys: new Map([[1, Buffer.alloc(32)]]) };
@@ -126,13 +127,13 @@ describe("formatAiKeyStatusLine", () => {
     );
   });
   it("jede Meldung hat einen Text", () => {
-    for (const text of Object.values(AI_KEY_FORM_MESSAGES)) expect(text.length).toBeGreaterThan(10);
+    for (const text of Object.values(de.aiKey.messages)) expect(text.length).toBeGreaterThan(10);
   });
 });
 
 describe("Notfall-Hinweis nach Leck des Master-Keys (014, Review)", () => {
   it("sagt, dass der Schluessel entfernt wurde und bei OpenAI widerrufen werden soll", () => {
-    expect(AI_KEY_REVOKED_NOTICE).toBe(
+    expect(de.aiKey.revoked).toBe(
       "Dein Schlüssel wurde aus Sicherheitsgründen entfernt. Bitte widerrufe ihn in deinem OpenAI-Konto.",
     );
   });

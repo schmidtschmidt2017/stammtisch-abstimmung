@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import {
   appendToBlock,
   applyOwnChanges,
-  ARGUMENT_ERROR_MESSAGES,
   argumentLength,
   MAX_ARGUMENT_LENGTH,
   mergeArguments,
@@ -23,8 +22,9 @@ import {
   type ArgumentView,
   type OwnChanges,
 } from "@/lib/arguments";
-import { LIMIT_MESSAGES, RATE_LIMIT_MESSAGES, remainingArguments } from "@/lib/limits";
-import { POLL_END_MESSAGES } from "@/lib/poll-end";
+import { remainingArguments } from "@/lib/limits";
+import { useMessages } from "@/components/i18n-provider";
+import type { Messages } from "@/lib/i18n/messages";
 import { useIsReadOnly } from "@/components/poll-status";
 import {
   blockAuthorAction,
@@ -33,17 +33,18 @@ import {
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const MESSAGES = {
-  NAME_REQUIRED: "Bitte gib zuerst deinen Namen ein.",
-  UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
-  GONE: "Dieses Argument wurde inzwischen gelöscht.",
-  OPTION_GONE: "Diese Option gibt es nicht mehr. Bitte lade die Seite neu.",
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
-  POLL_ENDED: POLL_END_MESSAGES.POLL_ENDED,
-  BLOCKED: POLL_END_MESSAGES.BLOCKED,
-} as const;
+function panelMessages(t: Messages) {
+  return {
+    NAME_REQUIRED: t.arguments.NAME_REQUIRED,
+    UNKNOWN: t.common.saveFailed,
+    GONE: t.arguments.GONE,
+    OPTION_GONE: t.arguments.OPTION_GONE,
+    RATE_LIMITED: t.rateLimit.write,
+    POLL_ENDED: t.pollEnd.POLL_ENDED,
+    BLOCKED: t.pollEnd.BLOCKED,
+  } as const;
+}
 
-const SIDE_LABEL: Record<ArgumentSide, string> = { pro: "Pro", contra: "Contra" };
 const SIDE_MARK: Record<ArgumentSide, string> = { pro: "+", contra: "−" };
 /** Anzeige-Reihenfolge: Contra vor Pro (Bloecke, Auswahlknoepfe, Zusammenfassung). */
 const SIDES = ["contra", "pro"] as const;
@@ -82,6 +83,9 @@ export function ArgumentPanel({
 }) {
   const panelId = useId();
   const router = useRouter();
+  const t = useMessages();
+  const a = t.arguments;
+  const MESSAGES = panelMessages(t);
   // 006/009: nach dem Ende oder bei Sperre nur noch lesen - live (FR-006).
   const ended = useIsReadOnly();
   const [expanded, setExpanded] = useState(false);
@@ -224,7 +228,7 @@ export function ArgumentPanel({
   async function deleteArgument(argument: ArgumentView) {
     if (
       !window.confirm(
-        "Dieses Argument wirklich löschen? Zustimmungen gehen dabei verloren.",
+        a.confirmDelete,
       )
     ) {
       return;
@@ -271,7 +275,7 @@ export function ArgumentPanel({
 
   /** 009/US4: Verfasser sperren (Organisator). */
   async function blockAuthor(argument: ArgumentView) {
-    if (!window.confirm("Verfasser dieses Arguments sperren? Die Person kann dann nichts mehr eintragen.")) {
+    if (!window.confirm(a.confirmBlock)) {
       return;
     }
     if (!lock(argument.id)) {
@@ -284,13 +288,13 @@ export function ArgumentPanel({
         setNotice({
           text:
             result.error === "CANNOT_BLOCK"
-              ? "Diesen Verfasser kannst du nicht sperren."
+              ? t.common.cannotBlock
               : MESSAGES.UNKNOWN,
           tone: "error",
         });
         return;
       }
-      setNotice({ text: `${argument.createdByName} ist jetzt gesperrt.`, tone: "info" });
+      setNotice({ text: a.blocked(argument.createdByName), tone: "info" });
       router.refresh();
     } catch {
       setNotice({ text: MESSAGES.UNKNOWN, tone: "error" });
@@ -307,12 +311,12 @@ export function ArgumentPanel({
 
     const validationError = validateArgument({ side, text });
     if (validationError) {
-      setNotice({ text: ARGUMENT_ERROR_MESSAGES[validationError], tone: "error" });
+      setNotice({ text: a[validationError], tone: "error" });
       return;
     }
     const chosenSide = side as ArgumentSide;
     if (sideFull(chosenSide)) {
-      setNotice({ text: LIMIT_MESSAGES.argumentLimitReached(chosenSide), tone: "error" });
+      setNotice({ text: t.limits.argumentLimitReached[chosenSide], tone: "error" });
       return;
     }
 
@@ -335,14 +339,14 @@ export function ArgumentPanel({
           error === "NOT_FOUND"
             ? MESSAGES.OPTION_GONE
             : error === "ARGUMENT_LIMIT_REACHED"
-              ? LIMIT_MESSAGES.argumentLimitReached(chosenSide)
+              ? t.limits.argumentLimitReached[chosenSide]
               : error === "NAME_REQUIRED" ||
                   error === "UNKNOWN" ||
                   error === "RATE_LIMITED" ||
                   error === "POLL_ENDED" ||
                   error === "BLOCKED"
                 ? MESSAGES[error]
-                : ARGUMENT_ERROR_MESSAGES[error];
+                : a[error];
         // Text und Seitenwahl bleiben erhalten (FR-008/FR-024).
         setNotice({ text: message, tone: "error" });
         return;
@@ -379,13 +383,11 @@ export function ArgumentPanel({
         )}
       >
         <span className="min-w-0 flex-1 basis-[9rem]">
-          <span className="font-semibold text-ink">Argumente</span>{" "}
-          <span className="text-inkmute">
-            · {summary.contra} Contra · {summary.pro} Pro
-          </span>
+          <span className="font-semibold text-ink">{a.title}</span>{" "}
+          <span className="text-inkmute">{a.counts(summary.contra, summary.pro)}</span>
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 font-semibold text-accent-strong">
-          {expanded ? "Zuklappen" : "Aufklappen"}
+          {expanded ? a.collapse : a.expand}
           <ChevronDown
             aria-hidden
             className={cn(
@@ -399,7 +401,7 @@ export function ArgumentPanel({
       {expanded && (
         <div id={panelId} className="mt-2 space-y-3">
           {items.length === 0 && (
-            <p className="text-xs text-inkmute">Noch keine Argumente</p>
+            <p className="text-xs text-inkmute">{a.none}</p>
           )}
 
           {SIDES.map((blockSide) => {
@@ -408,14 +410,14 @@ export function ArgumentPanel({
               return null;
             }
             return (
-              <section key={blockSide} aria-label={`${SIDE_LABEL[blockSide]}-Argumente`}>
+              <section key={blockSide} aria-label={a.sideArguments[blockSide]}>
                 <h3
                   className={cn(
                     "mb-1 text-xs font-bold uppercase tracking-wide",
                     blockSide === "pro" ? "text-accent-strong" : "text-red-700",
                   )}
                 >
-                  {SIDE_MARK[blockSide]} {SIDE_LABEL[blockSide]}
+                  {SIDE_MARK[blockSide]} {a.side[blockSide]}
                 </h3>
                 <ul className="space-y-2">
                   {blockItems.map((argument) => (
@@ -437,13 +439,13 @@ export function ArgumentPanel({
 
           {ended ? null : allFull && text === "" ? (
             <p className="rounded-md bg-paper p-2 text-xs text-inkmute ring-1 ring-rule">
-              {LIMIT_MESSAGES.argumentsExhausted}
+              {t.limits.argumentsExhausted}
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-2">
               <div
                 role="group"
-                aria-label="Contra oder Pro wählen"
+                aria-label={a.chooseSide}
                 aria-describedby={limitsApply ? `${panelId}-limits` : undefined}
                 className="flex flex-wrap gap-2"
               >
@@ -464,13 +466,13 @@ export function ArgumentPanel({
                         : "bg-paper text-ink ring-rule hover:bg-soft",
                     )}
                   >
-                    {SIDE_MARK[option]} {SIDE_LABEL[option]}
+                    {SIDE_MARK[option]} {a.side[option]}
                   </button>
                 ))}
               </div>
               {limitsApply && (
                 <p id={`${panelId}-limits`} className="text-xs text-inkmute">
-                  {LIMIT_MESSAGES.argumentsRemaining(remaining)}
+                  {t.limits.argumentsRemaining(remaining.contra, remaining.pro)}
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
@@ -481,13 +483,13 @@ export function ArgumentPanel({
                   // begonnener Entwurf beim Leeren verloren. readOnly statt
                   // disabled, damit das Feld nach Enter den Fokus behaelt.
                   readOnly={adding}
-                  placeholder="Dein Argument"
-                  aria-label="Argument"
+                  placeholder={a.placeholder}
+                  aria-label={a.label}
                   aria-describedby={`${panelId}-count`}
                   className="min-w-0 flex-1 basis-40"
                 />
                 <Button type="submit" disabled={adding} className="shrink-0">
-                  {adding ? "…" : "Hinzufügen"}
+                  {adding ? "…" : t.common.add}
                 </Button>
               </div>
               <p
@@ -537,6 +539,8 @@ function ArgumentItem({
   onBlock: () => void;
 }) {
   const agreed = argument.agreedByMe;
+  const t = useMessages();
+  const a = t.arguments;
   // Eigene Argumente loeschen nur solange offen; der Organisator moderiert
   // auch nach dem Ende (009).
   const canDelete = isOrganizer || (argument.isMine && !readOnly);
@@ -558,7 +562,7 @@ function ArgumentItem({
         >
           {SIDE_MARK[argument.side]}
         </span>
-        <span className="sr-only">{SIDE_LABEL[argument.side]}: </span>
+        <span className="sr-only">{a.side[argument.side]}: </span>
         {argument.text}
       </p>
       {/* flex-wrap + Mindestbreite: bei grosser Schrift rutscht der
@@ -566,8 +570,8 @@ function ArgumentItem({
           Buchstabe zusammenzudruecken oder aus der Karte zu ragen. */}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <p className="min-w-[6rem] flex-1 break-words text-xs text-inkmute">
-          von {argument.createdByName}
-          {argument.isMine && " (du)"}
+          {t.common.by(argument.createdByName)}
+          {argument.isMine && t.common.you}
           {canDelete && (
             <>
               {" · "}
@@ -577,7 +581,7 @@ function ArgumentItem({
                 disabled={pending}
                 className="-my-1 px-1 py-1 font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
               >
-                Löschen
+                {a.delete}
               </button>
             </>
           )}
@@ -590,7 +594,7 @@ function ArgumentItem({
                 disabled={pending}
                 className="-my-1 px-1 py-1 font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
               >
-                Sperren
+                {a.block}
               </button>
             </>
           )}
@@ -608,7 +612,7 @@ function ArgumentItem({
           )}
         >
           <span aria-hidden>👍</span> {argument.agreementCount}{" "}
-          {agreed ? "Zugestimmt ✓" : "Zustimmen"}
+          {agreed ? a.agreed : a.agree}
         </button>
       </div>
     </li>

@@ -9,6 +9,7 @@ import { runHelpQuestion } from "@/lib/help/flow";
 import { validateHelpQuestion, type HelpAnswer, type HelpError } from "@/lib/help/messages";
 import { createHelpChainDeps } from "@/lib/help/chain-deps";
 import { helpIndexReady, searchHelpChunks } from "@/lib/help/store";
+import { getLocale } from "@/lib/i18n/server";
 import { openAiModel } from "@/lib/openai-core";
 import { requireOrganizer } from "@/lib/poll-access";
 import { consumeRateLimit, consumeStrictRateLimit } from "@/lib/rate-limit";
@@ -45,6 +46,8 @@ export async function askHelpAction(pollToken: string, formData: FormData): Prom
 
   const pollId = access.poll.id;
   const model = openAiModel();
+  // 018/FR-009: Antwort in der Sprache, die beim Fragen eingestellt ist.
+  const language = await getLocale();
   // Status-Updates und Log nach der Antwort - zaehlen nicht zur Wartezeit.
   const later = (task: () => unknown) => after(async () => void (await task()));
 
@@ -61,7 +64,10 @@ export async function askHelpAction(pollToken: string, formData: FormData): Prom
       indexReady: helpIndexReady,
       consumePollLimit: (id) => consumeStrictRateLimit("help_question_poll", { pollId: id }),
       runChain: ({ apiKey, question: asked, deadline: until }) =>
-        runHelpChain({ question: asked, deadline: until }, createHelpChainDeps({ apiKey, model, search: searchHelpChunks })),
+        runHelpChain(
+          { question: asked, deadline: until, language },
+          createHelpChainDeps({ apiKey, model, search: searchHelpChunks, language }),
+        ),
       setKeyStatus: (id, status, iv) => later(() => setAiKeyStatus(id, status, iv)),
       reencrypt: (id, apiKey, iv, status) => later(() => reencryptAiKey(id, apiKey, iv, status)),
       log: (entry) => later(() => console.info("[help] result", entry)),

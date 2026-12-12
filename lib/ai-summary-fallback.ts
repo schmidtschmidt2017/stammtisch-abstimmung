@@ -1,7 +1,7 @@
 import { parseSummaryResponse, type AiSummary, type AiSummaryError, type SummaryRequest } from "@/lib/ai-summary";
 import type { EncryptedApiKey, MasterKeys } from "@/lib/ai-key-crypto";
 import { checkOpenAiKeyFormat } from "@/lib/ai-key-format";
-import { buildPollText, limitForOpenAi } from "@/lib/ai-summary-prompts";
+import { buildPollText, limitForOpenAi, summaryLanguageName } from "@/lib/ai-summary-prompts";
 import type { KeyEffect, OpenAiResult } from "@/lib/openai-summary";
 
 /*
@@ -99,7 +99,7 @@ export interface PipelineDeps {
   masterKeys(): MasterKeys | null;
   decrypt(record: EncryptedApiKey, pollId: string, master: MasterKeys): string | null;
   consumePollLimit(pollId: string): Promise<"allowed" | "limited" | "error">;
-  runOpenAi(input: { apiKey: string; pollText: string; deadline: number }): Promise<OpenAiResult>;
+  runOpenAi(input: { apiKey: string; pollText: string; deadline: number; language?: string }): Promise<OpenAiResult>;
   /** Nur die Zeile dieser Key-Generation (IV), updated_at bleibt. */
   setKeyStatus(pollId: string, status: Exclude<AiKeyStatus, "unchecked">, loadedIv: string): void | Promise<void>;
   /**
@@ -183,7 +183,12 @@ export async function runAiSummaryPipeline(
   }
 
   const openAiStarted = deps.now();
-  const result = await deps.runOpenAi({ apiKey, pollText: limitForOpenAi(buildPollText(input.request)), deadline: input.deadline });
+  const result = await deps.runOpenAi({
+    apiKey,
+    pollText: limitForOpenAi(buildPollText(input.request)),
+    deadline: input.deadline,
+    language: summaryLanguageName(input.request.language),
+  });
   const openAiMs = deps.now() - openAiStarted;
   const effect: KeyEffect = result.keyEffect;
   await writeKey(effect !== "unchanged" && effect !== record.checkStatus ? effect : undefined);

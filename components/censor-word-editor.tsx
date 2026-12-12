@@ -4,9 +4,9 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { useMessages } from "@/components/i18n-provider";
 import type { CensorWordEntry } from "@/lib/censor-words";
+import type { Messages } from "@/lib/i18n/messages";
 
 export interface WordEditorState {
   ok?: true;
@@ -21,16 +21,18 @@ export interface WordEditorState {
     | "UNKNOWN";
 }
 
-const ERROR_MESSAGES: Record<NonNullable<WordEditorState["error"]>, string> = {
-  WORD_TOO_SHORT: "Das Wort muss mindestens 2 Zeichen haben.",
-  WORD_TOO_LONG: "Das Wort darf höchstens 40 Zeichen haben.",
-  WORD_EXISTS: "Das Wort steht schon auf der Liste.",
-  TOO_MANY_WORDS: "Es sind schon 50 eigene Wörter eingetragen.",
-  FORBIDDEN: "Keine Berechtigung.",
-  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
-  UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
-};
+function errorMessages(t: Messages): Record<NonNullable<WordEditorState["error"]>, string> {
+  return {
+    WORD_TOO_SHORT: t.words.WORD_TOO_SHORT,
+    WORD_TOO_LONG: t.words.WORD_TOO_LONG,
+    WORD_EXISTS: t.words.WORD_EXISTS,
+    TOO_MANY_WORDS: t.words.TOO_MANY_WORDS,
+    FORBIDDEN: t.words.FORBIDDEN,
+    NOT_FOUND: t.common.pollGone,
+    RATE_LIMITED: t.rateLimit.write,
+    UNKNOWN: t.common.saveFailed,
+  };
+}
 
 /**
  * 008: Filterwoerter ergaenzen und entfernen - fuer den Organisator (eigene
@@ -49,6 +51,7 @@ export function CensorWordEditor({
   hint: string;
 }) {
   const [state, formAction, isPending] = useActionState(action, {} as WordEditorState);
+  const t = useMessages();
 
   return (
     <div>
@@ -65,7 +68,7 @@ export function CensorWordEditor({
                   name="mode"
                   value="remove"
                   disabled={isPending}
-                  aria-label={`${entry.word} entfernen`}
+                  aria-label={t.words.removeWord(entry.word)}
                   className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs text-ink ring-1 ring-rule hover:ring-red-700 disabled:opacity-60"
                 >
                   <span className="break-all">{entry.word}</span>
@@ -81,18 +84,18 @@ export function CensorWordEditor({
       <form action={formAction} className="mt-2 flex flex-wrap gap-2">
         <Input
           name="word"
-          placeholder="Wort hinzufügen"
-          aria-label="Filterwort"
+          placeholder={t.words.placeholder}
+          aria-label={t.words.label}
           maxLength={40}
           className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" name="mode" value="add" disabled={isPending} className="shrink-0">
-          Hinzufügen
+          {t.common.add}
         </Button>
       </form>
       {state.error && (
         <p role="alert" className="mt-2 text-sm font-medium text-red-600">
-          {ERROR_MESSAGES[state.error]}
+          {errorMessages(t)[state.error]}
         </p>
       )}
     </div>

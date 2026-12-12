@@ -55,8 +55,3 @@ export function onlyOwnOptionIds(checked: Iterable<string>, ownOptionIds: string
   return [...new Set(checked)].filter((id) => own.has(id));
 }
 
-/** FR-004: Hinweise fuer alle Teilnehmenden. */
-export const VOTE_VISIBILITY_NOTICE: Record<VoteVisibility, string> = {
-  open: "Offene Abstimmung: Alle sehen, wer wofür gestimmt hat.",
-  secret: "Geheime Abstimmung: Angezeigt wird nur die Anzahl der Stimmen.",
-};

@@ -24,8 +24,15 @@ export const SUPERVISORY_AUTHORITY = {
   url: "https://www.lda.bayern.de",
 } as const;
 
-export const LEGAL_STAND = "Oktober 2026";
+export const LEGAL_STAND = "Dezember 2026";
 
-/** 013/014: Hinweis bei der Erhebung des Namens (Namensdialog). */
-export const AI_PROVIDER_NOTICE =
-  "Für die KI-Zusammenfassung können Vorschläge und Argumente mit deinem Namen an KI-Anbieter (Anthropic über n8n oder OpenAI) geschickt werden.";
+
+/** 018: derselbe Stand fuer die Uebersetzungen, im Format der jeweiligen Sprache. */
+export function legalStandFor(intlLocale: string): string {
+  return new Intl.DateTimeFormat(intlLocale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2026, 11, 1)),
+  );
+}
+
+/** 018: Laufzeit der Cookies in den Uebersetzungen der Datenschutzerklaerung. */
+export const COOKIE_MAX_AGE_LABELS = { de: COOKIE_MAX_AGE_LABEL, en: "1 year", es: "1 año", fr: "1 an" } as const;

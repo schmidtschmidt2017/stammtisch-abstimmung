@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import type { CreatePollState } from "@/app/actions";
 import { DEFAULT_SITE_TITLE } from "@/lib/branding";
+import { getMessages } from "@/lib/i18n/messages";
 import { berlinLocalToUtc, validateEnd } from "@/lib/poll-end";
 import {
   canGoTo,
@@ -28,9 +29,10 @@ import {
   stepFromHistory,
   stepIndex,
   stepStatuses,
+  stepName,
   summarizePoll,
   validateStep,
-  WIZARD_ERROR_MESSAGES,
+  wizardErrorMessage,
   WIZARD_HISTORY_KEY,
   WIZARD_STEPS,
   withWizardHistory,
@@ -66,7 +68,8 @@ function withValues(patch: Partial<WizardValues>): WizardValues {
 describe("Schritte (017/FR-001)", () => {
   it("hat fuenf Schritte in fester Reihenfolge", () => {
     expect(WIZARD_STEPS.map((step) => step.id)).toEqual(["topic", "options", "rules", "look", "review"]);
-    expect(WIZARD_STEPS.map((step) => step.name)).toEqual(["Thema", "Vorschläge", "Regeln", "Aussehen", "Prüfen"]);
+    expect(WIZARD_STEPS.map((step) => stepName(step.id))).toEqual(["Thema", "Vorschläge", "Regeln", "Aussehen", "Prüfen"]);
+    expect(WIZARD_STEPS.map((step) => stepName(step.id, "en"))).toEqual(["Topic", "Suggestions", "Rules", "Look", "Review"]);
   });
 
   it("kennt Position, naechsten und vorherigen Schritt", () => {
@@ -196,7 +199,7 @@ describe("Halb ausgefuelltes Ende (017/FR-016)", () => {
   it("gilt nicht als 'kein Ende', sondern als ungueltiges Datum", () => {
     expect(validateStep("rules", noEnd, NOW)).toBeNull();
     expect(validateStep("rules", noEnd, NOW, incomplete)).toBe("END_INVALID");
-    expect(WIZARD_ERROR_MESSAGES.END_INVALID).toMatch(/Datum mit Uhrzeit/);
+    expect(wizardErrorMessage("END_INVALID")).toMatch(/Datum mit Uhrzeit/);
   });
 
   it("sperrt den Weg hinter 'Regeln' und das Absenden", () => {
@@ -392,11 +395,11 @@ describe("Fehler -> Schritt (017/FR-011)", () => {
   it("hat fuer jeden Fehler einen deutschen Text", () => {
     const codes: WizardError[] = [...(Object.keys(SERVER_ERRORS) as WizardError[]), "OPTIONS_DUPLICATE"];
     for (const code of codes) {
-      expect(WIZARD_ERROR_MESSAGES[code]).toMatch(/\S{3,}/);
+      expect(wizardErrorMessage(code)).toMatch(/\S{3,}/);
     }
-    expect(WIZARD_ERROR_MESSAGES.TITLE_REQUIRED).toBe("Bitte gib einen Titel mit 3–120 Zeichen ein.");
-    expect(WIZARD_ERROR_MESSAGES.OPTIONS_REQUIRED).toMatch(/mindestens 2 Vorschläge/);
-    expect(WIZARD_ERROR_MESSAGES.OPTIONS_DUPLICATE).toMatch(/doppelt|einmal/);
+    expect(wizardErrorMessage("TITLE_REQUIRED")).toBe("Bitte gib einen Titel mit 3–120 Zeichen ein.");
+    expect(wizardErrorMessage("OPTIONS_REQUIRED")).toMatch(/mindestens 2 Vorschläge/);
+    expect(wizardErrorMessage("OPTIONS_DUPLICATE")).toMatch(/doppelt|einmal/);
   });
 });
 
@@ -578,10 +581,13 @@ describe("Verdrahtung im Erstell-Formular (017/FR-006)", () => {
 
   it("Zurück, Weiter bzw. Zur Prüfung und Erstellen (FR-003)", () => {
     expect(form).toMatch(/onClick=\{goBack\}/);
-    expect(form).toContain("Zurück");
-    expect(form).toMatch(/forwardAction\(\s*step,\s*returnToReview\s*\)/);
+    expect(form).toContain("{t.back}");
+    expect(form).toMatch(/forwardAction\(\s*step,\s*returnToReview,\s*locale\s*\)/);
     expect(form).toMatch(/\{forward\.label\}/);
-    expect(form).toContain("Wird erstellt…");
+    expect(form).toContain("{isPending ? t.creating : t.create}");
+    // 018: die Texte stehen im Woerterbuch.
+    expect(getMessages("de").wizard.back).toBe("Zurück");
+    expect(getMessages("de").wizard.creating).toBe("Wird erstellt…");
   });
 
   it("Enter in einem Feld wirkt wie Weiter (FR-012)", () => {
@@ -641,10 +647,10 @@ describe("Verdrahtung im Erstell-Formular (017/FR-006)", () => {
   });
 
   it("Tippflaechen fuer den Finger sind mindestens 40 px hoch", () => {
-    expect(source).toMatch(/entfernen`\}\s*className="[^"]*\bsize-10\b/);
+    expect(source).toMatch(/removeOption\(index \+ 1\)\}\s*className="[^"]*\bsize-10\b/);
     expect(source).toMatch(/onClick=\{onAdd\}\s*className="[^"]*\bmin-h-10\b/);
     expect(source).toMatch(/onClick=\{\(\) => onPreset\(preset\.id\)\}\s*className="[^"]*\bmin-h-10\b/);
-    expect(source).toMatch(/ändern`\}\s*className="[^"]*\bmin-h-10\b/);
+    expect(source).toMatch(/editSection\(title\)\}\s*className="[^"]*\bmin-h-10\b/);
   });
 
   it("Name des Organisators hoechstens 60 Zeichen wie bei Teilnehmern", () => {

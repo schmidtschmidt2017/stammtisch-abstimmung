@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { sendEmail } from "@/lib/email";
 import { loadCensor } from "@/lib/censor-words";
+import { readLocale } from "@/lib/i18n/config";
 import { buildResultEmail, type ResultOption } from "@/lib/result-mail";
 import { createClient } from "@/lib/supabase/server";
 import { readVoteVisibility, votersByOption, type VoteVisibility } from "@/lib/vote-visibility";
@@ -85,7 +86,7 @@ export async function sendDueResultMails({ pollId }: { pollId?: string } = {}) {
     claim = claim.eq("id", pollId);
   }
   const { data: claimed, error } = await claim.select(
-    "id, token, title, ends_at, organizer_email, result_mail_attempts, vote_visibility",
+    "id, token, title, ends_at, organizer_email, result_mail_attempts, vote_visibility, locale",
   );
   if (error) {
     console.error("Ergebnis-Mails: Vormerken fehlgeschlagen", error);
@@ -115,7 +116,7 @@ export async function sendDueResultMails({ pollId }: { pollId?: string } = {}) {
         endsAt: new Date(poll.ends_at),
         url: pollUrl(poll.token),
         options,
-      });
+      }, readLocale(poll.locale));
       ok = (await sendEmail({ to: poll.organizer_email, ...email })).sent;
     } catch (loadError) {
       console.error("Ergebnis-Mails: Ergebnis nicht ladbar", loadError);

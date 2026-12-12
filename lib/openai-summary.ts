@@ -59,14 +59,14 @@ export function buildClassifyBody(pollText: string, model: string) {
   };
 }
 
-export function buildSummaryBody(category: SummaryPromptCategory, pollText: string, model: string) {
+export function buildSummaryBody(category: SummaryPromptCategory, pollText: string, model: string, language?: string) {
   return {
     model,
     store: false,
     reasoning: { effort: "none" },
     temperature: 0.4,
     max_output_tokens: 1200,
-    input: SUMMARY_PROMPTS[category](pollText),
+    input: SUMMARY_PROMPTS[category](pollText, language),
   };
 }
 
@@ -93,6 +93,8 @@ export async function runOpenAiSummary(input: {
   pollText: string;
   model: string;
   deadline: number;
+  /** 018: Name der Sprache fuer den Prompt (summaryLanguageName). */
+  language?: string;
   fetchImpl?: FetchImpl;
 }): Promise<OpenAiResult> {
   const fetchImpl = input.fetchImpl ?? fetch;
@@ -135,7 +137,7 @@ export async function runOpenAiSummary(input: {
   const summaryCall = await postOpenAiJson(
     OPENAI_RESPONSES_URL,
     input.apiKey,
-    buildSummaryBody(category, input.pollText, input.model),
+    buildSummaryBody(category, input.pollText, input.model, input.language),
     Math.max(1, Math.min(SUMMARY_TIMEOUT_MS, remaining(input.deadline))),
     fetchImpl,
     requestIds,

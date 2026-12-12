@@ -10,9 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useIsReadOnly } from "@/components/poll-status";
 import { blockAuthorAction, deleteOptionAction } from "@/app/poll/[token]/moderation-actions";
 import { cn } from "@/lib/utils";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
-import { POLL_END_MESSAGES } from "@/lib/poll-end";
-import { VOTE_VISIBILITY_NOTICE, type VoteVisibility } from "@/lib/vote-visibility";
+import { useMessages } from "@/components/i18n-provider";
+import type { VoteVisibility } from "@/lib/vote-visibility";
 
 const initialState: SaveVotesState = {};
 
@@ -47,12 +46,13 @@ export function OptionList({
   const router = useRouter();
   const [moderationNotice, setModerationNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const t = useMessages();
 
   async function moderate(optionId: string, kind: "delete" | "block") {
     const question =
       kind === "delete"
-        ? "Diesen Vorschlag wirklich löschen? Seine Stimmen und Argumente gehen dabei verloren."
-        : "Verfasser dieses Vorschlags sperren? Die Person kann dann nichts mehr eintragen.";
+        ? t.options.confirmDelete
+        : t.options.confirmBlock;
     if (!window.confirm(question)) {
       return;
     }
@@ -66,8 +66,8 @@ export function OptionList({
       if ("error" in result) {
         setModerationNotice(
           result.error === "CANNOT_BLOCK"
-            ? "Diesen Verfasser kannst du nicht sperren."
-            : "Das hat nicht geklappt. Bitte versuche es erneut.",
+            ? t.common.cannotBlock
+            : t.common.failed,
         );
       }
       router.refresh();
@@ -99,7 +99,7 @@ export function OptionList({
 
   return (
     <div className="mt-4 space-y-3">
-      <p className="text-xs font-medium text-inkmute">{VOTE_VISIBILITY_NOTICE[voteVisibility]}</p>
+      <p className="text-xs font-medium text-inkmute">{t.visibility.notice[voteVisibility]}</p>
       {options.map((option) => {
         const barWidth = Math.round((option.voteCount / maxVotes) * 100);
         return (
@@ -154,7 +154,7 @@ export function OptionList({
               {/* 016/FR-002: offene Abstimmung - wer dafuer gestimmt hat */}
               {option.voters && option.voters.length > 0 && (
                 <p className="mt-1.5 break-words text-xs text-inkmute">
-                  Gestimmt: {option.voters.join(", ")}
+                  {t.options.voted(option.voters.join(", "))}
                 </p>
               )}
             </label>
@@ -167,7 +167,7 @@ export function OptionList({
                   disabled={busyId === option.id}
                   className="font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
                 >
-                  Vorschlag löschen
+                  {t.options.deleteOption}
                 </button>
                 {option.canBlock && (
                   <button
@@ -176,7 +176,7 @@ export function OptionList({
                     disabled={busyId === option.id}
                     className="font-medium text-inkmute underline hover:text-red-700 disabled:opacity-60"
                   >
-                    Verfasser sperren
+                    {t.options.blockAuthor}
                   </button>
                 )}
               </div>
@@ -201,40 +201,39 @@ export function OptionList({
 
       <form id={VOTES_FORM_ID} onSubmit={handleVotesSubmit} className="space-y-3">
         <p className="text-xs text-inkmute">
-          Ranking · absteigend nach Stimmen · {totalVotes} Stimme
-          {totalVotes === 1 ? "" : "n"} gesamt · aktualisiert sich automatisch
+          {t.options.ranking(totalVotes)}
         </p>
 
         {!ended && (
           <Button type="submit" size="lg" disabled={isPending}>
-            {isPending ? "Wird gespeichert…" : "Stimmen speichern"}
+            {isPending ? t.options.saving : t.options.saveVotes}
           </Button>
         )}
 
         {state.error === "BLOCKED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
-            {POLL_END_MESSAGES.BLOCKED}
+            {t.pollEnd.BLOCKED}
           </p>
         )}
         {state.error === "POLL_ENDED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
-            {POLL_END_MESSAGES.POLL_ENDED}
+            {t.pollEnd.POLL_ENDED}
           </p>
         )}
 
         {state.error === "NAME_REQUIRED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
-            Bitte setze zuerst deinen Namen.
+            {t.common.nameRequired}
           </p>
         )}
         {state.error === "RATE_LIMITED" && (
           <p role="alert" className="text-sm font-medium text-red-600">
-            {RATE_LIMIT_MESSAGES.write}
+            {t.rateLimit.write}
           </p>
         )}
         {state.error === "UNKNOWN" && (
           <p role="alert" className="text-sm font-medium text-red-600">
-            Speichern fehlgeschlagen. Bitte versuche es erneut.
+            {t.common.saveFailed}
           </p>
         )}
       </form>

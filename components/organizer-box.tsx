@@ -15,12 +15,14 @@ import { VoteVisibilityForm } from "@/components/vote-visibility-form";
 import type { VoteVisibility } from "@/lib/vote-visibility";
 import { CensorWordsList } from "@/components/censor-words-list";
 import type { CensorWords } from "@/lib/censor-words";
+import type { Locale } from "@/lib/i18n/config";
+import { getRequestMessages } from "@/lib/i18n/server";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
  * Warnhinweis (FR-007). Wird Mitgliedern nie gerendert (FR-008).
  */
-export function OrganizerBox({
+export async function OrganizerBox({
   pollToken,
   adminKey,
   endsAt,
@@ -42,7 +44,7 @@ export function OrganizerBox({
   /** 006: aktuelles Ende fuer die Steuerung. */
   endsAt: string | null;
   /** 007: hinterlegte Adresse und Versandstatus. */
-  mail: { email: string | null; sentAt: string | null };
+  mail: { email: string | null; sentAt: string | null; locale: Locale };
   /** 008: eigene Filterwoerter dieser Abstimmung. */
   pollWords: CensorWordEntry[];
   /** 009: Text zum Teilen, Gesperrte. */
@@ -62,25 +64,25 @@ export function OrganizerBox({
   voteVisibility: VoteVisibility;
   canChangeVoteVisibility: boolean;
 }) {
+  const t = (await getRequestMessages()).organizer;
   return (
     <section
       aria-labelledby="organizer-heading"
       className="mt-4 rounded-md bg-paper p-3 ring-1 ring-accent"
     >
       <p className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-on-accent">
-        Du bist Organisator
+        {t.badge}
       </p>
       <h2 id="organizer-heading" className="mt-2 text-sm font-bold text-ink">
-        Admin-Link
+        {t.adminLink}
       </h2>
       <CopyLinkButton
         pollToken={pollToken}
         path={`/poll/${pollToken}/admin/${adminKey}`}
-        label="Admin-Link"
+        label={t.adminLink}
       />
       <p className="mt-2 text-xs text-inkmute">
-        Mit diesem Link bist du auf jedem Gerät Organisator. Teile ihn nicht –
-        nur den Teilnahme-Link oben.
+        {t.adminHint}
       </p>
       <ShareSummary text={moderation.summaryText} ended={ended} />
       <VoteVisibilityForm pollToken={pollToken} voteVisibility={voteVisibility} canChange={canChangeVoteVisibility} />
@@ -92,8 +94,8 @@ export function OrganizerBox({
         <CensorWordEditor
           action={setPollWordAction.bind(null, pollToken)}
           words={pollWords}
-          title="Eigene Filterwörter (optional)"
-          hint="Zusätzlich zur Grundliste werden diese Wörter in deiner Abstimmung nur mit Sternchen angezeigt. Zum Entfernen auf ein Wort tippen."
+          title={t.ownWordsTitle}
+          hint={t.ownWordsHint}
         />
         <CensorWordsList words={censorWords} />
       </div>

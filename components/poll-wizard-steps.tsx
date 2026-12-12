@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PrivacyLink } from "@/components/privacy-link";
-import { DEFAULT_SITE_TITLE, MAX_SITE_TITLE_LENGTH } from "@/lib/branding";
+import { useLocale, useMessages } from "@/components/i18n-provider";
+import { MAX_SITE_TITLE_LENGTH } from "@/lib/branding";
+import { rich } from "@/lib/i18n/rich";
 import { RETENTION_MONTHS } from "@/lib/legal";
 import {
   canRemoveOption,
   describeEnd,
   END_PRESET_OPTIONS,
+  endPresetLabel,
   filledOptions,
   findDuplicateOptions,
   MIN_OPTIONS,
@@ -21,9 +24,10 @@ import {
   progressPercent,
   stepIndex,
   stepStatuses,
+  stepName,
   summarizePoll,
-  VOTE_VISIBILITY_CHOICES,
-  WIZARD_ERROR_MESSAGES,
+  voteVisibilityChoices,
+  wizardErrorMessage,
   WIZARD_STEPS,
   type EndPresetId,
   type WizardError,
@@ -72,9 +76,11 @@ export function WizardProgress({
 }) {
   const currentIndex = stepIndex(current);
   const statuses = stepStatuses(current, furthest);
+  const locale = useLocale();
+  const t = useMessages().wizard;
 
   return (
-    <nav aria-label="Schritte">
+    <nav aria-label={t.progressLabel}>
       <ol className="flex items-start gap-1">
         {WIZARD_STEPS.map((step, index) => {
           const isCurrent = statuses[index] === "current";
@@ -105,9 +111,9 @@ export function WizardProgress({
                     isCurrent ? "font-bold text-ink" : "text-inkmute group-hover:text-ink",
                   )}
                 >
-                  <span className="sr-only">Schritt {index + 1}: </span>
-                  {step.name}
-                  {isDone && <span className="sr-only"> (erledigt)</span>}
+                  <span className="sr-only">{t.stepNumber(index + 1)}</span>
+                  {stepName(step.id, locale)}
+                  {isDone && <span className="sr-only">{t.stepDone}</span>}
                 </span>
               </button>
             </li>
@@ -115,9 +121,9 @@ export function WizardProgress({
         })}
       </ol>
       <p className="mt-2 text-xs text-inkmute">
-        Schritt {currentIndex + 1} von {STEP_COUNT}
+        {t.stepOf(currentIndex + 1, STEP_COUNT)}
         <span className="sm:hidden">
-          : <b className="text-ink">{WIZARD_STEPS[currentIndex].name}</b>
+          : <b className="text-ink">{stepName(current, locale)}</b>
         </span>
       </p>
       <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-rule">
@@ -151,6 +157,8 @@ function StepSection({
   children: ReactNode;
 }) {
   const index = stepIndex(id);
+  const locale = useLocale();
+  const t = useMessages().wizard;
   return (
     <section hidden={!active} aria-labelledby={wizardHeadingId(id)} className="space-y-4">
       <div>
@@ -160,10 +168,8 @@ function StepSection({
           aria-describedby={error ? errorId(id) : undefined}
           className="text-lg font-bold text-ink focus:outline-none"
         >
-          <span className="sr-only">
-            Schritt {index + 1} von {STEP_COUNT}:{" "}
-          </span>
-          {WIZARD_STEPS[index].name}
+          <span className="sr-only">{t.stepOf(index + 1, STEP_COUNT)}: </span>
+          {stepName(id, locale)}
         </h2>
         <p className="mt-0.5 text-sm text-inkmute">{description}</p>
       </div>
@@ -173,10 +179,11 @@ function StepSection({
 }
 
 function StepError({ step, error }: { step: WizardStepId; error: WizardError | null }) {
+  const locale = useLocale();
   if (!error) return null;
   return (
     <p id={errorId(step)} role="alert" className="text-sm font-medium text-red-600">
-      {WIZARD_ERROR_MESSAGES[error]}
+      {wizardErrorMessage(error, locale)}
     </p>
   );
 }
@@ -194,21 +201,17 @@ export function TopicStep({
   error,
   onChange,
 }: StepProps & { onChange: (patch: Partial<WizardValues>) => void }) {
+  const t = useMessages().wizard.topic;
   return (
-    <StepSection
-      id="topic"
-      active={active}
-      error={error}
-      description="Worum geht es? Der Titel steht groß über der Abstimmung."
-    >
+    <StepSection id="topic" active={active} error={error} description={t.description}>
       <div className="space-y-1.5">
-        <Label htmlFor="title">Titel der Abstimmung</Label>
+        <Label htmlFor="title">{t.titleLabel}</Label>
         <Input
           id="title"
           name="title"
           value={values.title}
           onChange={(event) => onChange({ title: event.target.value })}
-          placeholder="Wohin geht der nächste Ausflug?"
+          placeholder={t.titlePlaceholder}
           maxLength={120}
           required
           aria-invalid={error ? true : undefined}
@@ -219,25 +222,25 @@ export function TopicStep({
           <StepError step="topic" error={error} />
         ) : (
           <p id="title-hint" className="text-xs text-inkmute">
-            3–120 Zeichen.
+            {t.titleHint}
           </p>
         )}
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="displayName">Dein Name als Organisator (optional)</Label>
+        <Label htmlFor="displayName">{t.nameLabel}</Label>
         <Input
           id="displayName"
           name="displayName"
           value={values.displayName}
           onChange={(event) => onChange({ displayName: event.target.value })}
-          placeholder="Dein Name"
+          placeholder={t.namePlaceholder}
           maxLength={MAX_DISPLAY_NAME_LENGTH}
           autoComplete="nickname"
           aria-describedby="displayName-hint"
         />
         <p id="displayName-hint" className="text-xs text-inkmute">
-          Steht bei deinen Startvorschlägen. Leer lassen = „Organisator“.
+          {t.nameHint}
         </p>
       </div>
     </StepSection>
@@ -264,16 +267,13 @@ export function OptionsStep({
   const toFill = new Set(error === "OPTIONS_REQUIRED" ? optionFieldsToFill(values.options) : []);
   const count = filledOptions(values.options).length;
   const removable = canRemoveOption(values.options);
+  const locale = useLocale();
+  const t = useMessages().wizard.options;
 
   return (
-    <StepSection
-      id="options"
-      active={active}
-      error={error}
-      description="Womit startet die Abstimmung? Teilnehmer können später eigene Vorschläge ergänzen."
-    >
+    <StepSection id="options" active={active} error={error} description={t.description}>
       <fieldset className="space-y-2">
-        <legend className="mb-1.5 text-sm font-medium leading-none text-ink">Startvorschläge</legend>
+        <legend className="mb-1.5 text-sm font-medium leading-none text-ink">{t.legend}</legend>
         <ul className="space-y-2">
           {values.options.map((text, index) => {
             const key = optionKeys[index];
@@ -291,8 +291,8 @@ export function OptionsStep({
                     name="options"
                     value={text}
                     onChange={(event) => onOptionChange(index, event.target.value)}
-                    placeholder={`Vorschlag ${index + 1}`}
-                    aria-label={`Vorschlag ${index + 1}`}
+                    placeholder={t.option(index + 1)}
+                    aria-label={t.option(index + 1)}
                     aria-invalid={isInvalid ? true : undefined}
                     aria-describedby={describedBy || undefined}
                     className="min-w-0 flex-1"
@@ -301,7 +301,7 @@ export function OptionsStep({
                     <button
                       type="button"
                       onClick={() => onRemove(index)}
-                      aria-label={`Vorschlag ${index + 1} entfernen`}
+                      aria-label={t.removeOption(index + 1)}
                       className="flex size-10 shrink-0 items-center justify-center rounded-md text-inkmute transition hover:bg-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
                     >
                       <X className="size-4" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function OptionsStep({
                 </div>
                 {isDuplicate && (
                   <p id={hintId} className="mt-1 text-xs font-medium text-red-600">
-                    Steht schon weiter oben.
+                    {t.duplicate}
                   </p>
                 )}
               </li>
@@ -326,11 +326,11 @@ export function OptionsStep({
           className="-mx-2 inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium text-accent-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         >
           <Plus className="size-4" aria-hidden="true" />
-          Vorschlag hinzufügen
+          {t.add}
         </button>
         <p className="text-xs text-inkmute" aria-live="polite">
-          {optionCountLabel(count)}
-          {count < MIN_OPTIONS && ` – mindestens ${MIN_OPTIONS} nötig`}
+          {optionCountLabel(count, locale)}
+          {count < MIN_OPTIONS && t.minNeeded(MIN_OPTIONS)}
         </p>
       </div>
 
@@ -361,19 +361,16 @@ export function RulesStep({
   onPreset: (preset: EndPresetId) => void;
   onVisibilityChange: (value: VoteVisibility) => void;
 }) {
-  const end = describeEnd(values.endsAt);
+  const locale = useLocale();
+  const t = useMessages().wizard.rules;
+  const end = describeEnd(values.endsAt, locale);
   const endIsSet = values.endsAt.trim() !== "";
 
   return (
-    <StepSection
-      id="rules"
-      active={active}
-      error={error}
-      description="Wann endet die Abstimmung, und wer sieht, wofür abgestimmt wurde?"
-    >
+    <StepSection id="rules" active={active} error={error} description={t.description}>
       <div className="space-y-2">
-        <Label htmlFor="endsAt">Ende der Abstimmung (optional)</Label>
-        <div role="group" aria-label="Schnellwahl für das Ende" className="flex flex-wrap gap-2">
+        <Label htmlFor="endsAt">{t.endLabel}</Label>
+        <div role="group" aria-label={t.presetsLabel} className="flex flex-wrap gap-2">
           {END_PRESET_OPTIONS.map((preset) => {
             const pressed = activePreset === preset.id;
             return (
@@ -386,7 +383,7 @@ export function RulesStep({
                 onClick={() => onPreset(preset.id)}
                 className="min-h-10 shadow-none"
               >
-                {preset.label}
+                {endPresetLabel(preset.id, locale)}
               </Button>
             );
           })}
@@ -408,23 +405,22 @@ export function RulesStep({
         <StepError step="rules" error={error} />
         <p className="text-sm text-ink" aria-live="polite">
           {endIncomplete ? (
-            !error && <>Bitte Datum und Uhrzeit vollständig eingeben – oder „Kein Ende“ wählen.</>
+            !error && t.endIncomplete
           ) : endIsSet ? (
-            end && <>Endet am <b>{end}</b>.</>
+            end && rich(t.endsOn, { end: <b>{end}</b> })
           ) : (
-            <>Kein Ende – die Abstimmung läuft, bis du sie im Organisator-Bereich beendest.</>
+            t.noEnd
           )}
         </p>
         <p id="endsAt-hint" className="text-xs text-inkmute">
-          Deutsche Zeit. Danach kann niemand mehr abstimmen oder etwas eintragen, das Ergebnis bleibt
-          sichtbar. Höchstens 6 Monate.
+          {t.endHint}
         </p>
       </div>
 
       {/* 016/FR-001: offen ist vorausgewaehlt */}
       <fieldset className="space-y-2">
-        <legend className="mb-1 text-sm font-medium text-ink">Wer sieht, wofür abgestimmt wurde?</legend>
-        {VOTE_VISIBILITY_CHOICES.map((choice) => {
+        <legend className="mb-1 text-sm font-medium text-ink">{t.visibilityLegend}</legend>
+        {voteVisibilityChoices(locale).map((choice) => {
           const checked = values.voteVisibility === choice.value;
           return (
             <label
@@ -448,7 +444,7 @@ export function RulesStep({
             </label>
           );
         })}
-        <p className="text-xs text-inkmute">Im Organisator-Bereich änderbar, bis die erste Stimme abgegeben ist.</p>
+        <p className="text-xs text-inkmute">{t.visibilityHint}</p>
       </fieldset>
     </StepSection>
   );
@@ -461,18 +457,21 @@ export function LookStep({
   error,
   onChange,
 }: StepProps & { onChange: (patch: Partial<WizardValues>) => void }) {
-  const preview = values.siteTitle.trim().replace(/\s+/g, " ") || DEFAULT_SITE_TITLE;
+  const messages = useMessages();
+  const t = messages.wizard.look;
+  const defaultTitle = messages.header.defaultTitle;
+  const preview = values.siteTitle.trim().replace(/\s+/g, " ") || defaultTitle;
 
   return (
-    <StepSection id="look" active={active} error={error} description="Optional: So heißt die Seite deiner Abstimmung.">
+    <StepSection id="look" active={active} error={error} description={t.description}>
       <div className="space-y-1.5">
-        <Label htmlFor="siteTitle">Überschrift der Seite (optional)</Label>
+        <Label htmlFor="siteTitle">{t.label}</Label>
         <Input
           id="siteTitle"
           name="siteTitle"
           value={values.siteTitle}
           onChange={(event) => onChange({ siteTitle: event.target.value })}
-          placeholder={DEFAULT_SITE_TITLE}
+          placeholder={defaultTitle}
           maxLength={MAX_SITE_TITLE_LENGTH}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${errorId("look")} siteTitle-hint` : "siteTitle-hint"}
@@ -480,7 +479,7 @@ export function LookStep({
         <StepError step="look" error={error} />
         <div className="flex items-start justify-between gap-3 text-xs text-inkmute">
           <p id="siteTitle-hint">
-            Steht oben in der Kopfzeile und im Browser-Tab. Leer lassen = „{DEFAULT_SITE_TITLE}“.
+            {t.hint(defaultTitle)}
           </p>
           <span className="shrink-0 tabular-nums">
             {values.siteTitle.length}/{MAX_SITE_TITLE_LENGTH}
@@ -489,7 +488,7 @@ export function LookStep({
       </div>
 
       <div>
-        <p className="text-xs font-medium text-inkmute">Vorschau der Kopfzeile</p>
+        <p className="text-xs font-medium text-inkmute">{t.preview}</p>
         <div
           aria-hidden="true"
           className="mt-1 break-words rounded-md bg-accent px-3 py-2.5 text-center text-base font-bold text-on-accent shadow-md"
@@ -499,7 +498,7 @@ export function LookStep({
       </div>
 
       <p className="text-xs text-inkmute">
-        Logo und Hintergrundbild kannst du danach im Organisator-Bereich austauschen.
+        {t.imagesHint}
       </p>
     </StepSection>
   );
@@ -518,6 +517,7 @@ function SummaryBlock({
   disabled: boolean;
   children: ReactNode;
 }) {
+  const t = useMessages().wizard.review;
   return (
     <div className="rounded-md bg-soft p-3 ring-1 ring-rule">
       <div className="flex items-center justify-between gap-2">
@@ -528,11 +528,11 @@ function SummaryBlock({
           size="sm"
           onClick={() => onEdit(step)}
           disabled={disabled}
-          aria-label={`${title} ändern`}
+          aria-label={t.editSection(title)}
           className="-my-2 min-h-10 gap-1 text-accent-strong"
         >
           <Pencil className="size-3.5" aria-hidden="true" />
-          Ändern
+          {t.edit}
         </Button>
       </div>
       <dl className="mt-1.5 space-y-1.5 text-sm">{children}</dl>
@@ -557,23 +557,20 @@ export function ReviewStep({
   disabled,
   onEdit,
 }: StepProps & { disabled: boolean; onEdit: (step: WizardStepId) => void }) {
-  const summary = summarizePoll(values);
+  const locale = useLocale();
+  const t = useMessages().wizard.review;
+  const summary = summarizePoll(values, locale);
 
   return (
-    <StepSection
-      id="review"
-      active={active}
-      error={error}
-      description="Passt alles? Mit „Ändern“ springst du zum Schritt."
-    >
+    <StepSection id="review" active={active} error={error} description={t.description}>
       <div className="space-y-3">
-        <SummaryBlock title="Thema" step="topic" onEdit={onEdit} disabled={disabled}>
-          <SummaryRow label="Titel">{summary.title}</SummaryRow>
-          <SummaryRow label="Organisator">{summary.displayName}</SummaryRow>
+        <SummaryBlock title={stepName("topic", locale)} step="topic" onEdit={onEdit} disabled={disabled}>
+          <SummaryRow label={t.title}>{summary.title}</SummaryRow>
+          <SummaryRow label={t.organizer}>{summary.displayName}</SummaryRow>
         </SummaryBlock>
 
-        <SummaryBlock title="Vorschläge" step="options" onEdit={onEdit} disabled={disabled}>
-          <SummaryRow label={optionCountLabel(summary.options.length)}>
+        <SummaryBlock title={stepName("options", locale)} step="options" onEdit={onEdit} disabled={disabled}>
+          <SummaryRow label={optionCountLabel(summary.options.length, locale)}>
             <ol className="list-decimal space-y-0.5 pl-5">
               {summary.options.map((option, index) => (
                 <li key={index}>{option}</li>
@@ -582,17 +579,17 @@ export function ReviewStep({
           </SummaryRow>
         </SummaryBlock>
 
-        <SummaryBlock title="Regeln" step="rules" onEdit={onEdit} disabled={disabled}>
-          <SummaryRow label="Ende">{summary.end}</SummaryRow>
-          <SummaryRow label="Stimmen">
+        <SummaryBlock title={stepName("rules", locale)} step="rules" onEdit={onEdit} disabled={disabled}>
+          <SummaryRow label={t.end}>{summary.end}</SummaryRow>
+          <SummaryRow label={t.votes}>
             <b>{summary.visibility}</b> – {summary.visibilityDescription}
           </SummaryRow>
         </SummaryBlock>
 
-        <SummaryBlock title="Aussehen" step="look" onEdit={onEdit} disabled={disabled}>
-          <SummaryRow label="Überschrift">
+        <SummaryBlock title={stepName("look", locale)} step="look" onEdit={onEdit} disabled={disabled}>
+          <SummaryRow label={t.siteTitle}>
             {summary.siteTitle}
-            {summary.siteTitleIsDefault && <span className="text-inkmute"> (Standard)</span>}
+            {summary.siteTitleIsDefault && <span className="text-inkmute">{t.isDefault}</span>}
           </SummaryRow>
         </SummaryBlock>
       </div>
@@ -601,8 +598,7 @@ export function ReviewStep({
 
       {/* 003/FR-015: Information bei der Erhebung (Art. 13 DSGVO) */}
       <p className="text-xs text-inkmute">
-        Titel, Überschrift, Optionen und dein Name werden gespeichert und sind für alle mit dem Link
-        sichtbar. Die Abstimmung wird nach {RETENTION_MONTHS} Monaten automatisch gelöscht. <PrivacyLink />
+        {t.privacy(RETENTION_MONTHS)} <PrivacyLink />
       </p>
     </StepSection>
   );

@@ -4,6 +4,8 @@
  * Validierung. Nutzbar auf Server und Client.
  */
 
+import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
+
 export const TIME_ZONE = "Europe/Berlin";
 
 /** Hoechstens 6 Monate - danach wird die Abstimmung ohnehin geloescht (003). */
@@ -71,7 +73,7 @@ export function utcToBerlinLocalInput(date: Date): string {
   )}:${pad(wall.getUTCMinutes())}`;
 }
 
-const displayFormatter = new Intl.DateTimeFormat("de-DE", {
+const FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
   timeZone: TIME_ZONE,
   weekday: "short",
   day: "2-digit",
@@ -79,23 +81,31 @@ const displayFormatter = new Intl.DateTimeFormat("de-DE", {
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
-});
+  hourCycle: "h23",
+};
 
-const displayWithSecondsFormatter = new Intl.DateTimeFormat("de-DE", {
-  timeZone: TIME_ZONE,
-  weekday: "short",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
+const formatters = new Map<string, Intl.DateTimeFormat>();
 
-/** z. B. "Di., 29.09.2026, 19:30 Uhr" */
-export function formatBerlin(date: Date, withSeconds = false): string {
-  const formatter = withSeconds ? displayWithSecondsFormatter : displayFormatter;
-  return `${formatter.format(date)} Uhr`;
+function displayFormatter(locale: Locale, withSeconds: boolean): Intl.DateTimeFormat {
+  const key = `${locale}|${withSeconds}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(
+      INTL_LOCALE[locale],
+      withSeconds ? { ...FORMAT_OPTIONS, second: "2-digit" } : FORMAT_OPTIONS,
+    );
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * Zeitpunkt in deutscher Zeit, im Format der Sprache (018/FR-006):
+ * de "Di., 29.09.2026, 19:30 Uhr", en "Tue, 29/09/2026, 19:30".
+ */
+export function formatBerlin(date: Date, withSeconds = false, locale: Locale = "de"): string {
+  const text = displayFormatter(locale, withSeconds).format(date);
+  return locale === "de" ? `${text} Uhr` : text;
 }
 
 export type EndValidationError = "END_INVALID" | "END_IN_PAST" | "END_TOO_FAR";
@@ -126,11 +136,4 @@ export function isPollEnded(endsAt: string | Date | null | undefined, now: Date 
   return !Number.isNaN(end) && current >= end;
 }
 
-export const POLL_END_MESSAGES = {
-  END_INVALID: "Bitte gib ein gültiges Datum mit Uhrzeit ein.",
-  END_IN_PAST: "Das Ende muss in der Zukunft liegen.",
-  END_TOO_FAR: "Das Ende darf höchstens 6 Monate in der Zukunft liegen.",
-  POLL_ENDED: "Diese Abstimmung ist beendet – es kann nichts mehr eingetragen werden.",
-  // 009: vom Organisator gesperrt
-  BLOCKED: "Du wurdest vom Organisator für diese Abstimmung gesperrt. Du kannst alles ansehen, aber nichts mehr eintragen.",
-} as const;
+/* Fehlertexte: lib/i18n/messages (pollEnd). */

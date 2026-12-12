@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /*
@@ -21,6 +21,12 @@ function runtimeImports(file: string): string[] {
   return [...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+"(@\/lib\/[^"]+)";/gm)].map((m) => m[1]);
 }
 
+/** Modulpfad -> Datei (.ts, .tsx oder Ordner mit index.ts), wie der Bundler. */
+function resolveModule(path: string): string {
+  const candidates = [`${path}.ts`, `${path}.tsx`, `${path}/index.ts`];
+  return candidates.find((candidate) => existsSync(join(process.cwd(), candidate))) ?? candidates[0];
+}
+
 function scan(file: string, seen = new Set<string>()): string[] {
   if (seen.has(file)) return [];
   seen.add(file);
@@ -29,7 +35,7 @@ function scan(file: string, seen = new Set<string>()): string[] {
     source.split("\n").some((line) => pattern.test(line) && !/^import\s+type\b/.test(line.trim())),
   ).map((pattern) => `${file}: ${pattern}`);
   for (const target of runtimeImports(file)) {
-    problems.push(...scan(`${target.replace("@/", "")}.ts`, seen));
+    problems.push(...scan(resolveModule(target.replace("@/", "")), seen));
   }
   return problems;
 }

@@ -1,9 +1,12 @@
 jest.mock("next/headers", () => ({ headers: jest.fn(), cookies: jest.fn() }));
 jest.mock("@/lib/supabase/server", () => ({ createClient: jest.fn() }));
 
-import { RATE_LIMITS, RATE_LIMIT_MESSAGES, STRICT_RATE_LIMITS, strictLimitFromEnv } from "@/lib/limits";
+import { RATE_LIMITS, STRICT_RATE_LIMITS, strictLimitFromEnv } from "@/lib/limits";
 import { clientIp, clientSubject, consumeStrictRateLimit, pollSubject } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 function source(values: Record<string, string>) {
   return { get: (name: string) => values[name] ?? null };
@@ -51,8 +54,8 @@ describe("RATE_LIMITS (005/FR-005, FR-006)", () => {
   });
 
   it("hat eine Meldung je Bremse", () => {
-    expect(RATE_LIMIT_MESSAGES.poll_create).toContain("5 Abstimmungen");
-    expect(RATE_LIMIT_MESSAGES.write).toContain("Zu viele Aktionen");
+    expect(de.rateLimit.poll_create).toContain("5 Abstimmungen");
+    expect(de.rateLimit.write).toContain("Zu viele Aktionen");
   });
 });
 
@@ -63,8 +66,8 @@ describe("Bremsen der Hilfe (015/FR-028)", () => {
   });
 
   it("hat die Meldungen aus contracts/help-action.md", () => {
-    expect(RATE_LIMIT_MESSAGES.help_question).toBe("Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.");
-    expect(RATE_LIMIT_MESSAGES.help_question_poll).toBe(
+    expect(de.rateLimit.help_question).toBe("Du hast gerade schon mehrere Fragen gestellt. Bitte warte ein paar Minuten.");
+    expect(de.rateLimit.help_question_poll).toBe(
       "Für diese Abstimmung ist die Zahl der Hilfe-Fragen für heute erreicht. Bitte versuche es in einigen Stunden noch einmal.",
     );
   });

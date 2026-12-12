@@ -6,7 +6,9 @@ import { setAiKeyAction, type AiKeyActionState } from "@/app/poll/[token]/ai-key
 import { PrivacyLink } from "@/components/privacy-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AI_KEY_FORM_MESSAGES, AI_KEY_REVOKED_NOTICE, formatAiKeyStatusLine, type AiKeyView } from "@/lib/ai-key-flow";
+import { useLocale } from "@/components/i18n-provider";
+import { formatAiKeyStatusLine, type AiKeyView } from "@/lib/ai-key-flow";
+import { getMessages } from "@/lib/i18n/messages";
 
 const initialState: AiKeyActionState = {};
 
@@ -29,6 +31,9 @@ export function AiKeyForm({
 }) {
   const action = setAiKeyAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const locale = useLocale();
+  const t = getMessages(locale);
+  const k = t.aiKey;
   // "Ersetzen" gilt fuer den Stand, in dem geklickt wurde; nach erfolgreichem
   // Speichern schliesst sich das Feld von selbst, nach einem Fehler bleibt es.
   const [replacingFrom, setReplacingFrom] = useState<AiKeyActionState | null>(null);
@@ -41,43 +46,37 @@ export function AiKeyForm({
     if (replacing) inputRef.current?.focus();
   }, [replacing]);
 
-  const errorText = state.error ? AI_KEY_FORM_MESSAGES[state.error] : null;
+  const errorText = state.error ? k.messages[state.error] : null;
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">KI-Zusammenfassung: eigener OpenAI-Schlüssel (optional)</h2>
+      <h2 className="text-sm font-bold text-ink">{k.heading}</h2>
       <p id={ids.hint} className="mt-1 text-xs text-inkmute">
-        Die KI-Zusammenfassung läuft normalerweise über unseren eigenen KI-Dienst. Ist er nicht erreichbar, nutzt die
-        App stattdessen deinen OpenAI-Schlüssel. Die Kosten gehen dann auf dein OpenAI-Konto – auch wenn Teilnehmer auf
-        „Zusammenfassen lassen“ klicken. Pro Abstimmung sind es höchstens 20 Zusammenfassungen in 24 Stunden.
+        {k.hint}
       </p>
       <p className="mt-1 text-xs text-inkmute">
-        Wird dein Schlüssel genutzt, gehen Titel, Vorschläge, Stimmenzahlen und Argumente mit den Anzeigenamen der
-        Teilnehmer über dein OpenAI-Konto an OpenAI (USA). Speichere den Schlüssel nur, wenn das für deine Gruppe in
-        Ordnung ist. <PrivacyLink />
+        {k.dataHint} <PrivacyLink />
       </p>
       <p className="mt-1 text-xs text-inkmute">
-        Tipp: Lege bei OpenAI am besten einen eigenen Projekt-Schlüssel mit Ausgabenlimit an, schalte die Weitergabe
-        von Daten an OpenAI (Data sharing) aus und widerrufe den Schlüssel, wenn die Abstimmung vorbei ist. Der
-        Schlüssel wird verschlüsselt gespeichert und kann auch von dir nicht wieder angezeigt werden.
+        {k.tip}
       </p>
 
       {revokedNotice && !aiKey && (
         <p role="alert" className="mt-2 text-sm font-medium text-red-600">
-          {AI_KEY_REVOKED_NOTICE}
+          {k.revoked}
         </p>
       )}
 
       {aiKey && (
         <p className="mt-2 text-xs font-medium text-ink" data-ai-key-status>
-          {formatAiKeyStatusLine(aiKey)}
+          {formatAiKeyStatusLine(aiKey, locale)}
         </p>
       )}
 
       {showInput && (
         <div id={ids.region}>
           <label htmlFor={ids.input} className="mt-2 block text-xs font-medium text-ink">
-            OpenAI-Schlüssel
+            {k.keyLabel}
           </label>
           <Input
             ref={inputRef}
@@ -97,7 +96,7 @@ export function AiKeyForm({
           />
           <label className="mt-2 flex items-start gap-2 text-xs text-ink">
             <input type="checkbox" name="consent" className="mt-0.5 size-4 shrink-0 accent-[var(--color-accent-strong)]" />
-            <span>Ich habe den Hinweis gelesen und bin für die Nutzung meines OpenAI-Kontos verantwortlich.</span>
+            <span>{k.consent}</span>
           </label>
         </div>
       )}
@@ -105,13 +104,13 @@ export function AiKeyForm({
       <div className="mt-2 flex flex-wrap gap-2">
         {showInput && (
           <Button type="submit" name="mode" value="save" disabled={isPending} className={WRAP}>
-            Speichern und prüfen
+            {k.saveAndCheck}
           </Button>
         )}
         {aiKey && !replacing && (
           <>
             <Button type="submit" name="mode" value="test" variant="outline" disabled={isPending} className={WRAP} formNoValidate>
-              Testen
+              {k.test}
             </Button>
             <Button
               type="button"
@@ -122,7 +121,7 @@ export function AiKeyForm({
               aria-controls={ids.region}
               onClick={() => setReplacingFrom(state)}
             >
-              Ersetzen
+              {k.replace}
             </Button>
             <Button
               type="submit"
@@ -133,23 +132,23 @@ export function AiKeyForm({
               className={WRAP}
               formNoValidate
               onClick={(event) => {
-                if (!window.confirm("Schlüssel wirklich entfernen?")) event.preventDefault();
+                if (!window.confirm(k.confirmRemove)) event.preventDefault();
               }}
             >
-              Entfernen
+              {t.common.remove}
             </Button>
           </>
         )}
         {aiKey && replacing && (
           <Button type="button" variant="outline" disabled={isPending} className={WRAP} onClick={() => setReplacingFrom(null)}>
-            Abbrechen
+            {t.common.cancel}
           </Button>
         )}
       </div>
 
       {isPending && (
         <p role="status" className="mt-2 text-sm text-inkmute">
-          Prüfe den Schlüssel bei OpenAI …
+          {k.checking}
         </p>
       )}
       {!isPending && errorText && (
@@ -159,7 +158,7 @@ export function AiKeyForm({
       )}
       {!isPending && state.ok && state.notice && (
         <p role="status" className="mt-2 text-sm text-inkmute">
-          {AI_KEY_FORM_MESSAGES[state.notice]}
+          {k.messages[state.notice]}
         </p>
       )}
     </form>

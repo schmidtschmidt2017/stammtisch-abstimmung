@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 
 import { generateAdminKey, hashAdminKey } from "@/lib/admin-key";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
+import { getLocale } from "@/lib/i18n/server";
 import { persistAdminKey } from "@/lib/organizer";
+import { defaultOrganizerName } from "@/lib/poll-wizard";
 import { berlinLocalToUtc, validateEnd, type EndValidationError } from "@/lib/poll-end";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +41,9 @@ export async function createPoll(
     .getAll("options")
     .map((value) => String(value).trim())
     .filter((value) => value.length > 0);
-  const displayName = String(formData.get("displayName") ?? "").trim() || "Organisator";
+  // 018: Sprache des Erstellers - fuer den Standardnamen und die Ergebnis-Mail.
+  const locale = await getLocale();
+  const displayName = String(formData.get("displayName") ?? "").trim() || defaultOrganizerName(locale);
 
   if (!isValidTitle(title)) {
     return { error: "TITLE_REQUIRED" };
@@ -88,6 +92,7 @@ export async function createPoll(
       ends_at: endsAt,
       site_title: siteTitle.value,
       vote_visibility: voteVisibility,
+      locale,
     })
     .select("id, token")
     .single();

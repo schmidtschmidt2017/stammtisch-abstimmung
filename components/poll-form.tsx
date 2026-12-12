@@ -13,6 +13,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { createPoll, type CreatePollState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { useLocale, useMessages } from "@/components/i18n-provider";
 import {
   LookStep,
   optionFieldId,
@@ -152,6 +153,8 @@ export function PollForm() {
   // Neues Objekt = neuer Fokuswunsch, auch fuer dasselbe Element.
   const [focusTarget, setFocusTarget] = useState<{ id: string } | null>(null);
   const [lastState, setLastState] = useState(state);
+  const locale = useLocale();
+  const t = useMessages().wizard;
 
   // 017/FR-011: Serverfehler dem Schritt zuordnen und dorthin springen
   // ("Informationen aus vorherigen Renders speichern" statt useEffect).
@@ -242,7 +245,7 @@ export function PollForm() {
   }
 
   function goForward() {
-    const action = forwardAction(step, returnToReview);
+    const action = forwardAction(step, returnToReview, locale);
     if (action) goTo(action.target);
   }
 
@@ -306,7 +309,7 @@ export function PollForm() {
   }
 
   function choosePreset(id: EndPresetId) {
-    const preset = endPresets(new Date()).find((entry) => entry.id === id);
+    const preset = endPresets(new Date(), locale).find((entry) => entry.id === id);
     if (!preset) return;
     // Ein halb ausgefuelltes Feld hat schon den Wert "" - React leert es dann nicht selbst.
     if (endsAtRef.current) endsAtRef.current.value = preset.value;
@@ -346,14 +349,14 @@ export function PollForm() {
 
   useStepHistory(step, traverseHistory);
 
-  const errorFor =(id: WizardStepId) => (error?.step === id ? error.code : null);
+  const errorFor = (id: WizardStepId) => (error?.step === id ? error.code : null);
   // "Kein Ende" ist gedrueckt, solange das Feld leer ist - nicht bei halber Eingabe.
   const activePreset: EndPresetId | null = endIncomplete
     ? null
     : values.endsAt.trim() === ""
       ? "none"
       : endPreset;
-  const forward = forwardAction(step, returnToReview);
+  const forward = forwardAction(step, returnToReview, locale);
 
   return (
     <form
@@ -401,7 +404,7 @@ export function PollForm() {
         {step !== "topic" && (
           <Button type="button" variant="outline" onClick={goBack} disabled={isPending} className="gap-1 pl-3">
             <ChevronLeft className="size-4" aria-hidden="true" />
-            Zurück
+            {t.back}
           </Button>
         )}
         {/* Verschiedene keys: React legt ein neues <button> an, statt nur den
@@ -415,7 +418,7 @@ export function PollForm() {
           </Button>
         ) : (
           <Button key="create" type="submit" disabled={isPending} className="flex-1 py-3">
-            {isPending ? "Wird erstellt…" : "Erstellen"}
+            {isPending ? t.creating : t.create}
           </Button>
         )}
       </div>

@@ -46,14 +46,14 @@ describe("chunkDocument", () => {
     expect(chunks[1]).toMatchObject({
       doc: "datenschutz",
       docTitle: "Datenschutzerklärung",
-      source: "app/(standard)/datenschutz/page.tsx",
+      source: "components/legal/privacy-de.tsx",
       heading: "8. Speicherdauer",
       content: "Datenschutzerklärung – 8. Speicherdauer\n\n6 Monate.",
     });
     // Fingerabdruck = Modell + Inhalt + Position + Quelle (Code-Review T056).
     expect(chunks[1].contentHash).toBe(
       createHash("sha256")
-        .update(`${HELP_EMBEDDING_MODEL}\n${chunks[1].content}\n1\napp/(standard)/datenschutz/page.tsx`)
+        .update(`${HELP_EMBEDDING_MODEL}\n${chunks[1].content}\n1\ncomponents/legal/privacy-de.tsx`)
         .digest("hex"),
     );
     expect(contentHash(chunks[1].content, { chunkIndex: 1, source: chunks[1].source })).toBe(chunks[1].contentHash);

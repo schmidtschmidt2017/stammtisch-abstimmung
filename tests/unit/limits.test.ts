@@ -1,11 +1,13 @@
 import type { ArgumentView } from "@/lib/arguments";
 import {
-  LIMIT_MESSAGES,
   MAX_ARGUMENTS_PER_SIDE_PER_MEMBER,
   MAX_OPTIONS_PER_MEMBER,
   remainingArguments,
   remainingOptions,
 } from "@/lib/limits";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 function item(side: ArgumentView["side"], isMine: boolean) {
   return { side, isMine };
@@ -48,21 +50,21 @@ describe("remainingArguments", () => {
   });
 });
 
-describe("LIMIT_MESSAGES (004/FR-015, FR-016, FR-018)", () => {
+describe("de.limits (004/FR-015, FR-016, FR-018)", () => {
   it("nennt die verbleibenden Vorschlaege", () => {
-    expect(LIMIT_MESSAGES.optionsRemaining(5)).toBe(
+    expect(de.limits.optionsRemaining(5)).toBe(
       "Du kannst noch 5 von 8 Vorschlägen machen.",
     );
   });
 
   it("nennt Contra vor Pro", () => {
-    expect(LIMIT_MESSAGES.argumentsRemaining({ contra: 6, pro: 10 })).toBe(
+    expect(de.limits.argumentsRemaining(6, 10)).toBe(
       "Du kannst hier noch 6 Contra- und 10 Pro-Argumente schreiben.",
     );
   });
 
   it("nennt beim Ablehnen die richtige Seite", () => {
-    expect(LIMIT_MESSAGES.argumentLimitReached("contra")).toContain("10 Contra-Argumente");
-    expect(LIMIT_MESSAGES.argumentLimitReached("pro")).toContain("10 Pro-Argumente");
+    expect(de.limits.argumentLimitReached.contra).toContain("10 Contra-Argumente");
+    expect(de.limits.argumentLimitReached.pro).toContain("10 Pro-Argumente");
   });
 });

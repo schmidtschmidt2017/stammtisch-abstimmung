@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import DatenschutzPage from "@/app/(standard)/datenschutz/page";
+import { PrivacyPolicyDe } from "@/components/legal/privacy-de";
 import { buildHelpChunks } from "@/lib/help/chunking";
 import { evaluateQuestion, validateQuestionSet } from "@/lib/help/question-sets";
 
@@ -14,7 +14,7 @@ import { evaluateQuestion, validateQuestionSet } from "@/lib/help/question-sets"
 
 const chunks = buildHelpChunks({
   handbookMarkdown: readFileSync(join(process.cwd(), "content/hilfe/produkthandbuch.md"), "utf8"),
-  privacyHtml: renderToStaticMarkup(createElement(DatenschutzPage)),
+  privacyHtml: renderToStaticMarkup(createElement(PrivacyPolicyDe)),
 });
 const load = (name: string) => JSON.parse(readFileSync(join(process.cwd(), "tests/hilfe", name), "utf8")) as unknown;
 

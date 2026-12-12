@@ -1,18 +1,19 @@
 import { Card } from "@/components/ui/card";
 import { PollForm } from "@/components/poll-form";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getRequestMessages();
   return (
     <Card>
       <p className="text-xs font-bold uppercase tracking-wide text-accent">
-        Abstimmung
+        {t.common.pollEyebrow}
       </p>
       <h1 className="mt-1 text-2xl font-bold text-ink">
-        Neue Abstimmung erstellen
+        {t.home.title}
       </h1>
       <p className="mt-1 text-sm text-inkmute">
-        In fünf kurzen Schritten erstellt – danach teilst du den Link, deine
-        Mitglieder können ohne Login teilnehmen.
+        {t.home.intro}
       </p>
 
       <div className="mt-5">

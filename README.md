@@ -53,6 +53,13 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Die Startseite führt in fünf Schritten durch das Erstellen: Thema (Titel, Name), Vorschläge (mind. 2, keine doppelten), Regeln (Ende mit Schnellwahl, offen/geheim), Aussehen (Überschrift), Prüfen (Zusammenfassung mit „Ändern“, Datenschutzhinweis, Erstellen). Zurück geht immer, nach vorne nur über gültige Schritte; Eingaben bleiben erhalten. Jeder Schritt ist ein Eintrag im Browser-Verlauf (ohne neue Adresse), die Zurück-Taste bzw. -Geste führt also zum vorigen Schritt
 - Regeln in [lib/poll-wizard.ts](lib/poll-wizard.ts), Oberfläche in `components/poll-form.tsx` und `components/poll-wizard-steps.tsx`. Die Server Action `createPoll` und ihre Feldnamen sind unverändert und prüfen alles selbst. Details: [specs/017-erstellen-in-schritten](specs/017-erstellen-in-schritten/spec.md)
 
+## Sprachen
+
+- Deutsch, Englisch, Spanisch, Französisch. Die Sprache steht nicht in der URL: Cookie `sprache` (gesetzt nur durch den Umschalter oben links, 1 Jahr) → `Accept-Language` → Deutsch ([lib/i18n/config.ts](lib/i18n/config.ts), [lib/i18n/server.ts](lib/i18n/server.ts))
+- Alle Texte in [lib/i18n/messages/](lib/i18n/messages/): `de.ts` ist die Vorlage, `en/es/fr.ts` müssen dieselbe Form haben (prüft `tests/unit/i18n.test.ts`, ebenso: keine deutschen Texte direkt in den Komponenten). Server: `getRequestMessages()`, Client: `useMessages()` / `useLocale()`
+- Ergebnis-Mail in der Sprache von `polls.locale` (Migration `0021_poll_locale.sql`, gesetzt beim Erstellen und beim Speichern der Adresse). KI-Zusammenfassung schickt `language` an n8n (Workflow-Export neu importieren) und an den OpenAI-Fallback; die Hilfe antwortet in der Sprache, für Fragen in en/es/fr gilt eine eigene Schwelle (`HELP_MIN_SIMILARITY_OTHER_LANGUAGE`)
+- Datenschutzerklärung: verbindlich ist [components/legal/privacy-de.tsx](components/legal/privacy-de.tsx) (auch Quelle des Hilfe-Index), Übersetzungen daneben. Details: [specs/018-sprachumschaltung](specs/018-sprachumschaltung/spec.md)
+
 ## Organisator und Limits
 
 - Beim Erstellen bekommt der Organisator neben dem Teilnahme-Link einen **Admin-Link** (`/poll/{token}/admin/{schlüssel}`). Wer ihn öffnet, ist auf diesem Gerät Organisator (Cookie `admin_<token>`)
@@ -148,7 +155,7 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 - Seiten `/impressum` und `/datenschutz`; Betreiberangaben zentral in [lib/legal.ts](lib/legal.ts) – bei Änderungen dort anpassen und die Datenschutzerklärung prüfen
 - Abstimmungen werden **6 Monate nach Erstellung automatisch gelöscht** (pg_cron-Job `delete-expired-polls`, täglich 03:15 UTC, siehe [supabase/migrations/0006_retention.sql](supabase/migrations/0006_retention.sql))
 - Serverseitige Verarbeitung in **Frankfurt** (`vercel.json` → `fra1`), Datenbank in London (`eu-west-2`)
-- Neue Datenverarbeitungen (Cookies, Dienste, E-Mails) immer auch in `app/(standard)/datenschutz/page.tsx` nachtragen
+- Neue Datenverarbeitungen (Cookies, Dienste, E-Mails) immer auch in der Datenschutzerklärung nachtragen: `components/legal/privacy-de.tsx` (verbindlich, Quelle des Hilfe-Index) und die Übersetzungen `privacy-en/es/fr.tsx`
 - Mit Vercel, Supabase und Resend müssen die Verträge zur Auftragsverarbeitung (DPA) abgeschlossen bzw. akzeptiert sein
 - Details: [specs/003-rechtliches](specs/003-rechtliches/spec.md)
 

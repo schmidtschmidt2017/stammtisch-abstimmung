@@ -6,6 +6,10 @@ Dieses Handbuch erklärt die Stammtisch-Abstimmung für Organisatoren und Teilne
 
 Mit der Stammtisch-Abstimmung entscheidet eine Gruppe gemeinsam, zum Beispiel über das nächste Lokal oder einen Termin. Es gibt keine Registrierung und kein Benutzerkonto. Wer den Teilnahme-Link einer Abstimmung hat, kann mitmachen: Vorschläge machen, abstimmen und Pro- und Contra-Argumente schreiben. Beim ersten Eintragen gibst du einen Anzeigenamen an; ein Spitzname genügt.
 
+## Sprache wählen
+
+Die App gibt es auf Deutsch, Englisch, Spanisch und Französisch. Beim ersten Besuch richtet sich die Sprache nach der Einstellung deines Browsers; passt keine, ist sie Deutsch. Oben links in der Kopfzeile kannst du die Sprache jederzeit wechseln, auch mitten im Erstellen – deine Eingaben bleiben stehen. Die Wahl merkt sich dein Browser für ein Jahr. Jeder Teilnehmer wählt seine Sprache selbst; Vorschläge, Argumente und Titel bleiben so, wie sie geschrieben wurden. In der gewählten Sprache kommen auch die KI-Zusammenfassung, die Antworten der Hilfe und die Ergebnis-Mail: Die Mail folgt der Sprache, die beim Erstellen der Abstimmung bzw. beim Speichern der E-Mail-Adresse eingestellt war. Verbindlich ist die deutsche Fassung von Impressum und Datenschutzerklärung; die Übersetzungen dienen der Information.
+
 ## Abstimmung erstellen und teilen
 
 Auf der Startseite legst du eine neue Abstimmung in fünf kurzen Schritten an:

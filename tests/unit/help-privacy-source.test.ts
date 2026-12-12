@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import DatenschutzPage from "@/app/(standard)/datenschutz/page";
+import { PrivacyPolicyDe } from "@/components/legal/privacy-de";
 import { htmlToSections } from "@/lib/help/documents";
 
 /*
@@ -9,7 +9,7 @@ import { htmlToSections } from "@/lib/help/documents";
  * Fassung. Dieser Test rendert sie wie der Aufbau-Befehl.
  */
 
-const sections = htmlToSections(renderToStaticMarkup(createElement(DatenschutzPage)));
+const sections = htmlToSections(renderToStaticMarkup(createElement(PrivacyPolicyDe)));
 
 describe("Datenschutzerklaerung als Quelle der Hilfe", () => {
   it("liefert alle Abschnitte, beginnend mit dem Verantwortlichen", () => {

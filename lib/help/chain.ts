@@ -3,6 +3,7 @@ import type { HelpSource } from "@/lib/help/messages";
 import { parseHelpAnswer } from "@/lib/help/prompt";
 import type { HelpHit } from "@/lib/help/search";
 import type { KeyEffect, OpenAiFailure } from "@/lib/openai-core";
+import type { Locale } from "@/lib/i18n/config";
 
 /*
  * 015: Deterministische RAG-Kette nach deterministic-chain.ts aus dem
@@ -15,6 +16,18 @@ import type { KeyEffect, OpenAiFailure } from "@/lib/openai-core";
 export const HELP_TOP_K = 4;
 /** Kalibriert 2026-10-09 mit npm run hilfe:pruefen: erwartete Treffer >= 0.527, Ablehnungsfragen <= 0.345 (research.md 7). */
 export const HELP_MIN_SIMILARITY = 0.4;
+/**
+ * 018/FR-009: Fragen auf Englisch, Spanisch oder Franzoesisch treffen die
+ * deutschen Abschnitte mit geringerer Aehnlichkeit. Gemessen 2026-12-12 mit
+ * dem Golden Set in en/es/fr (24 Fragen + 4 Ablehnungen): erwarteter Treffer
+ * immer auf Platz 1 ausser "datenstandort", kleinste Aehnlichkeit 0.328,
+ * Ablehnungsfragen <= 0.200. Die zweite Stufe (found=false) bleibt.
+ */
+export const HELP_MIN_SIMILARITY_OTHER_LANGUAGE = 0.27;
+
+export function helpMinSimilarity(language: Locale = "de"): number {
+  return language === "de" ? HELP_MIN_SIMILARITY : HELP_MIN_SIMILARITY_OTHER_LANGUAGE;
+}
 export const HELP_EMBED_TIMEOUT_MS = 6_000;
 export const HELP_SEARCH_TIMEOUT_MS = 4_000;
 export const HELP_ANSWER_TIMEOUT_MS = 12_000;
@@ -56,7 +69,10 @@ export type HelpChainResult =
       requestIds: string[];
     };
 
-export async function runHelpChain(input: { question: string; deadline: number }, deps: ChainDeps): Promise<HelpChainResult> {
+export async function runHelpChain(
+  input: { question: string; deadline: number; language?: Locale },
+  deps: ChainDeps,
+): Promise<HelpChainResult> {
   const remaining = () => input.deadline - deps.now();
   const timeout = (max: number) => Math.max(1, Math.min(max, remaining()));
   const requestIds: string[] = [];
@@ -80,7 +96,8 @@ export async function runHelpChain(input: { question: string; deadline: number }
   const hits = found.map((hit) => ({ id: hit.id, similarity: hit.similarity }));
 
   // Stufe 1 (FR-013): nichts aehnlich genug -> ablehnen, ohne das Sprachmodell zu fragen.
-  const usable = found.filter((hit) => hit.similarity >= HELP_MIN_SIMILARITY).slice(0, HELP_TOP_K);
+  const threshold = helpMinSimilarity(input.language);
+  const usable = found.filter((hit) => hit.similarity >= threshold).slice(0, HELP_TOP_K);
   // Nur das Embedding-Modell wurde benutzt - ueber das Antwort-Modell sagt das nichts (Review).
   if (!usable.length) return { ok: true, outcome: "refused", reason: "threshold", hits, keyEffect: "unchanged", requestIds };
 

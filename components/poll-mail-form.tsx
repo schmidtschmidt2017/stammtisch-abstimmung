@@ -8,19 +8,24 @@ import {
 } from "@/app/poll/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { useLocale } from "@/components/i18n-provider";
+import { LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
+import { rich } from "@/lib/i18n/rich";
 import { formatBerlin } from "@/lib/poll-end";
 
 const initialState: SetOrganizerEmailState = {};
 
-const ERROR_MESSAGES: Record<NonNullable<SetOrganizerEmailState["error"]>, string> = {
-  EMAIL_INVALID: "Bitte gib eine gültige E-Mail-Adresse ein.",
-  FORBIDDEN: "Nur der Organisator kann die Adresse ändern.",
-  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
-  UNKNOWN: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
-};
+function errorMessages(locale: Locale): Record<NonNullable<SetOrganizerEmailState["error"]>, string> {
+  const t = getMessages(locale);
+  return {
+    EMAIL_INVALID: t.mailForm.EMAIL_INVALID,
+    FORBIDDEN: t.mailForm.FORBIDDEN,
+    NOT_FOUND: t.common.pollGone,
+    RATE_LIMITED: t.rateLimit.write,
+    UNKNOWN: t.common.saveFailed,
+  };
+}
 
 /**
  * 007/US1: optionale Adresse des Organisators fuer die Ergebnis-Mail. Wird
@@ -33,36 +38,40 @@ export function PollMailForm({
 }: {
   pollToken: string;
   endsAt: string | null;
-  mail: { email: string | null; sentAt: string | null };
+  /** 018: locale = Sprache, in der die Mail geschrieben wird. */
+  mail: { email: string | null; sentAt: string | null; locale: Locale };
 }) {
   const action = setOrganizerEmailAction.bind(null, pollToken);
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const locale = useLocale();
+  const t = getMessages(locale);
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">Ergebnis per E-Mail (optional)</h2>
+      <h2 className="text-sm font-bold text-ink">{t.mailForm.heading}</h2>
       <p className="mt-1 text-xs text-inkmute">
-        {mail.email ? (
-          <>
-            Ergebnis geht an <strong className="break-all text-ink">{mail.email}</strong>. Die
-            Adresse sieht niemand sonst.
-          </>
-        ) : (
-          "Trag deine Adresse ein, dann bekommst du am Ende das Ergebnis mit allen Stimmen und Argumenten. Die Adresse sieht niemand sonst."
-        )}
+        {mail.email
+          ? rich(t.mailForm.sendsTo, { email: <strong className="break-all text-ink">{mail.email}</strong> })
+          : t.mailForm.intro}
       </p>
+      {/* 018/FR-007: die Mail folgt der beim Speichern eingestellten Sprache. */}
+      {mail.email && (
+        <p className="mt-1 text-xs text-inkmute" data-mail-language>
+          {t.mailForm.mailLanguage(LOCALE_NAMES[mail.locale])}
+        </p>
+      )}
       {mail.email && !endsAt && (
         <p className="mt-1 text-xs font-medium text-ink">
-          Die Mail wird verschickt, sobald die Abstimmung endet – lege dafür ein Ende fest.
+          {t.mailForm.needsEnd}
         </p>
       )}
       {mail.email && mail.sentAt && (
         <p className="mt-1 text-xs font-medium text-accent-strong">
-          Ergebnis-Mail verschickt am {formatBerlin(new Date(mail.sentAt))}.
+          {t.mailForm.sentAt(formatBerlin(new Date(mail.sentAt), false, locale))}
         </p>
       )}
       <label htmlFor="organizer-email" className="mt-2 block text-xs font-medium text-ink">
-        E-Mail-Adresse
+        {t.mailForm.label}
       </label>
       <div className="mt-1 flex flex-wrap gap-2">
         <Input
@@ -71,13 +80,13 @@ export function PollMailForm({
           name="email"
           key={mail.email ?? "keine-adresse"}
           defaultValue={mail.email ?? ""}
-          placeholder="name@beispiel.de"
+          placeholder={t.mailForm.placeholder}
           maxLength={254}
           autoComplete="email"
           className="min-w-0 flex-1 basis-40"
         />
         <Button type="submit" name="mode" value="save" disabled={isPending} className="shrink-0">
-          Speichern
+          {t.common.save}
         </Button>
       </div>
       {mail.email && (
@@ -91,17 +100,17 @@ export function PollMailForm({
           // Beim Entfernen darf das Pflichtformat des Feldes nicht stoeren.
           formNoValidate
         >
-          Adresse entfernen
+          {t.mailForm.removeAddress}
         </Button>
       )}
       {state.error && (
         <p role="alert" className="mt-2 text-sm font-medium text-red-600">
-          {ERROR_MESSAGES[state.error]}
+          {errorMessages(locale)[state.error]}
         </p>
       )}
       {state.ok && !isPending && (
         <p role="status" className="mt-2 text-sm text-inkmute">
-          Gespeichert.
+          {t.common.saved}
         </p>
       )}
     </form>

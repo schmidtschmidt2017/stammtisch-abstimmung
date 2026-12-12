@@ -1,12 +1,12 @@
 import {
-  AI_SUMMARY_DISCLAIMER,
-  AI_SUMMARY_MESSAGES,
-  AI_SUMMARY_WAIT_HINT,
   buildSummaryRequest,
   MAX_SUMMARY_LENGTH,
   parseSummaryResponse,
 } from "@/lib/ai-summary";
 import { RATE_LIMITS } from "@/lib/limits";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 const argument = (side: "pro" | "contra", text: string, author: string, agrees: number) => ({
   side,
@@ -87,12 +87,12 @@ describe("Bremse fuer KI-Zusammenfassungen", () => {
 describe("014: Teilnehmer sehen keinen Anbieter (FR-033)", () => {
   it("Meldungen fuer Teilnehmer, Kennzeichnung und Wartehinweis nennen weder n8n noch Claude noch OpenAI", () => {
     const participantTexts = [
-      AI_SUMMARY_MESSAGES.NOT_FOUND,
-      AI_SUMMARY_MESSAGES.RATE_LIMITED,
-      AI_SUMMARY_MESSAGES.POLL_LIMIT,
-      AI_SUMMARY_MESSAGES.UNAVAILABLE,
-      AI_SUMMARY_DISCLAIMER,
-      AI_SUMMARY_WAIT_HINT,
+      de.aiSummary.errors.NOT_FOUND,
+      de.aiSummary.errors.RATE_LIMITED,
+      de.aiSummary.errors.POLL_LIMIT,
+      de.aiSummary.errors.UNAVAILABLE,
+      de.aiSummary.disclaimer,
+      de.aiSummary.wait,
     ];
     for (const text of participantTexts) {
       expect(text).not.toMatch(/n8n|Claude|OpenAI/i);
@@ -100,8 +100,8 @@ describe("014: Teilnehmer sehen keinen Anbieter (FR-033)", () => {
   });
 
   it("Hinweise nur fuer den Organisator nennen sein OpenAI-Konto", () => {
-    expect(AI_SUMMARY_MESSAGES.AI_KEY_INVALID).toContain("OpenAI-Schlüssel");
-    expect(AI_SUMMARY_MESSAGES.AI_KEY_NO_QUOTA).toContain("„Testen“");
-    expect(AI_SUMMARY_MESSAGES.AI_KEY_MODEL_MISSING).toContain("OpenAI-Konto");
+    expect(de.aiSummary.errors.AI_KEY_INVALID).toContain("OpenAI-Schlüssel");
+    expect(de.aiSummary.errors.AI_KEY_NO_QUOTA).toContain("„Testen“");
+    expect(de.aiSummary.errors.AI_KEY_MODEL_MISSING).toContain("OpenAI-Konto");
   });
 });

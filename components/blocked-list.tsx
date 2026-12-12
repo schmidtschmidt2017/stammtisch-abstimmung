@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { unblockAction } from "@/app/poll/[token]/moderation-actions";
+import { useMessages } from "@/components/i18n-provider";
 
 /** 009/US4: Gesperrte Teilnehmer mit "Freigeben" (nur Organisator). */
 export function BlockedList({
@@ -15,6 +16,7 @@ export function BlockedList({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
+  const t = useMessages().blocked;
 
   async function unblock(blockId: string) {
     setBusy(blockId);
@@ -28,10 +30,10 @@ export function BlockedList({
 
   return (
     <div className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">Gesperrte Teilnehmer</h2>
+      <h2 className="text-sm font-bold text-ink">{t.heading}</h2>
       {blocks.length === 0 ? (
         <p className="mt-1 text-xs text-inkmute">
-          Niemand gesperrt. Sperren kannst du bei jedem fremden Vorschlag oder Argument.
+          {t.none}
         </p>
       ) : (
         <ul className="mt-2 space-y-1.5">
@@ -44,7 +46,7 @@ export function BlockedList({
                 disabled={busy === block.id}
                 className="text-xs font-medium text-accent-strong underline disabled:opacity-60"
               >
-                Freigeben
+                {t.unblock}
               </button>
             </li>
           ))}

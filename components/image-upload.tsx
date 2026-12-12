@@ -6,37 +6,25 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_BACKGROUND_BYTES, MAX_BACKGROUND_EDGE } from "@/lib/background";
 import { MAX_LOGO_EDGE } from "@/lib/branding";
-import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { useMessages } from "@/components/i18n-provider";
+import type { Messages } from "@/lib/i18n/messages";
 
-const MESSAGES: Record<string, string> = {
-  NOT_AN_IMAGE: "Bitte wähle ein Bild (JPG, PNG oder WebP).",
-  TOO_LARGE: "Das Bild ist auch verkleinert noch zu groß. Bitte ein anderes wählen.",
-  EMPTY: "Bitte wähle ein Bild.",
-  FORBIDDEN: "Nur der Organisator kann das Bild ändern.",
-  NOT_FOUND: POLL_NOT_FOUND_MESSAGE,
-  RATE_LIMITED: RATE_LIMIT_MESSAGES.write,
-  UNKNOWN: "Hochladen fehlgeschlagen. Bitte versuche es erneut.",
-};
+function errorMessages(t: Messages): Record<string, string> {
+  const i = t.images;
+  return {
+    NOT_AN_IMAGE: i.NOT_AN_IMAGE,
+    TOO_LARGE: i.TOO_LARGE,
+    EMPTY: i.EMPTY,
+    FORBIDDEN: i.FORBIDDEN,
+    NOT_FOUND: t.common.pollGone,
+    RATE_LIMITED: t.rateLimit.write,
+    UNKNOWN: i.UNKNOWN,
+  };
+}
 
 type Kind = "hintergrund" | "logo";
 
-const TEXTS: Record<Kind, { heading: string; hint: string; saved: string; removed: string; maxEdge: number }> = {
-  hintergrund: {
-    heading: "Hintergrundbild (optional)",
-    hint: "Ersetzt den Hintergrund dieser Abstimmung für alle Teilnehmer. Wähle nur Bilder, an denen du die Rechte hast und die für alle passen.",
-    saved: "Hintergrundbild gespeichert.",
-    removed: "Hintergrundbild entfernt.",
-    maxEdge: MAX_BACKGROUND_EDGE,
-  },
-  logo: {
-    heading: "Logo (optional)",
-    hint: "Ersetzt das Logo oben rechts in dieser Abstimmung für alle Teilnehmer. Am besten ein quadratisches Bild, an dem du die Rechte hast.",
-    saved: "Logo gespeichert.",
-    removed: "Logo entfernt – das Standard-Logo ist zurück.",
-    maxEdge: MAX_LOGO_EDGE,
-  },
-};
+const MAX_EDGE: Record<Kind, number> = { hintergrund: MAX_BACKGROUND_EDGE, logo: MAX_LOGO_EDGE };
 
 /**
  * Verkleinert im Browser (Hintergrund: 1920 px als JPG, Logo: 512 px als
@@ -44,7 +32,7 @@ const TEXTS: Record<Kind, { heading: string; hint: string; saved: string; remove
  */
 async function shrink(file: File, kind: Kind): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, TEXTS[kind].maxEdge / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, MAX_EDGE[kind] / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -75,7 +63,9 @@ export function ImageUpload({
   kind: Kind;
   hasImage: boolean;
 }) {
-  const texts = TEXTS[kind];
+  const t = useMessages();
+  const texts = t.images[kind];
+  const MESSAGES = errorMessages(t);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -137,7 +127,7 @@ export function ImageUpload({
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label={kind === "logo" ? "Logo auswählen" : "Hintergrundbild auswählen"}
+          aria-label={texts.choose}
           className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -145,11 +135,11 @@ export function ImageUpload({
           }}
         />
         <Button type="button" disabled={busy} onClick={() => inputRef.current?.click()}>
-          {busy ? "Wird hochgeladen…" : hasImage ? "Anderes Bild wählen" : "Bild hochladen"}
+          {busy ? t.images.uploading : hasImage ? t.images.other : t.images.upload}
         </Button>
         {hasImage && (
           <Button type="button" variant="outline" disabled={busy} onClick={() => void remove()}>
-            {kind === "logo" ? "Logo entfernen" : "Bild entfernen"}
+            {texts.remove}
           </Button>
         )}
       </div>

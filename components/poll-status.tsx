@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { useLocale, useMessages } from "@/components/i18n-provider";
+import { rich } from "@/lib/i18n/rich";
 import { formatBerlin, isPollEnded } from "@/lib/poll-end";
 
 /**
@@ -85,13 +87,13 @@ export function useIsReadOnly(): boolean {
 /** 009/US4: Hinweis fuer Gesperrte. */
 export function BlockedNotice() {
   const { blocked } = useContext(PollStatusContext);
+  const t = useMessages();
   if (!blocked) {
     return null;
   }
   return (
     <p role="status" className="mt-4 rounded-md bg-paper p-3 text-sm font-medium text-red-700 ring-2 ring-red-700">
-      Du wurdest vom Organisator für diese Abstimmung gesperrt. Du kannst alles ansehen, aber
-      nichts mehr eintragen.
+      {t.pollEnd.BLOCKED}
     </p>
   );
 }
@@ -114,12 +116,14 @@ function useNow(serverNow: number): number {
 export function PollEndNotice({ serverNow }: { serverNow: number }) {
   const { endsAt, ended } = useContext(PollStatusContext);
   const now = useNow(serverNow);
+  const locale = useLocale();
+  const t = useMessages().status;
 
   if (!endsAt) {
     return null;
   }
-  const end = formatBerlin(new Date(endsAt));
-  const current = formatBerlin(new Date(now), true);
+  const end = formatBerlin(new Date(endsAt), false, locale);
+  const current = formatBerlin(new Date(now), true, locale);
 
   if (ended) {
     return (
@@ -127,16 +131,12 @@ export function PollEndNotice({ serverNow }: { serverNow: number }) {
         role="status"
         className="mt-4 rounded-md bg-paper p-3 text-sm text-ink ring-2 ring-red-700"
       >
-        <p className="font-bold text-red-700">Diese Abstimmung ist beendet.</p>
+        <p className="font-bold text-red-700">{t.ended}</p>
         <p className="mt-1">
-          Jetzt: <span className="tabular-nums">{current}</span>
+          {t.now} <span className="tabular-nums">{current}</span>
         </p>
-        <p>
-          Ende war am <strong>{end}</strong>
-        </p>
-        <p className="mt-1 text-inkmute">
-          Alles bleibt sichtbar, eintragen ist nicht mehr möglich.
-        </p>
+        <p>{rich(t.endedAt, { end: <strong>{end}</strong> })}</p>
+        <p className="mt-1 text-inkmute">{t.readOnly}</p>
       </div>
     );
   }
@@ -144,11 +144,9 @@ export function PollEndNotice({ serverNow }: { serverNow: number }) {
   return (
     <div className="mt-4 rounded-md bg-paper p-3 text-sm text-ink ring-1 ring-rule">
       <p className="text-inkmute">
-        Jetzt: <span className="tabular-nums">{current}</span>
+        {t.now} <span className="tabular-nums">{current}</span>
       </p>
-      <p className="mt-0.5">
-        Endet am <strong>{end}</strong>
-      </p>
+      <p className="mt-0.5">{rich(t.endsAt, { end: <strong>{end}</strong> })}</p>
     </div>
   );
 }

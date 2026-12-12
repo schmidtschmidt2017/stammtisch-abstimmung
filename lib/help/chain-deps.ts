@@ -1,4 +1,5 @@
 import type { ChainDeps } from "@/lib/help/chain";
+import type { Locale } from "@/lib/i18n/config";
 import { buildHelpAnswerBody, embedTexts, requestHelpAnswer } from "@/lib/help/openai";
 import type { FetchImpl } from "@/lib/openai-core";
 
@@ -11,13 +12,15 @@ export function createHelpChainDeps(input: {
   apiKey: string;
   model: string;
   search: ChainDeps["search"];
+  /** 018/FR-009: Sprache der Antwort (Standard Deutsch). */
+  language?: Locale;
   fetchImpl?: FetchImpl;
 }): ChainDeps {
-  const { apiKey, model, search, fetchImpl } = input;
+  const { apiKey, model, search, language, fetchImpl } = input;
   return {
     now: Date.now,
     embed: (text, timeoutMs) => embedTexts(apiKey, [text], timeoutMs, fetchImpl),
     search,
-    answer: (question, hits, timeoutMs) => requestHelpAnswer(apiKey, buildHelpAnswerBody(question, hits, model), timeoutMs, fetchImpl),
+    answer: (question, hits, timeoutMs) => requestHelpAnswer(apiKey, buildHelpAnswerBody(question, hits, model, language), timeoutMs, fetchImpl),
   };
 }

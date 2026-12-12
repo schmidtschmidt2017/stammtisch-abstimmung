@@ -1,15 +1,13 @@
-import { POLL_NOT_FOUND_MESSAGE } from "@/lib/access-rules";
-import { AI_SUMMARY_MESSAGES } from "@/lib/ai-summary";
+
+
 import {
-  HELP_AI_LABEL,
   HELP_MAX_QUESTION_LENGTH,
-  HELP_MESSAGES,
-  HELP_PRIVACY_NOTICE,
-  HELP_REFUSAL_TEXT,
   validateHelpQuestion,
   type HelpError,
 } from "@/lib/help/messages";
-import { RATE_LIMIT_MESSAGES } from "@/lib/limits";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 /*
  * 015: Texte und Eingabepruefung (contracts/help-action.md).
@@ -33,16 +31,16 @@ describe("validateHelpQuestion", () => {
 
 describe("Texte", () => {
   it("wortgleich mit contracts/help-action.md", () => {
-    expect(HELP_REFUSAL_TEXT).toBe(
+    expect(de.help.refusal).toBe(
       "Dazu steht nichts in der Hilfe der Stammtisch-Abstimmung. Bitte formuliere die Frage anders oder schau ins Impressum bzw. in die Datenschutzerklärung.",
     );
-    expect(HELP_AI_LABEL).toBe("Von einer KI erstellt – kann Fehler enthalten.");
-    expect(HELP_PRIVACY_NOTICE).toBe(
+    expect(de.help.aiLabel).toBe("Von einer KI erstellt – kann Fehler enthalten.");
+    expect(de.help.privacyNotice).toBe(
       "Deine Frage wird mit deinem OpenAI-Schlüssel an OpenAI übermittelt und kostet dich einen Bruchteil eines Cents. Bitte keine persönlichen Daten eingeben.",
     );
-    expect(HELP_MESSAGES.NO_KEY).toBe("Hinterlege oben deinen OpenAI-Schlüssel, um die Hilfe zu nutzen.");
-    expect(HELP_MESSAGES.UNAVAILABLE).toBe("Die Hilfe ist gerade nicht verfügbar. Bitte versuche es später noch einmal.");
-    expect(HELP_MESSAGES.EMBEDDING_MODEL_MISSING).toContain("text-embedding-3-small");
+    expect(de.help.errors.NO_KEY).toBe("Hinterlege oben deinen OpenAI-Schlüssel, um die Hilfe zu nutzen.");
+    expect(de.help.errors.UNAVAILABLE).toBe("Die Hilfe ist gerade nicht verfügbar. Bitte versuche es später noch einmal.");
+    expect(de.help.errors.EMBEDDING_MODEL_MISSING).toContain("text-embedding-3-small");
   });
 
   it("deckt jeden Fehler ab und nutzt die Texte aus 014 und den Bremsen", () => {
@@ -60,12 +58,12 @@ describe("Texte", () => {
       "POLL_LIMIT",
       "UNAVAILABLE",
     ];
-    expect(Object.keys(HELP_MESSAGES).sort()).toEqual([...errors].sort());
-    expect(HELP_MESSAGES.AI_KEY_INVALID).toBe(AI_SUMMARY_MESSAGES.AI_KEY_INVALID);
-    expect(HELP_MESSAGES.AI_KEY_NO_QUOTA).toBe(AI_SUMMARY_MESSAGES.AI_KEY_NO_QUOTA);
-    expect(HELP_MESSAGES.AI_KEY_MODEL_MISSING).toBe(AI_SUMMARY_MESSAGES.AI_KEY_MODEL_MISSING);
-    expect(HELP_MESSAGES.RATE_LIMITED).toBe(RATE_LIMIT_MESSAGES.help_question);
-    expect(HELP_MESSAGES.POLL_LIMIT).toBe(RATE_LIMIT_MESSAGES.help_question_poll);
-    expect(HELP_MESSAGES.NOT_FOUND).toBe(POLL_NOT_FOUND_MESSAGE);
+    expect(Object.keys(de.help.errors).sort()).toEqual([...errors].sort());
+    expect(de.help.errors.AI_KEY_INVALID).toBe(de.aiSummary.errors.AI_KEY_INVALID);
+    expect(de.help.errors.AI_KEY_NO_QUOTA).toBe(de.aiSummary.errors.AI_KEY_NO_QUOTA);
+    expect(de.help.errors.AI_KEY_MODEL_MISSING).toBe(de.aiSummary.errors.AI_KEY_MODEL_MISSING);
+    expect(de.help.errors.RATE_LIMITED).toBe(de.rateLimit.help_question);
+    expect(de.help.errors.POLL_LIMIT).toBe(de.rateLimit.help_question_poll);
+    expect(de.help.errors.NOT_FOUND).toBe(de.common.pollGone);
   });
 });

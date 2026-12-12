@@ -1,4 +1,7 @@
-import { AI_PROVIDER_NOTICE, LEGAL_STAND, OPERATOR, RETENTION_MONTHS, SUPERVISORY_AUTHORITY } from "@/lib/legal";
+import { LEGAL_STAND, OPERATOR, RETENTION_MONTHS, SUPERVISORY_AUTHORITY } from "@/lib/legal";
+import { getMessages } from "@/lib/i18n/messages";
+
+const de = getMessages("de");
 
 describe("Betreiberangaben (003/FR-003, FR-005)", () => {
   it("enthaelt vollstaendige Anbieterkennzeichnung", () => {
@@ -20,11 +23,11 @@ describe("Betreiberangaben (003/FR-003, FR-005)", () => {
 
 describe("014: KI-Hinweis bei der Erhebung (Art. 13 DSGVO)", () => {
   it("nennt KI-Zusammenfassung und beide moeglichen Anbieter", () => {
-    expect(AI_PROVIDER_NOTICE).toContain("KI-Zusammenfassung");
-    expect(AI_PROVIDER_NOTICE).toContain("Anthropic");
-    expect(AI_PROVIDER_NOTICE).toContain("OpenAI");
+    expect(de.legal.aiProviderNotice).toContain("KI-Zusammenfassung");
+    expect(de.legal.aiProviderNotice).toContain("Anthropic");
+    expect(de.legal.aiProviderNotice).toContain("OpenAI");
   });
   it("Stand der Erklaerung ist aktualisiert", () => {
-    expect(LEGAL_STAND).toBe("Oktober 2026");
+    expect(LEGAL_STAND).toBe("Dezember 2026");
   });
 });

@@ -28,6 +28,3 @@ export function decideWriteAccess(state: { ended: boolean; blocked: boolean }): 
 export function accessDeniedLogEntry(action: string, reason: OrganizerDenial) {
   return ["[auth] denied", { action, reason }] as const;
 }
-
-/** Meldung, wenn die Abstimmung inzwischen geloescht ist. */
-export const POLL_NOT_FOUND_MESSAGE = "Diese Abstimmung gibt es nicht mehr.";

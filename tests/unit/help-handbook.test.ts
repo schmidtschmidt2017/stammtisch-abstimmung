@@ -15,6 +15,7 @@ const HEADINGS = [
   // Einleitung unter der #-Ueberschrift wird seit dem Code-Review (T056) mit indexiert.
   "Produkthandbuch – Stammtisch-Abstimmung",
   "Überblick",
+  "Sprache wählen",
   "Abstimmung erstellen und teilen",
   "Organisator und Admin-Link",
   "Mitmachen: Vorschläge, Stimmen, Argumente",
@@ -59,7 +60,7 @@ describe("Produkthandbuch (content/hilfe/produkthandbuch.md)", () => {
     expect(markdown.split(/\r?\n/).filter((line) => /^# /.test(line))).toHaveLength(1);
   });
 
-  it("hat Einleitung + 16 Abschnitte in dieser Reihenfolge, jeder <= 3000 Zeichen", () => {
+  it("hat Einleitung + 17 Abschnitte in dieser Reihenfolge, jeder <= 3000 Zeichen", () => {
     expect(sections.map((s) => s.heading)).toEqual(HEADINGS);
     for (const section of sections) {
       expect(section.text.length).toBeLessThanOrEqual(3000);

@@ -1,4 +1,5 @@
-import { buildHelpInput, HELP_ANSWER_SCHEMA, HELP_INSTRUCTIONS } from "@/lib/help/prompt";
+import { buildHelpInput, helpAnswerSchema, helpInstructions } from "@/lib/help/prompt";
+import type { Locale } from "@/lib/i18n/config";
 import type { HelpHit } from "@/lib/help/search";
 import {
   classifyOpenAiError,
@@ -104,16 +105,21 @@ export async function embedTexts(
 }
 
 /** FR-032: genau diese Felder - keine Kennungen, nie gespeichert (store: false). */
-export function buildHelpAnswerBody(question: string, hits: Pick<HelpHit, "docTitle" | "heading" | "content">[], model: string) {
+export function buildHelpAnswerBody(
+  question: string,
+  hits: Pick<HelpHit, "docTitle" | "heading" | "content">[],
+  model: string,
+  language: Locale = "de",
+) {
   return {
     model,
     store: false,
     reasoning: { effort: "none" },
     temperature: 0,
     max_output_tokens: 500,
-    instructions: HELP_INSTRUCTIONS,
+    instructions: helpInstructions(language),
     input: buildHelpInput(question, hits),
-    text: { format: { type: "json_schema", name: "help_answer", strict: true, schema: HELP_ANSWER_SCHEMA } },
+    text: { format: { type: "json_schema", name: "help_answer", strict: true, schema: helpAnswerSchema(language) } },
   };
 }
 

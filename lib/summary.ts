@@ -4,6 +4,8 @@
  * Text zum Teilen. Bewusst ohne "Gewinner".
  */
 
+import type { Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
 import { formatBerlin } from "@/lib/poll-end";
 
 export interface SummaryOption {
@@ -24,8 +26,6 @@ export function rankOptions(options: readonly SummaryOption[]): RankedOption[] {
   });
 }
 
-export const votesLabel = (n: number) => `${n} ${n === 1 ? "Stimme" : "Stimmen"}`;
-
 export function buildSummaryText(input: {
   title: string;
   options: readonly SummaryOption[];
@@ -33,14 +33,19 @@ export function buildSummaryText(input: {
   ended: boolean;
   /** Ende (bei beendet) bzw. Stand (Zwischenstand). */
   at: Date;
+  /** 018/FR-007: Sprache des Organisators, der den Text teilt. */
+  locale?: Locale;
 }): string {
+  const locale = input.locale ?? "de";
+  const t = getMessages(locale);
+  const date = formatBerlin(input.at, false, locale);
   const head = input.ended
-    ? `Ergebnis: ${input.title}\nBeendet am ${formatBerlin(input.at)}`
-    : `Zwischenstand: ${input.title}\nStand ${formatBerlin(input.at)}`;
+    ? `${t.share.resultHead(input.title)}\n${t.share.endedAt(date)}`
+    : `${t.share.interimHead(input.title)}\n${t.share.asOf(date)}`;
   const lines = rankOptions(input.options).map(
-    (option) => `${option.rank}. ${option.text} – ${votesLabel(option.voteCount)}`,
+    (option) => `${option.rank}. ${option.text} – ${t.common.votes(option.voteCount)}`,
   );
-  return [head, "", ...(lines.length ? lines : ["Keine Vorschläge."]), "", input.url].join("\n");
+  return [head, "", ...(lines.length ? lines : [t.common.noOptions]), "", input.url].join("\n");
 }
 
 export function whatsappUrl(text: string): string {
