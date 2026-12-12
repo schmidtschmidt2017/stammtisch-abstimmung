@@ -21,4 +21,4 @@ Das Standard-Logo zeigte noch das Logo einer echten Gruppe. Es soll ein eigenes,
 - [x] T001 Logo und Tab-Symbol erzeugen und einbauen
 - [x] T002 Alt-Texte (4 Sprachen), DESIGN.md
 - [x] T003 Test, Typprüfung, Lint, Build, Browsertest (360/800 px)
-- [ ] T004 Push, Live-Prüfung, Version
+- [x] T004 Gepusht (CI grün), live geprüft (logo.png da, logo.jpg 404, neuer Alt-Text, neues Tab-Symbol); Version v3.1
