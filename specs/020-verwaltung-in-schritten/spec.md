@@ -27,4 +27,5 @@
 - [x] T001 Schritte, Navigation, Merken des Schritts
 - [x] T002 Inhalte verteilt, Überschriften h4, Wörterbücher de/en/es/fr, Handbuch
 - [x] T003 Tests, Typprüfung, Lint, Build; Browser 360/800 px mit Test-Abstimmung (danach gelöscht)
-- [ ] T004 Push, Live-Prüfung, Hilfe-Index neu bauen
+- [x] T004 Gepusht (CI grün), live mit Test-Abstimmung geprüft (danach gelöscht), Hilfe-Index neu (test-it 6/6, golden 10/10)
+- [x] T005 Nachtrag: Personen im Standard-Hintergrundbild verpixelt (public/images/hintergrund.jpg)
