@@ -35,7 +35,7 @@ export function SiteHeader({
           />
         ) : (
           <Image
-            src="/images/logo.jpg"
+            src="/images/logo.png"
             alt={t.logoAlt}
             width={64}
             height={64}

@@ -63,7 +63,7 @@ export const en: Messages = {
 
   header: {
     defaultTitle: "Stammtisch Poll",
-    logoAlt: "Veganer Stammtisch Augsburg",
+    logoAlt: "Logo: round table with a check mark",
     language: "Language",
   },
 

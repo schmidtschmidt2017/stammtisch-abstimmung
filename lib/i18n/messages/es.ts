@@ -65,7 +65,7 @@ export const es: Messages = {
 
   header: {
     defaultTitle: "Votación del Stammtisch",
-    logoAlt: "Veganer Stammtisch Augsburg",
+    logoAlt: "Logo: mesa redonda con una marca de verificación",
     language: "Idioma",
   },
 

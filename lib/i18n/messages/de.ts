@@ -69,7 +69,7 @@ export const de = {
 
   header: {
     defaultTitle: "Stammtisch-Abstimmung",
-    logoAlt: "Veganer Stammtisch Augsburg",
+    logoAlt: "Logo: runder Tisch mit Haken",
     language: "Sprache",
   },
 
