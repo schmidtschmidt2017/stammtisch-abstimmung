@@ -28,4 +28,4 @@ Statt des festen Hintergrundbilds mit dem veganen Essen soll der Organisator den
 - [x] T003 Auswahl im Organisator-Bereich, Standardbild entfernt
 - [x] T004 Texte (4 Sprachen), Handbuch, README, DESIGN.md
 - [x] T005 Test, Typprüfung, Lint, Build
-- [ ] T006 Push, Live-Prüfung, Hilfe-Index neu bauen
+- [x] T006 Gepusht (CI grün), live geprüft (neue Motive erreichbar, altes Bild 404, Motiv auf der Seite, Kacheln im Organisator-Bereich), Hilfe-Index neu (6/6, 10/10); Version v3.0
