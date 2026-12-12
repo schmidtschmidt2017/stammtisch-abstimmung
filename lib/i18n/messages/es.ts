@@ -52,6 +52,7 @@ export const es: Messages = {
     saveFailed: SAVE_FAILED,
     pollGone: POLL_GONE,
     pollEyebrow: "Votación",
+    titleOriginal: "Traducido automáticamente. Original:",
     by: (name: string) => `de ${name}`,
     you: " (tú)",
     votes: (count: number) => `${count} ${count === 1 ? "voto" : "votos"}`,

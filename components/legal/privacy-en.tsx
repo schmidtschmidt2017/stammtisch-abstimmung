@@ -176,6 +176,9 @@ export function PrivacyPolicyEn() {
           do not enter personal data in the question. The legal basis is Art. 6(1)(b) GDPR (providing the feature
           you requested).
         </p>
+        <p>
+          <strong>Translation of the main question:</strong> If you view a poll in another language, our server sends only the title of the poll (the main question) to OpenAI once per language to translate it – without identifiers, cookies or IP address. The request runs through the operator’s OpenAI account; we instruct OpenAI technically not to store it permanently. We store the translation with the poll. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in showing the poll in the chosen language).
+        </p>
       </Section>
 
       <Section title="7. Recipients and transfers to third countries">
@@ -197,6 +200,9 @@ export function PrivacyPolicyEn() {
           </li>
           <li>
             <strong>Anthropic PBC</strong> (USA) – AI model Claude for the AI summary.
+          </li>
+          <li>
+            <strong>OpenAI Ireland Ltd.</strong> (Ireland) or <strong>OpenAI OpCo, LLC</strong> (USA) – translation of the main question via the operator’s account.
           </li>
         </ul>
         <p>
@@ -231,6 +237,9 @@ export function PrivacyPolicyEn() {
           <li>
             A stored OpenAI key is deleted when the organizer removes it, at the latest together with the poll. Our
             database plan does not create backups of the database.
+          </li>
+          <li>
+            Translations of the main question are deleted together with the poll.
           </li>
         </ul>
       </Section>

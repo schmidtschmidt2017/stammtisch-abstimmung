@@ -15,6 +15,7 @@ import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
 import { getPollBranding } from "@/lib/poll-branding";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { pickTitle } from "@/lib/title-translation";
 
 import { getPoll } from "./actions";
 
@@ -47,6 +48,8 @@ export default async function PollPage({
 
   const { poll } = result;
   const { viewer } = poll;
+  // 019: Hauptfrage in der gewaehlten Sprache, das Original klein darunter.
+  const heading = pickTitle(poll.title, poll.titleTranslated);
   // Den Klartext-Schluessel gibt es nur fuer einen erkannten Organisator
   // (004/FR-008) - getPoll hat ihn eben gegen den Hash geprueft.
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
@@ -77,7 +80,12 @@ export default async function PollPage({
       <p className="text-xs font-bold uppercase tracking-wide text-accent">
         {t.common.pollEyebrow}
       </p>
-      <h1 className="mt-1 break-words text-2xl font-bold text-ink">{poll.title}</h1>
+      <h1 className="mt-1 break-words text-2xl font-bold text-ink">{heading.shown}</h1>
+      {heading.original && (
+        <p lang="" className="mt-1 break-words text-xs text-inkmute">
+          {t.common.titleOriginal} {heading.original}
+        </p>
+      )}
 
       <PollEndNotice serverNow={poll.serverNow} />
       {/* 009/US1: Zusammenfassung fuer alle nach dem Ende */}

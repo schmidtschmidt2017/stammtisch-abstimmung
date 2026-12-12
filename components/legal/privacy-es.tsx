@@ -182,6 +182,9 @@ export function PrivacyPolicyEs() {
           pregunta. La base jurídica es el art. 6, apdo. 1, letra b del RGPD (prestación de la función que has
           solicitado).
         </p>
+        <p>
+          <strong>Traducción de la pregunta principal:</strong> Si ves una votación en otro idioma, nuestro servidor envía una vez por idioma solo el título de la votación (la pregunta principal) a OpenAI para traducirlo, sin identificadores, cookies ni dirección IP. La solicitud se hace a través de la cuenta de OpenAI del operador; indicamos técnicamente a OpenAI que no la guarde de forma permanente. Guardamos la traducción junto con la votación. La base jurídica es el art. 6, apdo. 1, letra f del RGPD (interés legítimo en mostrar la votación en el idioma elegido).
+        </p>
       </Section>
 
       <Section title="7. Destinatarios y transferencias a terceros países">
@@ -204,6 +207,9 @@ export function PrivacyPolicyEs() {
           </li>
           <li>
             <strong>Anthropic PBC</strong> (EE. UU.): modelo de IA Claude para el resumen con IA.
+          </li>
+          <li>
+            <strong>OpenAI Ireland Ltd.</strong> (Irlanda) o <strong>OpenAI OpCo, LLC</strong> (EE. UU.): traducción de la pregunta principal a través de la cuenta del operador.
           </li>
         </ul>
         <p>
@@ -239,6 +245,9 @@ export function PrivacyPolicyEs() {
           <li>
             Una clave de OpenAI guardada se borra cuando el organizador la elimina y, como muy tarde, con la votación.
             Nuestro plan de base de datos no crea copias de seguridad.
+          </li>
+          <li>
+            Las traducciones de la pregunta principal se eliminan junto con la votación.
           </li>
         </ul>
       </Section>

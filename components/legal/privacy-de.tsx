@@ -243,6 +243,9 @@ export function PrivacyPolicyDe() {
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der
           von dir gewünschten Funktion).
         </p>
+        <p>
+          <strong>Übersetzung der Hauptfrage:</strong> Schaust du eine Abstimmung in einer anderen Sprache an, schickt unser Server einmal je Sprache nur den Titel der Abstimmung (die Hauptfrage) an OpenAI, um ihn zu übersetzen – ohne Kennungen, Cookies oder IP-Adresse. Die Anfrage läuft über das OpenAI-Konto des Betreibers; wir weisen OpenAI technisch an, sie nicht dauerhaft zu speichern. Die Übersetzung speichern wir bei der Abstimmung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, die Abstimmung in der gewählten Sprache anzuzeigen).
+        </p>
       </Section>
 
       <Section title="7. Empfänger und Übermittlung in Drittländer">
@@ -273,6 +276,9 @@ export function PrivacyPolicyDe() {
           <li>
             <strong>Anthropic PBC</strong> (USA) – KI-Modell Claude für die
             KI-Zusammenfassung.
+          </li>
+          <li>
+            <strong>OpenAI Ireland Ltd.</strong> (Irland) bzw. <strong>OpenAI OpCo, LLC</strong> (USA) – Übersetzung der Hauptfrage über das Konto des Betreibers.
           </li>
         </ul>
         <p>
@@ -324,6 +330,9 @@ export function PrivacyPolicyDe() {
             Ein hinterlegter OpenAI-Schlüssel wird gelöscht, wenn der
             Organisator ihn entfernt, spätestens mit der Abstimmung.
             Sicherungskopien der Datenbank legt unser Datenbank-Tarif nicht an.
+          </li>
+          <li>
+            Übersetzungen der Hauptfrage werden mit der Abstimmung gelöscht.
           </li>
         </ul>
       </Section>

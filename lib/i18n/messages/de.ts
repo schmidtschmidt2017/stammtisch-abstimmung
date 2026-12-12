@@ -56,6 +56,7 @@ export const de = {
     saveFailed: SAVE_FAILED,
     pollGone: POLL_GONE,
     pollEyebrow: "Abstimmung",
+    titleOriginal: "Automatisch übersetzt. Original:",
     by: (name: string) => `von ${name}`,
     you: " (du)",
     votes: (count: number) => `${count} ${count === 1 ? "Stimme" : "Stimmen"}`,

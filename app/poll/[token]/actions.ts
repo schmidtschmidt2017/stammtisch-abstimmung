@@ -29,6 +29,14 @@ import { sortByVoteCountDescending } from "@/lib/ranking";
 import { buildSummaryText } from "@/lib/summary";
 import { readLocale, type Locale } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/server";
+import { openAiModel } from "@/lib/openai-core";
+import {
+  readTitleTranslations,
+  requestTitleTranslation,
+  titleTranslationKey,
+  translatedTitle,
+  type TitleTranslations,
+} from "@/lib/title-translation";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
 import type { OrganizerDenial } from "@/lib/access-rules";
 import {
@@ -69,6 +77,8 @@ export interface PollViewer {
 
 export interface PollData {
   title: string;
+  /** 019: Hauptfrage in der Sprache des Betrachters; null = Original zeigen. */
+  titleTranslated: string | null;
   options: PollOption[];
   viewer: PollViewer;
   /** 006: Endzeitpunkt (ISO) oder null = kein Ende. */
@@ -116,6 +126,21 @@ async function loadPollForWrite(pollToken: string) {
   return { supabase, poll, ended: isPollEnded(poll.ends_at, Date.now()) };
 }
 
+/** 019: neue Uebersetzung zu den gespeicherten dazuschreiben (Cache, Fehler egal). */
+async function storeTitleTranslation(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  pollId: string,
+  locale: Locale,
+  entry: { source: string; text: string },
+) {
+  const { data } = await supabase.from("polls").select("title_translations").eq("id", pollId).maybeSingle();
+  const current: TitleTranslations = readTitleTranslations(data?.title_translations);
+  await supabase
+    .from("polls")
+    .update({ title_translations: { ...current, [locale]: entry } })
+    .eq("id", pollId);
+}
+
 /**
  * US-B1/US-B3/US-E1: Laedt Titel, Optionen (mit Ersteller-Name und
  * Stimmenzahl) und sortiert absteigend nach Stimmenzahl (FR-013).
@@ -128,7 +153,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale, title_translations")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -249,9 +274,27 @@ export async function getPoll(
     };
   }
 
+  // 019: Hauptfrage in der Sprache des Betrachters. Uebersetzt wird der
+  // gefilterte Titel, damit kein gefiltertes Wort ueber die Uebersetzung zurueckkommt.
+  const shownTitle = censor(poll.title);
+  const titleKey = titleTranslationKey();
+  const titleTranslated = await translatedTitle(
+    shownTitle,
+    await getLocale(),
+    readTitleTranslations(poll.title_translations),
+    {
+      translate: titleKey
+        ? (text, locale) => requestTitleTranslation(titleKey, text, locale, openAiModel())
+        : null,
+      store: (locale, entry) => storeTitleTranslation(supabase, poll.id, locale, entry),
+      later: (task) => after(task),
+    },
+  );
+
   return {
     poll: {
-      title: censor(poll.title),
+      title: shownTitle,
+      titleTranslated,
       options: sortedOptions,
       viewer: {
         isOrganizer: role === "organizer",
