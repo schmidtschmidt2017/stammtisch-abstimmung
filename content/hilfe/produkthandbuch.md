@@ -31,7 +31,7 @@ Danach bekommst du zwei Links:
 
 Wer den Admin-Link öffnet, ist auf diesem Gerät Organisator der Abstimmung. Der Browser merkt sich das, du musst den Link also nur einmal pro Gerät öffnen. Mit dem Admin-Link bist du auf jedem Gerät Organisator – teile ihn deshalb nicht, sondern nur den Teilnahme-Link.
 
-Im Organisator-Bereich, den nur du siehst, steuerst du die Abstimmung: Ende, Ergebnis-Mail, KI-Schlüssel, Hilfe, Filterwörter, Sperren, Überschrift, Logo und Hintergrundbild.
+Im Organisator-Bereich, den nur du siehst, steuerst du die Abstimmung. Er ist wie das Erstellen in fünf Schritte geteilt: 1. Teilen (Teilnahme-Link, Admin-Link, Zwischenstand bzw. Ergebnis teilen), 2. Ablauf (offen oder geheim, Ende, Ergebnis-Mail), 3. Aussehen (Überschrift, Logo, Hintergrundbild), 4. Moderation (Filterwörter, Sperren) und 5. KI & Hilfe (eigener OpenAI-Schlüssel, Hilfe fragen). Oben siehst du, in welchem Schritt du bist; du kannst jeden Schritt direkt antippen oder mit „Zurück“ und „Weiter“ blättern. Der zuletzt offene Schritt bleibt nach dem Speichern oder Neuladen offen.
 
 ## Mitmachen: Vorschläge, Stimmen, Argumente
 

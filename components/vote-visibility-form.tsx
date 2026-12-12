@@ -37,7 +37,7 @@ export function VoteVisibilityForm({
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{v.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{v.heading}</h4>
       <p className="mt-1 text-xs text-inkmute">{v.notice[voteVisibility]}</p>
       {canChange ? (
         <>

@@ -50,7 +50,7 @@ export function AiKeyForm({
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{k.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{k.heading}</h4>
       <p id={ids.hint} className="mt-1 text-xs text-inkmute">
         {k.hint}
       </p>

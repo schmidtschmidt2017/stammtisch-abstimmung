@@ -92,8 +92,9 @@ export default async function PollPage({
       {poll.ended && <PollResultSummary options={poll.options} />}
       <BlockedNotice />
 
-      {/* Teilnahme-Link zum Teilen nur fuer den Organisator (2026-09-29) */}
-      {viewer.isOrganizer && (
+      {/* Teilnahme-Link zum Teilen nur fuer den Organisator (2026-09-29).
+          020: mit Organisator-Bereich steht er dort in Schritt 1 "Teilen". */}
+      {viewer.isOrganizer && !(adminKey && poll.moderation) && (
         <section aria-labelledby="participation-link-heading" className="mt-4">
           <h2 id="participation-link-heading" className="text-sm font-bold text-ink">
             {t.poll.participationLink}

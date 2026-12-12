@@ -17,10 +17,12 @@ import { CensorWordsList } from "@/components/censor-words-list";
 import type { CensorWords } from "@/lib/censor-words";
 import type { Locale } from "@/lib/i18n/config";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { OrganizerSteps } from "@/components/organizer-steps";
 
 /**
  * 004/US1: Nur fuer den Organisator - Kennzeichnung und Admin-Link mit
  * Warnhinweis (FR-007). Wird Mitgliedern nie gerendert (FR-008).
+ * 020: Inhalte in fuenf Schritten: Teilen, Ablauf, Aussehen, Moderation, KI & Hilfe.
  */
 export async function OrganizerBox({
   pollToken,
@@ -64,45 +66,79 @@ export async function OrganizerBox({
   voteVisibility: VoteVisibility;
   canChangeVoteVisibility: boolean;
 }) {
-  const t = (await getRequestMessages()).organizer;
+  const messages = await getRequestMessages();
+  const t = messages.organizer;
   return (
     <section
       aria-labelledby="organizer-heading"
       className="mt-4 rounded-md bg-paper p-3 ring-1 ring-accent"
     >
-      <p className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-on-accent">
+      <h2
+        id="organizer-heading"
+        className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-on-accent"
+      >
         {t.badge}
-      </p>
-      <h2 id="organizer-heading" className="mt-2 text-sm font-bold text-ink">
-        {t.adminLink}
       </h2>
-      <CopyLinkButton
+      {/* 020: in Schritten wie beim Erstellen (specs/020-verwaltung-in-schritten) */}
+      <OrganizerSteps
         pollToken={pollToken}
-        path={`/poll/${pollToken}/admin/${adminKey}`}
-        label={t.adminLink}
+        panels={{
+          share: (
+            <>
+              <div className="mt-4 border-t border-rule pt-3">
+                <h4 className="text-sm font-bold text-ink">{messages.poll.participationLink}</h4>
+                <p className="mt-1 text-xs text-inkmute">{messages.poll.participationHint}</p>
+                <CopyLinkButton pollToken={pollToken} />
+              </div>
+              <div className="mt-4 border-t border-rule pt-3">
+                <h4 className="text-sm font-bold text-ink">{t.adminLink}</h4>
+                <CopyLinkButton
+                  pollToken={pollToken}
+                  path={`/poll/${pollToken}/admin/${adminKey}`}
+                  label={t.adminLink}
+                />
+                <p className="mt-2 text-xs text-inkmute">{t.adminHint}</p>
+              </div>
+              <ShareSummary text={moderation.summaryText} ended={ended} />
+            </>
+          ),
+          rules: (
+            <>
+              <VoteVisibilityForm pollToken={pollToken} voteVisibility={voteVisibility} canChange={canChangeVoteVisibility} />
+              <PollEndForm pollToken={pollToken} endsAt={endsAt} />
+              <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
+            </>
+          ),
+          look: (
+            <>
+              <SiteTitleForm pollToken={pollToken} siteTitle={siteTitle} />
+              <ImageUpload pollToken={pollToken} kind="logo" hasImage={hasLogo} />
+              <ImageUpload pollToken={pollToken} kind="hintergrund" hasImage={hasBackground} />
+            </>
+          ),
+          moderation: (
+            <>
+              <div className="mt-4 border-t border-rule pt-3">
+                <CensorWordEditor
+                  action={setPollWordAction.bind(null, pollToken)}
+                  words={pollWords}
+                  title={t.ownWordsTitle}
+                  hint={t.ownWordsHint}
+                  headingLevel={4}
+                />
+                <CensorWordsList words={censorWords} />
+              </div>
+              <BlockedList pollToken={pollToken} blocks={moderation.blocks} />
+            </>
+          ),
+          ai: (
+            <>
+              <AiKeyForm pollToken={pollToken} aiKey={aiKey} revokedNotice={aiKeyRevokedNotice} />
+              <HelpBox pollToken={pollToken} hasKey={aiKey !== null} />
+            </>
+          ),
+        }}
       />
-      <p className="mt-2 text-xs text-inkmute">
-        {t.adminHint}
-      </p>
-      <ShareSummary text={moderation.summaryText} ended={ended} />
-      <VoteVisibilityForm pollToken={pollToken} voteVisibility={voteVisibility} canChange={canChangeVoteVisibility} />
-      <PollEndForm pollToken={pollToken} endsAt={endsAt} />
-      <PollMailForm pollToken={pollToken} endsAt={endsAt} mail={mail} />
-      <AiKeyForm pollToken={pollToken} aiKey={aiKey} revokedNotice={aiKeyRevokedNotice} />
-      <HelpBox pollToken={pollToken} hasKey={aiKey !== null} />
-      <div className="mt-4 border-t border-rule pt-3">
-        <CensorWordEditor
-          action={setPollWordAction.bind(null, pollToken)}
-          words={pollWords}
-          title={t.ownWordsTitle}
-          hint={t.ownWordsHint}
-        />
-        <CensorWordsList words={censorWords} />
-      </div>
-      <BlockedList pollToken={pollToken} blocks={moderation.blocks} />
-      <SiteTitleForm pollToken={pollToken} siteTitle={siteTitle} />
-      <ImageUpload pollToken={pollToken} kind="logo" hasImage={hasLogo} />
-      <ImageUpload pollToken={pollToken} kind="hintergrund" hasImage={hasBackground} />
     </section>
   );
 }

@@ -288,6 +288,14 @@ export const fr: Messages = {
   },
 
   organizer: {
+    steps: {
+      label: "Gestion",
+      share: { name: "Partager", description: "Liens et résultats actuels pour ton groupe." },
+      rules: { name: "Déroulement", description: "Secret ou ouvert, fin et e-mail du résultat." },
+      look: { name: "Apparence", description: "Titre, logo et image de fond." },
+      moderation: { name: "Modération", description: "Masquer des mots et bloquer des participants." },
+      ai: { name: "IA et aide", description: "Ta propre clé OpenAI et questions à l’aide." },
+    },
     badge: "Tu es l'organisateur",
     adminLink: "Lien d'administration",
     adminHint:

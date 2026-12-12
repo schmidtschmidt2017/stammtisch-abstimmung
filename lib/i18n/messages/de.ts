@@ -294,6 +294,14 @@ export const de = {
   },
 
   organizer: {
+    steps: {
+      label: "Verwaltung",
+      share: { name: "Teilen", description: "Links und aktueller Stand für deine Gruppe." },
+      rules: { name: "Ablauf", description: "Geheim oder offen, Ende und Ergebnis-Mail." },
+      look: { name: "Aussehen", description: "Überschrift, Logo und Hintergrundbild." },
+      moderation: { name: "Moderation", description: "Wörter ausblenden und Teilnehmer sperren." },
+      ai: { name: "KI & Hilfe", description: "Eigener OpenAI-Schlüssel und Fragen an die Hilfe." },
+    },
     badge: "Du bist Organisator",
     adminLink: "Admin-Link",
     adminHint: "Mit diesem Link bist du auf jedem Gerät Organisator. Teile ihn nicht – nur den Teilnahme-Link oben.",

@@ -48,7 +48,7 @@ export function PollMailForm({
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{t.mailForm.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{t.mailForm.heading}</h4>
       <p className="mt-1 text-xs text-inkmute">
         {mail.email
           ? rich(t.mailForm.sendsTo, { email: <strong className="break-all text-ink">{mail.email}</strong> })

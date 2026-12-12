@@ -26,7 +26,7 @@ export function ShareSummary({ text, ended }: { text: string; ended: boolean }) 
 
   return (
     <div className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{ended ? t.share.result : t.share.interim}</h2>
+      <h4 className="text-sm font-bold text-ink">{ended ? t.share.result : t.share.interim}</h4>
       <p className="mt-1 text-xs text-inkmute">
         {t.share.hint}
       </p>

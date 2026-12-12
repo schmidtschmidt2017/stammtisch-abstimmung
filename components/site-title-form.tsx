@@ -30,7 +30,7 @@ export function SiteTitleForm({ pollToken, siteTitle }: { pollToken: string; sit
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{t.siteTitle.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{t.siteTitle.heading}</h4>
       <p className="mt-1 text-xs text-inkmute">
         {t.siteTitle.hint(defaultTitle)}
       </p>

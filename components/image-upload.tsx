@@ -120,7 +120,7 @@ export function ImageUpload({
 
   return (
     <div className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{texts.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{texts.heading}</h4>
       <p className="mt-1 text-xs text-inkmute">{texts.hint}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input

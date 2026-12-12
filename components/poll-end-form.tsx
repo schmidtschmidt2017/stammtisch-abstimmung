@@ -37,7 +37,7 @@ export function PollEndForm({ pollToken, endsAt }: { pollToken: string; endsAt: 
 
   return (
     <form action={formAction} className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{t.pollEndForm.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{t.pollEndForm.heading}</h4>
       <p className="mt-1 text-xs text-inkmute">
         {endsAt ? t.pollEndForm.current(formatBerlin(new Date(endsAt), false, locale)) : t.pollEndForm.currentNone}
       </p>

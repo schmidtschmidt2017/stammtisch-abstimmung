@@ -30,7 +30,7 @@ export function BlockedList({
 
   return (
     <div className="mt-4 border-t border-rule pt-3">
-      <h2 className="text-sm font-bold text-ink">{t.heading}</h2>
+      <h4 className="text-sm font-bold text-ink">{t.heading}</h4>
       {blocks.length === 0 ? (
         <p className="mt-1 text-xs text-inkmute">
           {t.none}

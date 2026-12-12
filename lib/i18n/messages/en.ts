@@ -286,6 +286,14 @@ export const en: Messages = {
   },
 
   organizer: {
+    steps: {
+      label: "Manage",
+      share: { name: "Share", description: "Links and the current standings for your group." },
+      rules: { name: "Process", description: "Secret or open, end and result email." },
+      look: { name: "Look", description: "Heading, logo and background image." },
+      moderation: { name: "Moderation", description: "Hide words and block participants." },
+      ai: { name: "AI & help", description: "Your own OpenAI key and questions to the help." },
+    },
     badge: "You are the organizer",
     adminLink: "Admin link",
     adminHint: "With this link you are the organizer on any device. Don't share it – only the participation link above.",

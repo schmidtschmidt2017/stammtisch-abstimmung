@@ -44,18 +44,25 @@ export function CensorWordEditor({
   words,
   title,
   hint,
+  headingLevel = 2,
 }: {
   action: (state: WordEditorState, formData: FormData) => Promise<WordEditorState>;
   words: CensorWordEntry[];
   title: string;
   hint: string;
+  /** 020: im Organisator-Bereich steht der Editor unter einer h3 (Schritt). */
+  headingLevel?: 2 | 4;
 }) {
   const [state, formAction, isPending] = useActionState(action, {} as WordEditorState);
   const t = useMessages();
 
   return (
     <div>
-      <h2 className="text-sm font-bold text-ink">{title}</h2>
+      {headingLevel === 4 ? (
+        <h4 className="text-sm font-bold text-ink">{title}</h4>
+      ) : (
+        <h2 className="text-sm font-bold text-ink">{title}</h2>
+      )}
       <p className="mt-1 text-xs text-inkmute">{hint}</p>
       {words.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">

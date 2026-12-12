@@ -38,9 +38,9 @@ export function HelpBox({ pollToken, hasKey }: { pollToken: string; hasKey: bool
 
   return (
     <section aria-labelledby={`${ids.input}-heading`} className="mt-4 border-t border-rule pt-3">
-      <h2 id={`${ids.input}-heading`} className="text-sm font-bold text-ink">
+      <h4 id={`${ids.input}-heading`} className="text-sm font-bold text-ink">
         {t.heading}
-      </h2>
+      </h4>
       {!hasKey ? (
         <p className="mt-1 text-xs text-inkmute">{t.errors.NO_KEY}</p>
       ) : (
