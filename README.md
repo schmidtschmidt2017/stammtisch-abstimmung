@@ -128,7 +128,7 @@ npm run test:integration  # Integrationstests (benoetigt SUPABASE_URL + SUPABASE
 
 ## Hintergrundbild
 
-- Der Organisator lädt im Organisator-Bereich optional ein eigenes Hintergrundbild hoch; es gilt für alle in dieser Abstimmung. Der Browser verkleinert es vorher (höchstens 1920 px, JPG ≤ 1 MB), der Server prüft den Dateikopf (JPG/PNG/WebP). Gespeichert in `poll_backgrounds`, ausgeliefert über `/poll/{token}/hintergrund?v=…`. Details: [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md)
+- Ohne Wahl hat eine Abstimmung kein Hintergrundbild. Der Organisator wählt optional eines von 4 Motiven (`public/images/hintergruende/`, Spalte `polls.background_preset`, [specs/022-hintergrund-auswahl](specs/022-hintergrund-auswahl/spec.md)) oder lädt ein eigenes Hintergrundbild hoch; beides schließt sich aus und gilt für alle in dieser Abstimmung. Ein eigenes Bild: Der Browser verkleinert es vorher (höchstens 1920 px, JPG ≤ 1 MB), der Server prüft den Dateikopf (JPG/PNG/WebP). Gespeichert in `poll_backgrounds`, ausgeliefert über `/poll/{token}/hintergrund?v=…`. Details: [specs/011-hintergrundbild](specs/011-hintergrundbild/spec.md)
 
 ## Automatisch aktualisieren
 

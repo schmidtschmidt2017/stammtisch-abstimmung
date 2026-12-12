@@ -10,6 +10,7 @@ import { BlockedNotice, PollEndNotice, PollStatusProvider } from "@/components/p
 import { PollResultSummary } from "@/components/poll-result-summary";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { PollBackground } from "@/components/poll-background";
+import { backgroundChoice, backgroundUrl } from "@/lib/background-presets";
 import { AiSummaryButton } from "@/components/ai-summary-button";
 import { getParticipantIdentity } from "@/lib/display-name";
 import { getAdminKey } from "@/lib/organizer";
@@ -55,16 +56,15 @@ export default async function PollPage({
   const adminKey = viewer.isOrganizer ? await getAdminKey(token) : null;
   // 012: schon fuer die Kopfzeile geladen (cache), hier fuer die Steuerung.
   const branding = await getPollBranding(token);
+  const background = backgroundUrl(token, poll.backgroundVersion, poll.backgroundPreset);
 
   return (
     <PollStatusProvider endsAt={poll.endsAt} serverNow={poll.serverNow} blocked={viewer.blocked}>
     <Card>
       {/* 010: Stand alle 20 s neu holen, solange sichtbar */}
       <AutoRefresh />
-      {/* 011: eigenes Hintergrundbild dieser Abstimmung */}
-      {poll.backgroundVersion && (
-        <PollBackground url={`/poll/${token}/hintergrund?v=${poll.backgroundVersion}`} />
-      )}
+      {/* 011/022: eigenes Bild oder gewaehltes Motiv; sonst kein Hintergrund */}
+      {background && <PollBackground url={background} />}
       {admin === "ungueltig" && !viewer.isOrganizer && (
         <p
           role="alert"
@@ -115,6 +115,7 @@ export default async function PollPage({
           ended={poll.ended}
           censorWords={poll.censorWords}
           hasBackground={Boolean(poll.backgroundVersion)}
+          backgroundChoice={backgroundChoice(poll.backgroundVersion, poll.backgroundPreset)}
           aiKey={poll.aiKey}
           aiKeyRevokedNotice={poll.aiKeyRevokedNotice}
           siteTitle={branding.customTitle}

@@ -6,7 +6,7 @@ Dieses Dokument hält die visuellen Design-Entscheidungen fest, die für die sp�
 
 ## Assets
 
-- [public/images/hintergrund.jpg](public/images/hintergrund.jpg) — Vollflächiges Hintergrundbild (1920×1080, Food-/Stammtisch-Fotocollage)
+- [public/images/hintergruende/](public/images/hintergruende/) — 4 wählbare Hintergrund-Motive (1920×1200, berechnet, keine Fotos); ohne Wahl kein Hintergrundbild (Feature 022)
 - [public/images/logo.jpg](public/images/logo.jpg) — Logo "Veganer Stammtisch Augsburg" (230×230)
 
 ## Layout-Prinzip
@@ -42,6 +42,6 @@ Tailwind v4 unterstützt `oklch()` nativ — diese Werte können 1:1 in die Tail
 ## Übernahme in dieses Projekt
 
 - Next.js + Tailwind + shadcn (siehe [TECH_STACK.md](TECH_STACK.md)) können diese Tokens direkt als CSS-Variablen in `globals.css` bzw. als `theme.extend.colors` in der Tailwind-Konfiguration übernehmen
-- `public/images/hintergrund.jpg` wird als fixiertes Hintergrundbild auf allen Poll-Seiten eingesetzt (`<Image fill className="fixed inset-0 object-cover -z-10" />` in Next.js), analog zum Prototyp
+- Kein Standard-Hintergrundbild mehr (Feature 022): die Seite zeigt `--color-frost`; ein Motiv oder eigenes Bild wählt der Organisator je Abstimmung.
 - Logo (`public/images/logo.jpg`) im Header analog zur Detailansicht des Prototyps
 - Diese Design-Entscheidungen betreffen ausschließlich das **Aussehen (UI)**; die funktionale Spezifikation bleibt [specs/001-tricider-kern-flow/spec.md](specs/001-tricider-kern-flow/spec.md), die bewusst technologie-/design-agnostisch gehalten ist

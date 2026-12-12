@@ -31,6 +31,7 @@ import { readLocale, type Locale } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/server";
 import { createTranslateDeps, translateTexts } from "@/lib/text-translation";
 import { normalizeSiteTitle, type SiteTitleError } from "@/lib/branding";
+import { isBackgroundPreset, readBackgroundPreset, type BackgroundPreset } from "@/lib/background-presets";
 import type { OrganizerDenial } from "@/lib/access-rules";
 import {
   canChangeVoteVisibility,
@@ -92,8 +93,10 @@ export interface PollData {
   aiKey: AiKeyView | null;
   /** 014: Notfall-Hinweis "Schluessel aus Sicherheitsgruenden entfernt" (nur Organisator). */
   aiKeyRevokedNotice: boolean;
-  /** 011: Stand des eigenen Hintergrundbilds (fuer ?v=), null = Standard. */
+  /** 011: Stand des eigenen Hintergrundbilds (fuer ?v=), null = keins hochgeladen. */
   backgroundVersion: string | null;
+  /** 022: gewaehltes Motiv, null = keins. Ein eigenes Bild hat Vorrang. */
+  backgroundPreset: BackgroundPreset | null;
   /** 016: offen oder geheim. */
   voteVisibility: VoteVisibility;
   /** 016/FR-005: nur fuer den Organisator - darf noch umgestellt werden (keine Stimme). */
@@ -133,7 +136,7 @@ export async function getPoll(
 
   const { data: poll } = await supabase
     .from("polls")
-    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale")
+    .select("id, title, admin_key_hash, ends_at, organizer_email, result_mail_sent_at, vote_visibility, locale, background_preset")
     .eq("token", pollToken)
     .maybeSingle();
 
@@ -299,6 +302,7 @@ export async function getPoll(
       aiKey: role === "organizer" ? await getAiKeyView(poll.id) : null,
       aiKeyRevokedNotice: role === "organizer" ? await getAiKeyRevokedNotice(poll.id) : false,
       backgroundVersion: background ? String(Date.parse(background.updated_at)) : null,
+      backgroundPreset: readBackgroundPreset(poll.background_preset),
       voteVisibility,
       canChangeVoteVisibility: role === "organizer" && canChangeVoteVisibility((votes ?? []).length),
     },
@@ -748,6 +752,46 @@ export async function setSiteTitleAction(
 
   const { error } = await supabase.from("polls").update({ site_title: checked.value }).eq("id", poll.id);
   if (error) {
+    return { error: "UNKNOWN" };
+  }
+
+  revalidatePath(`/poll/${pollToken}`, "layout");
+  return { ok: true };
+}
+
+export interface SetBackgroundPresetState {
+  ok?: true;
+  error?: "INVALID_PRESET" | OrganizerDenial | "RATE_LIMITED" | "UNKNOWN";
+}
+
+/**
+ * 022: Organisator waehlt ein vordefiniertes Hintergrundbild oder "none".
+ * Ein Motiv ersetzt ein eigenes Bild (das wird geloescht), damit immer genau
+ * eine Wahl gilt.
+ */
+export async function setBackgroundPresetAction(
+  pollToken: string,
+  choice: string,
+): Promise<SetBackgroundPresetState> {
+  if (choice !== "none" && !isBackgroundPreset(choice)) {
+    return { error: "INVALID_PRESET" };
+  }
+  const access = await requireOrganizer(pollToken, "setBackgroundPreset");
+  if (!access.ok) {
+    return { error: access.error };
+  }
+  const { supabase, poll } = access;
+  if (!(await consumeRateLimit("write"))) {
+    return { error: "RATE_LIMITED" };
+  }
+
+  const preset = choice === "none" ? null : choice;
+  const { error } = await supabase.from("polls").update({ background_preset: preset }).eq("id", poll.id);
+  if (error) {
+    return { error: "UNKNOWN" };
+  }
+  const { error: deleteError } = await supabase.from("poll_backgrounds").delete().eq("poll_id", poll.id);
+  if (deleteError) {
     return { error: "UNKNOWN" };
   }
 

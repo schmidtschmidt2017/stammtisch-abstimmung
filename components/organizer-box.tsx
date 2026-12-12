@@ -1,3 +1,5 @@
+import { BackgroundPicker } from "@/components/background-picker";
+import type { BackgroundChoice } from "@/lib/background-presets";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollEndForm } from "@/components/poll-end-form";
 import { PollMailForm } from "@/components/poll-mail-form";
@@ -34,6 +36,7 @@ export async function OrganizerBox({
   ended,
   censorWords,
   hasBackground,
+  backgroundChoice,
   siteTitle,
   hasLogo,
   aiKey,
@@ -56,6 +59,8 @@ export async function OrganizerBox({
   censorWords: CensorWords;
   /** 011: eigenes Hintergrundbild vorhanden. */
   hasBackground: boolean;
+  /** 022: aktuelle Wahl (eigenes Bild, Motiv oder keins). */
+  backgroundChoice: BackgroundChoice;
   /** 012: eigene Ueberschrift (null = Standard) und eigenes Logo vorhanden. */
   siteTitle: string | null;
   hasLogo: boolean;
@@ -113,7 +118,7 @@ export async function OrganizerBox({
             <>
               <SiteTitleForm pollToken={pollToken} siteTitle={siteTitle} />
               <ImageUpload pollToken={pollToken} kind="logo" hasImage={hasLogo} />
-              <ImageUpload pollToken={pollToken} kind="hintergrund" hasImage={hasBackground} />
+              <BackgroundPicker pollToken={pollToken} choice={backgroundChoice} hasUpload={hasBackground} />
             </>
           ),
           moderation: (

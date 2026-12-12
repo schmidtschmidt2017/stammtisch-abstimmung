@@ -81,7 +81,7 @@ Beim Erstellen kannst du eine eigene Überschrift festlegen. Sie steht oben auf 
 
 ## Hintergrundbild
 
-Im Organisator-Bereich kannst du ein eigenes Hintergrundbild hochladen. Es gilt für alle in dieser Abstimmung. Der Browser verkleinert es vorher auf höchstens 1920 Pixel; erlaubt sind JPG, PNG und WebP. Lade nur Bilder hoch, die keine Personen zeigen oder für die du die Erlaubnis hast.
+Eine neue Abstimmung hat kein Hintergrundbild, nur die helle Grundfarbe. Im Organisator-Bereich (Schritt 3, Aussehen) kannst du optional eines von vier Motiven wählen: Abendrot, Nebelwald, Lichterabend oder Pastellwellen. Mit „Kein Bild“ entfernst du den Hintergrund wieder. Du kannst auch ein eigenes Hintergrundbild hochladen; es ersetzt das Motiv, und ein Motiv ersetzt umgekehrt das eigene Bild. Die Wahl gilt sofort für alle in dieser Abstimmung. Der Browser verkleinert es vorher auf höchstens 1920 Pixel; erlaubt sind JPG, PNG und WebP. Lade nur Bilder hoch, die keine Personen zeigen oder für die du die Erlaubnis hast.
 
 ## Moderation: löschen, sperren, teilen
 

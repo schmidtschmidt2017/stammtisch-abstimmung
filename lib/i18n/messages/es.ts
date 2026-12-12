@@ -494,11 +494,15 @@ export const es: Messages = {
     UNKNOWN: "No se pudo subir. Inténtalo de nuevo.",
     hintergrund: {
       heading: "Imagen de fondo (opcional)",
-      hint: "Sustituye el fondo de esta votación para todos los participantes. Elige solo imágenes sobre las que tengas los derechos y que sean adecuadas para todos.",
+      hint: "O sube una imagen propia. Elige solo imágenes sobre las que tengas los derechos y que sean adecuadas para todos.",
       saved: "Imagen de fondo guardada.",
-      removed: "Imagen de fondo quitada.",
+      removed: "Imagen de fondo quitada: la votación ya no tiene ninguna.",
       choose: "Elegir imagen de fondo",
-      remove: "Quitar imagen",
+      remove: "Quitar imagen propia",
+      pickHint: "Elige un motivo o «Sin imagen». La elección vale al instante para todos los participantes.",
+      none: "Sin imagen",
+      presets: { abendrot: "Atardecer", wald: "Bosque con niebla", lichter: "Luces de noche", wellen: "Olas pastel" },
+      ownActive: "Activa ahora: tu propia imagen. Un motivo la sustituye.",
     },
     logo: {
       heading: "Logo (opcional)",

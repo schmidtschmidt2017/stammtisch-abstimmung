@@ -58,10 +58,13 @@ export function ImageUpload({
   pollToken,
   kind,
   hasImage,
+  bare = false,
 }: {
   pollToken: string;
   kind: Kind;
   hasImage: boolean;
+  /** 022: ohne eigene Ueberschrift, eingebettet in die Hintergrund-Auswahl. */
+  bare?: boolean;
 }) {
   const t = useMessages();
   const texts = t.images[kind];
@@ -119,9 +122,13 @@ export function ImageUpload({
   }
 
   return (
-    <div className="mt-4 border-t border-rule pt-3">
-      <h4 className="text-sm font-bold text-ink">{texts.heading}</h4>
-      <p className="mt-1 text-xs text-inkmute">{texts.hint}</p>
+    <div className={bare ? "mt-3" : "mt-4 border-t border-rule pt-3"}>
+      {!bare && (
+        <>
+          <h4 className="text-sm font-bold text-ink">{texts.heading}</h4>
+          <p className="mt-1 text-xs text-inkmute">{texts.hint}</p>
+        </>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         <input
           ref={inputRef}

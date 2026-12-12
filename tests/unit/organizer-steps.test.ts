@@ -113,7 +113,7 @@ describe("Verteilung im Organisator-Bereich", () => {
   it("jede Einstellung steht in ihrem Schritt", () => {
     expect(panel("share", "rules")).toMatch(/participationLink[\s\S]*adminLink[\s\S]*<ShareSummary/);
     expect(panel("rules", "look")).toMatch(/<VoteVisibilityForm[\s\S]*<PollEndForm[\s\S]*<PollMailForm/);
-    expect(panel("look", "moderation")).toMatch(/<SiteTitleForm[\s\S]*kind="logo"[\s\S]*kind="hintergrund"/);
+    expect(panel("look", "moderation")).toMatch(/<SiteTitleForm[\s\S]*kind="logo"[\s\S]*<BackgroundPicker/);
     expect(panel("moderation", "ai")).toMatch(/<CensorWordEditor[\s\S]*<BlockedList/);
     expect(panel("ai", null)).toMatch(/<AiKeyForm[\s\S]*<HelpBox/);
     expect(box).toMatch(/<OrganizerSteps/);

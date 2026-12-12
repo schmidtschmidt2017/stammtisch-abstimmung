@@ -492,11 +492,15 @@ export const fr: Messages = {
     UNKNOWN: "L'envoi a échoué. Réessaie.",
     hintergrund: {
       heading: "Image de fond (facultatif)",
-      hint: "Remplace le fond de ce vote pour tous les participants. Choisis uniquement des images dont tu as les droits et qui conviennent à tous.",
+      hint: "Ou télécharge ta propre image. Choisis uniquement des images dont tu as les droits et qui conviennent à tous.",
       saved: "Image de fond enregistrée.",
-      removed: "Image de fond retirée.",
+      removed: "Image de fond retirée – le vote n'en a plus.",
       choose: "Choisir une image de fond",
-      remove: "Retirer l'image",
+      remove: "Retirer ta propre image",
+      pickHint: "Choisis un motif ou « Pas d'image ». Le choix s'applique tout de suite à tous les participants.",
+      none: "Pas d'image",
+      presets: { abendrot: "Coucher de soleil", wald: "Forêt brumeuse", lichter: "Lumières du soir", wellen: "Vagues pastel" },
+      ownActive: "Actuellement active : ta propre image. Un motif la remplace.",
     },
     logo: {
       heading: "Logo (facultatif)",

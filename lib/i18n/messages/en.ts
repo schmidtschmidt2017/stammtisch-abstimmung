@@ -488,11 +488,15 @@ export const en: Messages = {
     UNKNOWN: "Upload failed. Please try again.",
     hintergrund: {
       heading: "Background image (optional)",
-      hint: "Replaces the background of this poll for all participants. Only choose images you hold the rights to and that suit everyone.",
+      hint: "Or upload your own image. Only choose images you hold the rights to and that suit everyone.",
       saved: "Background image saved.",
-      removed: "Background image removed.",
+      removed: "Background image removed – the poll has none now.",
       choose: "Choose background image",
-      remove: "Remove image",
+      remove: "Remove own image",
+      pickHint: "Pick a motif or “No image”. Your choice applies to all participants right away.",
+      none: "No image",
+      presets: { abendrot: "Sunset", wald: "Misty forest", lichter: "Evening lights", wellen: "Pastel waves" },
+      ownActive: "Currently active: your own image. A motif replaces it.",
     },
     logo: {
       heading: "Logo (optional)",

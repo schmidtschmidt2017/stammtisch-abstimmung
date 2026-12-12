@@ -496,11 +496,15 @@ export const de = {
     UNKNOWN: "Hochladen fehlgeschlagen. Bitte versuche es erneut.",
     hintergrund: {
       heading: "Hintergrundbild (optional)",
-      hint: "Ersetzt den Hintergrund dieser Abstimmung für alle Teilnehmer. Wähle nur Bilder, an denen du die Rechte hast und die für alle passen.",
+      hint: "Oder lade ein eigenes Bild hoch. Wähle nur Bilder, an denen du die Rechte hast und die für alle passen.",
       saved: "Hintergrundbild gespeichert.",
-      removed: "Hintergrundbild entfernt.",
+      removed: "Hintergrundbild entfernt – die Abstimmung hat jetzt keins.",
       choose: "Hintergrundbild auswählen",
-      remove: "Bild entfernen",
+      remove: "Eigenes Bild entfernen",
+      pickHint: "Wähle ein Motiv oder „Kein Bild“. Die Wahl gilt sofort für alle Teilnehmer.",
+      none: "Kein Bild",
+      presets: { abendrot: "Abendrot", wald: "Nebelwald", lichter: "Lichterabend", wellen: "Pastellwellen" },
+      ownActive: "Gerade aktiv: dein eigenes Bild. Ein Motiv ersetzt es.",
     },
     logo: {
       heading: "Logo (optional)",

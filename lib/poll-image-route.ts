@@ -89,6 +89,15 @@ export function createPollImageRoutes(table: PollImageTable) {
     });
     if (error) return errorResponse("UNKNOWN", 500);
 
+    // 022: ein eigenes Hintergrundbild ersetzt das gewaehlte Motiv.
+    if (table === "poll_backgrounds") {
+      const { error: presetError } = await context.supabase
+        .from("polls")
+        .update({ background_preset: null })
+        .eq("id", context.pollId);
+      if (presetError) return errorResponse("UNKNOWN", 500);
+    }
+
     revalidatePath(`/poll/${token}`, "layout");
     return NextResponse.json({ ok: true });
   }
