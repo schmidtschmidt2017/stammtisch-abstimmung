@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createElement } from "react";
+import { createElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { LocaleProvider } from "@/components/i18n-provider";
@@ -24,9 +24,10 @@ const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 
 function render(locale: Locale = "de") {
   return renderToStaticMarkup(
-    createElement(LocaleProvider, {
-      locale,
-      children: createElement(OrganizerSteps, {
+    createElement(
+      LocaleProvider as ComponentType<{ locale: Locale; children?: ReactNode }>,
+      { locale },
+      createElement(OrganizerSteps, {
         pollToken: "abc",
         panels: {
           share: createElement("p", null, "PANEL-share"),
@@ -36,7 +37,7 @@ function render(locale: Locale = "de") {
           ai: createElement("p", null, "PANEL-ai"),
         },
       }),
-    }),
+    ),
   );
 }
 
