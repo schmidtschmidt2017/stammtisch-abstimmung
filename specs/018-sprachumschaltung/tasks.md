@@ -13,4 +13,6 @@
 - [X] T011 Alte Tests auf das Wörterbuch umgestellt; neue Tests `tests/unit/i18n-features.test.ts` (Cookie-Aktion, Erkennung, Kopfzeile, Mail auf Englisch, Speichern der Sprache, Teilen-Text, Datenschutz in vier Sprachen, KI- und Hilfe-Sprache)
 - [X] T012 Produkthandbuch (Abschnitt „Sprache wählen“) und README
 - [X] T013 Prüfung: Typprüfung, Lint, Unit-Tests, Build grün; Browsertest am Produktions-Build mit Edge headless bei 360 px und 800 px (Startseite in allen vier Sprachen, Umschalten per Auswahl, Eingabe bleibt erhalten, Impressum, Datenschutz, unbekannte Abstimmung, Erstbesuch mit französischem Browser) – ohne Absenden, lokal = Produktions-DB
-- [ ] T014 Auslieferung: Migration 0021 einspielen, dann Push auf main; Hilfe-Index neu aufbauen (`npm run hilfe:index`, `npm run hilfe:pruefen`); n8n-Workflow neu importieren
+- [X] T014 Auslieferung: Migration 0021 über Supabase eingespielt (Spalte `polls.locale` geprüft), Push auf main (27b7c15), CI grün, Vercel live; Online-Check per curl: Startseite de/es/fr nach Browsersprache, Cookie `sprache=en` schlägt Browsersprache, Datenschutz fr nennt das Cookie, echte Abstimmung auf en/fr
+- [X] T015 Hilfe-Index neu aufgebaut (1 neu, 26 geändert, 29 gesamt), `npm run hilfe:pruefen` 6/6 (Suche 5/5), Golden Set 10/10 (Suche 8/8)
+- [ ] T016 n8n-Workflow neu importieren (Nutzer) – bis dahin schreibt n8n deutsch
