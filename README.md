@@ -1,6 +1,23 @@
-# Tricider Clone – Stammtisch-Abstimmung
+# Stammtisch-Abstimmung
 
-Next.js + Supabase App für Abstimmungen ohne Login (siehe [TECH_STACK.md](TECH_STACK.md), [DESIGN.md](DESIGN.md) und die Spec unter [specs/001-tricider-kern-flow](specs/001-tricider-kern-flow/spec.md)).
+Gruppen entscheiden gemeinsam, ohne Anmeldung: Vorschläge sammeln, Pro- und Contra-Argumente schreiben, abstimmen und das Ergebnis teilen. Seit Oktober 2026 nutzt ein echter Stammtisch die App.
+
+**Ausprobieren:** https://vegans.vercel.app
+
+![Abstimmung „Wohin geht unser Sommerausflug?“ mit KI-Zusammenfassung, Vorschlägen, Stimmen und Knöpfen für Pro- und Contra-Argumente](docs/stammtisch-abstimmung.jpg)
+
+*English: A group voting app without login. Groups collect options, weigh them with pros and cons, vote and share the result. Built with Next.js, TypeScript and Supabase as the final project of an AI software engineering training.*
+
+## Auf einen Blick
+
+- **Funktionen:** Vorschläge, Stimmen und Argumente, offene oder geheime Abstimmung, Endzeit, Ergebnis-Mail, Moderation, Wortfilter, vier Sprachen
+- **KI:** Zusammenfassung der Abstimmung (n8n mit Claude, OpenAI als Ersatz), Hilfe-Chat mit RAG, Übersetzung der Beiträge
+- **Technik:** Next.js 16, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL, pgvector), Vercel
+- **Sicherheit:** Datenbank nur über die App erreichbar (Row Level Security mit App-Schlüssel), Rate-Limits, OpenAI-Keys der Organisatoren verschlüsselt gespeichert
+- **Qualität:** 681 Unit-Tests; GitHub Actions prüft bei jedem Push Lint, Tests und Build
+- **Arbeitsweise:** spec-getrieben mit KI-Agenten (Claude Code, GitHub Spec Kit). Zu jedem der 23 Features liegt die Spezifikation unter [specs/](specs/)
+
+Abschlussprojekt der Weiterbildung zum AI Software Engineer (Digitale Leute School, 2026). Vorbild für den Ablauf war Tricider. Mehr zu den Entscheidungen: [TECH_STACK.md](TECH_STACK.md) und [DESIGN.md](DESIGN.md).
 
 ## Setup
 
